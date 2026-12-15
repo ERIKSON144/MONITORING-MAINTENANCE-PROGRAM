@@ -36,7 +36,7 @@ td.left{text-align:left}
 <button class="active" onclick="setPIT('ALL',this)">ALL PIT</button><button onclick="setPIT('BLP',this)">BLP</button><button onclick="setPIT('SENTUK',this)">SENTUK</button><button onclick="setPIT('HRM',this)">HRM</button>
 </div>
 <div class="bar month" id="monthBar">
-<button class="active" onclick="setMonth('ALL',this)">ALL MONTH</button><button onclick="setMonth('JANUARI',this)">JAN</button><button onclick="setMonth('FEBRUARI',this)">FEB</button><button onclick="setMonth('MARET',this)">MAR</button><button onclick="setMonth('APRIL',this)">APR</button><button onclick="setMonth('MEI',this)">MEI</button><button onclick="setMonth('JUNI',this)">JUN</button><button onclick="setMonth('JULI',this)">JUL</button><button onclick="setMonth('AGUSTUS',this)">AGU</button><button onclick="setMonth('SEPTEMBER',this)">SEP</button><button onclick="setMonth('OKTOBER',this)">OKT</button><button onclick="setMonth('NOVEMBER',this)">NOV</button><button onclick="setMonth('DESEMBER',this)">DES</button>
+<button class="active" onclick="setMonth('ALL',this)">ALL MONTH</button><button onclick="setMonth('JAN',this)">JAN</button><button onclick="setMonth('FEB',this)">FEB</button><button onclick="setMonth('MAR',this)">MAR</button><button onclick="setMonth('APR',this)">APR</button><button onclick="setMonth('MEI',this)">MEI</button><button onclick="setMonth('JUN',this)">JUN</button><button onclick="setMonth('JUL',this)">JUL</button><button onclick="setMonth('AGU',this)">AGU</button><button onclick="setMonth('SEP',this)">SEP</button><button onclick="setMonth('OKT',this)">OKT</button><button onclick="setMonth('NOV',this)">NOV</button><button onclick="setMonth('DES',this)">DES</button>
 </div>
 <div class="bar sec" id="secBar">
 <button class="active" onclick="setSec('ALL',this)">ALL SECTION</button><button onclick="setSec('A2B',this)">A2B</button><button onclick="setSec('WHELL',this)">WHELL</button><button onclick="setSec('DT',this)">DT</button><button onclick="setSec('SUPPORT',this)">SUPPORT</button>
@@ -49,7 +49,7 @@ td.left{text-align:left}
 <button class="btn btn-green" onclick="syncSheet()">↻ SYNC SHEET</button>
 <button class="btn btn-yellow" onclick="exportExcel()">📥 EXPORT EXCEL</button>
 </div>
-<div id="status">Memuat data otomatis dari link Publish...</div>
+<div id="status">Memuat data otomatis...</div>
 <div class="wrap">
 <table>
 <thead>
@@ -60,27 +60,20 @@ td.left{text-align:left}
 </table>
 </div>
 <script>
-// ===== LINK PUBLISH YANG BENER DARI BOSKU =====
-// pubhtml lu: https://docs.google.com/spreadsheets/d/e/2PACX-1vSzPobcXwlsYr_GvPOd4MlOC_Lqk7hxRvV8I3oNKd0WG4d33RaqtbfM_f2rz8brIveW9m7LJv3cFoBn/pubhtml
-// Dijadiin CSV: ganti pubhtml jadi pub?gid=...&single=true&output=csv
 const SHEET_CSV = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSzPobcXwlsYr_GvPOd4MlOC_Lqk7hxRvV8I3oNKd0WG4d33RaqtbfM_f2rz8brIveW9m7LJv3cFoBn/pub?gid=112216743&single=true&output=csv";
 let ALL_DATA = [];
 let curPIT="ALL", curMonth="ALL", curSec="ALL";
 
-// BACA PAKAI POSISI KOLOM, BIAR GA GESER LAGI
-// A=0 PIT, B=1 MODEL, C=2 C/N, D=3 CATEGORY, E=4 COMPONENT, F=5 ACTION, G=6 CATEGORY, H=7 ORIGINAL, I=8 AFTER OVH, J=9 NEXT SMU, K=10 NEXT DATE, L=11 LIFETIME %, M=12 MONTH, N=13 SITE, O=14 PLANNED BY, P=15 REMARKS
-// Data mulai baris 10 = index 9
 function parseCSV(text){
-  if(text.includes("Maaf") || text.includes("<html") || text.includes("file yang Anda minta")){
-    throw new Error("BELUM PUBLISH");
-  }
+  if(text.includes("Maaf") || text.includes("<html")) throw new Error("BELUM PUBLISH");
   let rows = text.split("\n").map(r => r.split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/).map(c => c.replace(/^"|"$/g,"").trim()));
   let data = [];
   for(let i=9; i<rows.length; i++){
     let r = rows[i];
     if(!r || r.join("").trim()==="") continue;
-    if(r.join(" ").toUpperCase().includes("HYSTORICAL") || (r[4] && r[4].toUpperCase()==="COMPONENT")) continue;
-    if(!r[4] || r[4]==="") continue;
+    if(r.join(" ").toUpperCase().includes("HYSTORICAL")) continue;
+    // COMPONENT harus ada dan minimal 3 huruf, biar baris kosong ga kehitung 10869
+    if(!r[4] || r[4].length < 3 || r[4].toUpperCase()==="COMPONENT") continue;
     data.push({ PIT:r[0]||"", MODEL:r[1]||"", CN:r[2]||"", CAT1:r[3]||"", COMPONENT:r[4]||"", ACTION:r[5]||"", CAT2:r[6]||"", ORIGINAL:r[7]||"", AFTEROVH:r[8]||"", NEXTSMU:r[9]||"", NEXTDATE:r[10]||"", LIFETIME:r[11]||"", MONTH:r[12]||"", SITE:r[13]||"", PLANNEDBY:r[14]||"", REMARKS:r[15]||"" });
   }
   return data;
@@ -96,27 +89,42 @@ function hitungLifetime(r){
 function setPIT(v,el){ curPIT=v; document.querySelectorAll("#pitBar button").forEach(b=>b.classList.remove("active")); el.classList.add("active"); render(); }
 function setMonth(v,el){ curMonth=v; document.querySelectorAll("#monthBar button").forEach(b=>b.classList.remove("active")); el.classList.add("active"); render(); }
 function setSec(v,el){ curSec=v; document.querySelectorAll("#secBar button").forEach(b=>b.classList.remove("active")); el.classList.add("active"); render(); }
-function resetFilter(){ curPIT="ALL"; curMonth="ALL"; curSec="ALL"; document.getElementById("fSearch").value=""; document.querySelectorAll(".bar button").forEach(b=>b.classList.remove("active")); document.querySelectorAll("#pitBar button")[0].classList.add("active"); document.querySelectorAll("#monthBar button")[0].classList.add("active"); document.querySelectorAll("#secBar button")[0].classList.add("active"); render(); }
+function resetFilter(){ curPIT="ALL"; curMonth="ALL"; curSec="ALL"; document.getElementById("fSearch").value=""; document.getElementById("fAction").value="ALL"; document.getElementById("fCategory").value="ALL"; document.querySelectorAll(".bar button").forEach(b=>b.classList.remove("active")); document.querySelectorAll("#pitBar button")[0].classList.add("active"); document.querySelectorAll("#monthBar button")[0].classList.add("active"); document.querySelectorAll("#secBar button")[0].classList.add("active"); render(); }
+
 async function syncSheet(){
-  document.getElementById("status").innerText = "Sedang narik data dari link Publish...";
+  document.getElementById("status").innerText = "Sedang narik data...";
   try{
     let res = await fetch(SHEET_CSV);
     let text = await res.text();
     ALL_DATA = parseCSV(text);
     render();
-    document.getElementById("status").innerText = "Berhasil! Total planning: " + ALL_DATA.length + " baris. Pas dibuka langsung tampil semua, tinggal klik filter di atas.";
-  }catch(e){
-    document.getElementById("status").innerText = "❌ Gagal. Coba klik SYNC SHEET lagi. Pastikan di Publish sudah pilih sheet yang GID 112216743.";
-    document.getElementById("tbody").innerHTML = '<tr><td colspan="16" style="text-align:center;color:red;font-weight:bold">Gagal narik. Klik SYNC SHEET lagi.</td></tr>';
-  }
+    document.getElementById("status").innerText = "Berhasil! Total planning: " + ALL_DATA.length + " baris. Pas dibuka langsung tampil semua.";
+  }catch(e){ document.getElementById("status").innerText = "Gagal. Klik SYNC SHEET lagi."; }
 }
+
+// ===== INI YANG DIBETULIN BOSKU: FILTER LONGGAR, PAKAI MENGANDUNG =====
 function render(){
-  let q = document.getElementById("fSearch").value.toUpperCase();
+  let q = document.getElementById("fSearch").value.toUpperCase().trim();
   let fAct = document.getElementById("fAction").value;
   let fCat = document.getElementById("fCategory").value;
+  // Map bulan pendek ke panjang: JAN->JANUARI, DES->DESEMBER, dll
+  let monthMap = {JAN:["JAN","JANUARI","01"],FEB:["FEB","FEBRUARI","02"],MAR:["MAR","MARET","03"],APR:["APR","APRIL","04"],MEI:["MEI","MEI","05"],JUN:["JUN","JUNI","06"],JUL:["JUL","JULI","07"],AGU:["AGU","AGUSTUS","08"],SEP:["SEP","SEPTEMBER","09"],OKT:["OKT","OKTOBER","10"],NOV:["NOV","NOVEMBER","11"],DES:["DES","DESEMBER","12"]};
   let filtered = ALL_DATA.filter(r=>{
-    let txt = (r.PIT+" "+r.MODEL+" "+r.CN+" "+r.CAT1+" "+r.COMPONENT+" "+r.ACTION+" "+r.CAT2+" "+r.MONTH+" "+r.SITE).toUpperCase();
-    return (curPIT==="ALL"||r.PIT.toUpperCase()===curPIT) && (curSec==="ALL"||txt.includes(curSec)) && (curMonth==="ALL"||r.MONTH.toUpperCase().includes(curMonth)||r.MONTH.toUpperCase().includes(curMonth.substring(0,3))) && (fAct==="ALL"||r.ACTION.toUpperCase().includes(fAct)) && (fCat==="ALL"||r.CAT2.toUpperCase().includes(fCat)) && txt.includes(q);
+    let allTxt = (r.PIT+" "+r.MODEL+" "+r.CN+" "+r.CAT1+" "+r.COMPONENT+" "+r.ACTION+" "+r.CAT2+" "+r.MONTH+" "+r.SITE+" "+r.NEXTDATE+" "+r.REMARKS).toUpperCase();
+    // PIT: cukup mengandung BLP / SENTUK / HRM, bukan harus sama persis
+    let pitOk = curPIT==="ALL" || allTxt.includes(curPIT);
+    // SECTION: cukup mengandung A2B / WHELL / DT / SUPPORT
+    let secOk = curSec==="ALL" || allTxt.includes(curSec);
+    // MONTH: cek di semua teks, biar kalau MONTH nya di kolom DATE juga ketemu
+    let monOk = true;
+    if(curMonth!=="ALL"){
+      let keys = monthMap[curMonth] || [curMonth];
+      monOk = keys.some(k => allTxt.includes(k));
+    }
+    let actOk = fAct==="ALL" || r.ACTION.toUpperCase().includes(fAct);
+    let catOk = fCat==="ALL" || (r.CAT2+" "+r.CAT1).toUpperCase().includes(fCat);
+    let qOk = q==="" || allTxt.includes(q);
+    return pitOk && secOk && monOk && actOk && catOk && qOk;
   });
   document.getElementById("topCount").innerText = filtered.length + " COMPONENT";
   let html="";
@@ -130,7 +138,6 @@ function exportExcel(){
   document.querySelectorAll("#tbody tr").forEach(tr=>{ let tds=[...tr.querySelectorAll("td")].map(td=>td.innerText); if(tds.length>1) csv+=tds.join(",")+"\n"; });
   let a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"})); a.download="maintenance-program.csv"; a.click();
 }
-// PAS DIBUKA LANGSUNG TAMPIL SEMUA, BARU FILTER
 window.addEventListener("load", syncSheet);
 </script>
 </body>
