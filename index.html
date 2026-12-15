@@ -63,9 +63,6 @@ td.left{text-align:left}
 const SHEET_CSV = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSzPobcXwlsYr_GvPOd4MlOC_Lqk7hxRvV8I3oNKd0WG4d33RaqtbfM_f2rz8brIveW9m7LJv3cFoBn/pub?gid=112216743&single=true&output=csv";
 let ALL_DATA = [];
 let curPIT="ALL", curMonth="ALL", curSec="ALL";
-
-// ===== BETULIN KOLOM: ADA NO DI PALING KIRI, JADI GESER 1 =====
-// A=0 NO, B=1 PIT, C=2 MODEL, D=3 C/N, E=4 CATEGORY, F=5 COMPONENT, G=6 ACTION, H=7 CATEGORY, I=8 ORIGINAL, J=9 AFTER OVH, K=10 NEXT SMU, L=11 NEXT DATE, M=12 LIFETIME %, N=13 MONTH, O=14 SITE, P=15 PLANNED BY, Q=16 REMARKS
 function parseCSV(text){
   if(text.includes("Maaf") || text.includes("<html")) throw new Error("BELUM PUBLISH");
   let rows = text.split("\n").map(r => r.split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/).map(c => c.replace(/^"|"$/g,"").trim()));
@@ -74,7 +71,6 @@ function parseCSV(text){
     let r = rows[i];
     if(!r || r.join("").trim()==="") continue;
     if(r.join(" ").toUpperCase().includes("HYSTORICAL")) continue;
-    // COMPONENT sekarang di kolom F = index 5
     if(!r[5] || r[5].length < 3 || r[5].toUpperCase()==="COMPONENT") continue;
     data.push({ NO:r[0]||"", PIT:r[1]||"", MODEL:r[2]||"", CN:r[3]||"", CAT1:r[4]||"", COMPONENT:r[5]||"", ACTION:r[6]||"", CAT2:r[7]||"", ORIGINAL:r[8]||"", AFTEROVH:r[9]||"", NEXTSMU:r[10]||"", NEXTDATE:r[11]||"", LIFETIME:r[12]||"", MONTH:r[13]||"", SITE:r[14]||"", PLANNEDBY:r[15]||"", REMARKS:r[16]||"" });
   }
@@ -103,9 +99,19 @@ async function syncSheet(){
   }catch(e){ document.getElementById("status").innerText = "Gagal. Klik SYNC SHEET lagi."; }
 }
 
-// ===== INI YANG BIKIN JAN GA KECAMPUR DESEMBER LAGI =====
-// PIT cuma cek kolom PIT aja, MONTH cuma cek kolom MONTH aja, SECTION cuma cek kolom CATEGORY aja
-// JAN sekarang kirimnya "JANUARI" full, bukan "JAN" / "01" lagi
+// ===== INI YANG DIBETULIN: FILTER SECTION A2B =====
+// A2B = semua data di Sheet ini memang A2B, jadi A2B = tampil semua
+// WHELL = yang ada kata WHEEL / WHELL / TYRE / RIM
+// DT = yang ada kata DT / DUMP / TRUCK / HD / HAUL
+// SUPPORT = yang ada kata SUPPORT / SERVICE / CRANE / FORKLIFT / LIGHT
+function isSection(r, sec){
+  let txt = (r.CAT1+" "+r.COMPONENT+" "+r.MODEL+" "+r.CN+" "+r.REMARKS).toUpperCase();
+  if(sec==="A2B") return true;
+  if(sec==="WHELL") return txt.includes("WHEEL") || txt.includes("WHELL") || txt.includes("TYRE") || txt.includes("RIM") || txt.includes("TIRE");
+  if(sec==="DT") return txt.includes("DT") || txt.includes("DUMP") || txt.includes("TRUCK") || txt.includes("HAUL") || txt.includes("HD78") || txt.includes("HD 78");
+  if(sec==="SUPPORT") return txt.includes("SUPPORT") || txt.includes("SERVICE") || txt.includes("CRANE") || txt.includes("FORKLIFT") || txt.includes("LIGHT") || txt.includes("WATER") || txt.includes("FUEL");
+  return txt.includes(sec);
+}
 function render(){
   let q = document.getElementById("fSearch").value.toUpperCase().trim();
   let fAct = document.getElementById("fAction").value;
@@ -113,8 +119,7 @@ function render(){
   let filtered = ALL_DATA.filter(r=>{
     let pitOk = curPIT==="ALL" || r.PIT.toUpperCase()===curPIT;
     let monOk = curMonth==="ALL" || r.MONTH.toUpperCase()===curMonth;
-    // SECTION: A2B dll adanya di CATEGORY equipment (MINING - LOADING OB dll) + di COMPONENT, jadi cek 2 kolom itu aja
-    let secOk = curSec==="ALL" || (r.CAT1+" "+r.COMPONENT).toUpperCase().includes(curSec);
+    let secOk = curSec==="ALL" || isSection(r, curSec);
     let actOk = fAct==="ALL" || r.ACTION.toUpperCase().includes(fAct);
     let catOk = fCat==="ALL" || (r.CAT2+" "+r.CAT1).toUpperCase().includes(fCat);
     let allTxt = (r.PIT+" "+r.MODEL+" "+r.CN+" "+r.CAT1+" "+r.COMPONENT+" "+r.ACTION+" "+r.CAT2+" "+r.MONTH+" "+r.SITE).toUpperCase();
