@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MONITORING - MAINTENANCE PROGRAM - PART PCR V2</title>
+<title>MONITORING - MAINTENANCE PROGRAM - PART PCR V3</title>
 <style>
 body{font-family:Arial,sans-serif;background:#f2f2f2;margin:0;padding:8px}
 .header{background:#fff;border:2px solid #ff8c00;border-radius:10px;padding:10px 12px}
@@ -46,12 +46,12 @@ td.clickable:hover{background:#e6f2ff}
 </head>
 <body>
 <div class="header">
-<h1>MONITORING <span>MAINTENANCE PROGRAM - PART PCR V2</span></h1>
-<p>HYSTORICAL COMPONENT A2B SUPPORT MHU PROJECT | SECTION DARI MASTER AD + PIT DARI AE | CN SAP DARI MAINTP KOLOM X (KUNCI KOLOM U = C/N) | PART NUMBER DARI MASTER PART: C = PN PCR, D = PN RNI (2 BARIS) | KODE MATERIAL + NAMA PART + MO + PR + PO + GR + GI DARI ZMMR01, KUNCI PART NUMBER SAJA | KLIK COMPONENT UNTUK LIHAT PART | KLIK KOTAK PART PCR UNTUK FILTER YANG SUDAH LENGKAP MO NYA - V2</p>
-<p><span class="live">● LIVE - MONITORING MAINTENANCE PROGRAM - V2</span> | <b id="topCount">Memuat...</b></p>
+<h1>MONITORING <span>MAINTENANCE PROGRAM - PART PCR V3</span></h1>
+<p>HYSTORICAL COMPONENT A2B SUPPORT MHU PROJECT | SECTION DARI MASTER AD + PIT DARI AE | CN SAP DARI MAINTP KOLOM X (KUNCI KOLOM U = C/N) | PART NUMBER DARI MASTER PART: C = PN PCR, D = PN RNI (2 BARIS) | KODE MATERIAL + NAMA PART + MO + PR + PO + GR + GI DARI ZMMR01, KUNCI PART NUMBER SAJA | KLIK COMPONENT UNTUK LIHAT PART | KLIK PLAN PCR 5 BULAN = DATA AWAL | KLIK PART PCR = YANG SUDAH LENGKAP MO NYA - V3</p>
+<p><span class="live">● LIVE - MONITORING MAINTENANCE PROGRAM - V3</span> | <b id="topCount">Memuat...</b></p>
 </div>
 <div class="top-yellow">
-<div><span class="big" id="cPlan">-</span>PLAN PCR 5 BULAN<span class="small"><br>SEMUA PLANNING</span></div>
+<div class="clickable-box" id="boxPlanPcr" onclick="showPlanPcrAwal()" title="Klik untuk balik ke data awal (semua planning PCR 5 bulan, tanpa filter)"><span class="big" id="cPlan">-</span>PLAN PCR 5 BULAN<span class="small"><br>KLIK UNTUK DATA AWAL<br>SEMUA PLANNING</span></div>
 <div><span class="big" id="cHist">-</span>HISTORICAL UNIT<span class="small"><br>SEMUA UNIT</span></div>
 <div><span class="big" id="cBacklog">-</span>BACKLOG READY<span class="small"><br>SEMUA BACKLOG</span></div>
 <div class="clickable-box" id="boxPartPcr" onclick="togglePartPcr()" title="Klik untuk tampilkan hanya PART PCR yang sudah lengkap MO nya. Klik lagi untuk tampilkan semua."><span class="big" id="cPartPcr">-</span>PART PCR<span class="small"><br>KLIK UNTUK FILTER<br>YANG SUDAH LENGKAP MO NYA</span></div>
@@ -174,6 +174,9 @@ function parseMasterPart(text){
     [k1,k2,k3].forEach(k=>{ if(k && !map[k]) map[k]=obj; });
   } return map;
 }
+function cleanComp(c){
+  return (c||"").toUpperCase().replace(/\(.*?\)/g,"").replace(/\b(LH|RH|FRONT|REAR|LEFT|RIGHT|UPPER|LOWER|ASSY|ASSEMBLY)\b/g,"").replace(/[^A-Z0-9]/g,"").trim();
+}
 function getMasterPart(model, component){
   let m = (model||"").toUpperCase().trim(); let c = (component||"").toUpperCase().trim();
   let tries = [
@@ -187,6 +190,16 @@ function getMasterPart(model, component){
     (m+c).replace(/[^A-Z0-9]/g,"")
   ];
   for(let t of tries){ if(MASTER_PART_MAP[t]) return MASTER_PART_MAP[t]; }
+  // Fallback pinter: cari yang kata bantu nya mengandung MODEL + COMPONENT bersih (tanpa LH/RH/ASSY)
+  let compClean = cleanComp(c);
+  let modelClean = (m||"").replace(/[^A-Z0-9]/g,"");
+  if(compClean.length >= 4){
+    for(let k in MASTER_PART_MAP){
+      let kk = k.replace(/[^A-Z0-9]/g,"");
+      if(kk.includes(modelClean) && kk.includes(compClean)) return MASTER_PART_MAP[k];
+      if(kk.includes(compClean) && compClean.length >= 6) return MASTER_PART_MAP[k];
+    }
+  }
   return null;
 }
 function parseZMMR01(text){
@@ -208,6 +221,8 @@ function parseZMMR01(text){
     let keys = [];
     if(partNo) keys.push(partNo);
     if(partNo) keys.push(partNo.replace(/[^A-Z0-9]/g,""));
+    // Tambah kunci tanpa 0 depan, biar 0800177076 ketemu 800177076
+    if(partNo) keys.push(partNo.replace(/^0+/,""));
     keys.forEach(k=>{ if(k && !map[k]) map[k]=obj; });
   }
   ZMMR01_LIST = list;
@@ -217,9 +232,13 @@ function findZMMR01ByPartNumber(partNo){
   if(!partNo) return {};
   let p = String(partNo).toUpperCase().trim();
   if(p==="" || p==="-" || p==="0") return {};
-  let z = ZMMR01_MAP[p] || ZMMR01_MAP[p.replace(/[^A-Z0-9]/g,"")] || null;
-  if(!z) return {};
-  return z;
+  let z = ZMMR01_MAP[p] || ZMMR01_MAP[p.replace(/[^A-Z0-9]/g,"")] || ZMMR01_MAP[p.replace(/^0+/,"")] || null;
+  if(z) return z;
+  // Cari juga yang PART_NO nya mengandung part number ini (misal ada strip / spasi)
+  let clean = p.replace(/[^A-Z0-9]/g,"");
+  let found = ZMMR01_LIST.find(o=> (o.PART_NO||"").replace(/[^A-Z0-9]/g,"") === clean || (o.PART_NO||"").replace(/[^A-Z0-9]/g,"").replace(/^0+/,"") === clean.replace(/^0+/,""));
+  if(found) return found;
+  return {};
 }
 function isPartPcrLengkap(r){
   let mp = getMasterPart(r.MODEL, r.COMPONENT);
@@ -235,8 +254,25 @@ function isPartPcrLengkap(r){
 function togglePartPcr(){
   filterPartPcrOnly = !filterPartPcrOnly;
   let box = document.getElementById("boxPartPcr");
-  if(filterPartPcrOnly) box.classList.add("active"); else box.classList.remove("active");
+  let boxPlan = document.getElementById("boxPlanPcr");
+  if(filterPartPcrOnly){ box.classList.add("active"); boxPlan.classList.remove("active"); }
+  else box.classList.remove("active");
   render();
+}
+// ===== INI YANG BARU BOSKU: KLIK PLAN PCR 5 BULAN = BALIK KE DATA AWAL =====
+function showPlanPcrAwal(){
+  filterPartPcrOnly = false;
+  curPIT="ALL"; curMonth="ALL"; curSec="ALL";
+  document.getElementById("boxPartPcr").classList.remove("active");
+  document.getElementById("boxPlanPcr").classList.add("active");
+  document.getElementById("pitSelect").value="ALL";
+  document.getElementById("monthSelect").value="ALL";
+  document.getElementById("secSelect").value="ALL";
+  document.getElementById("fSearch").value="";
+  document.getElementById("fModel").value="ALL";
+  document.getElementById("fCategory").value="ALL";
+  render();
+  setTimeout(()=>{ document.getElementById("boxPlanPcr").classList.remove("active"); }, 800);
 }
 function updateTopCounts(){
   let total = ALL_DATA.length;
@@ -299,7 +335,7 @@ function hitungLifetime(r){
 function setPIT(v){ curPIT=v; render(); }
 function setMonth(v){ curMonth=v; render(); }
 function setSec(v){ curSec=v; render(); }
-function resetFilter(){ curPIT="ALL"; curMonth="ALL"; curSec="ALL"; filterPartPcrOnly=false; document.getElementById("boxPartPcr").classList.remove("active"); document.getElementById("pitSelect").value="ALL"; document.getElementById("monthSelect").value="ALL"; document.getElementById("secSelect").value="ALL"; document.getElementById("fSearch").value=""; document.getElementById("fModel").value="ALL"; document.getElementById("fCategory").value="ALL"; render(); }
+function resetFilter(){ curPIT="ALL"; curMonth="ALL"; curSec="ALL"; filterPartPcrOnly=false; document.getElementById("boxPartPcr").classList.remove("active"); document.getElementById("boxPlanPcr").classList.remove("active"); document.getElementById("pitSelect").value="ALL"; document.getElementById("monthSelect").value="ALL"; document.getElementById("secSelect").value="ALL"; document.getElementById("fSearch").value=""; document.getElementById("fModel").value="ALL"; document.getElementById("fCategory").value="ALL"; render(); }
 function fillModelFilter(){
   let sel = document.getElementById("fModel");
   let cur = sel.value;
@@ -375,7 +411,7 @@ async function syncSheet(){
         ZMMR01_MAP = parseZMMR01(text3);
         render();
         document.getElementById("status").innerText = "Berhasil! Total planning: " + ALL_DATA.length + " baris. Master: " + Object.keys(MASTER_MAP).length + " unit. MAINTP: " + Object.keys(MAINTP_MAP).length + " unit (CN SAP dari kolom X). MASTER PART: " + Object.keys(MASTER_PART_MAP).length + " part (C = PN PCR, D = PN RNI). ZMMR01: " + ZMMR01_LIST.length + " baris.";
-      }catch(e){}
+      }catch(e){ document.getElementById("status").innerText += " | ZMMR01 gagal narik, cek Publish ZMMR01."; }
     }
   }catch(e){
     document.getElementById("status").innerText = "Gagal narik Planning. Pastikan Publish pilih 'Entire Document', baru klik SYNC lagi. Error: " + e.message;
