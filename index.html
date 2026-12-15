@@ -43,7 +43,7 @@ td.left{text-align:left}
 </div>
 <div class="searchbar">
 <input id="fSearch" placeholder="🔍 CARI C/N / MODEL / COMPONENT / PART NUMBER..." oninput="render()">
-<select id="fAction" onchange="render()"><option value="ALL">SEMUA ACTION</option><option>REPLACE</option><option>RESEAL</option><option>REBEARING</option><option>REPAIR</option></select>
+<select id="fAction" onchange="render()"><option value="ALL">SEMUA ACTION</option><option>REPLACE</option><option>RESEAL</option><option>REBEARING</option><option>REPAIR</option><option>OVERHAUL</option></select>
 <select id="fCategory" onchange="render()"><option value="ALL">SEMUA CATEGORY</option><option>MIDLIFE</option><option>PCR MAJOR</option></select>
 <button class="btn btn-dark" onclick="resetFilter()">▦ RESET</button>
 <button class="btn btn-green" onclick="syncSheet()">↻ SYNC SHEET</button>
@@ -64,31 +64,34 @@ const SHEET_CSV = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSzPobcXwlsYr
 let ALL_DATA = [];
 let curPIT="ALL", curMonth="ALL", curSec="ALL";
 
-// ===== INI YANG PALING PENTING BOSKU: SECTION DARI CATEGORY, BUKAN DARI MASTER =====
-// CATEGORY di Sheet lu: MINING - HAULING CO, MINING - LOADING OB, MINING - DEWATERING, dll
-// HAULING = DT (Dump Truck, contoh: DFH3310A12 / DT7121)
-// LOADING OB = A2B (Excavator, contoh: XE1250 / X9344)
-// DEWATERING / SUPPORT / SERVICE / CRANE / DND / RF420 = SUPPORT
-// WHEEL LOADER / WHEEL = WHELL
+// ===== TABEL CATEGORY -> SECTION YANG BENER, DARI FOTO BOSKU =====
+// MINING - HAULING CO         -> DT      (DFH3310A12 / DT7121)
+// MINING - LOADING OB         -> A2B     (XE1250 / X9344, Excavator)
+// MINING - LOADING COAL       -> A2B
+// MINING - RIPPING & DOZING   -> WHELL   (Dozer D75A-6R / DZ427, Grader, dll) <- INI YANG TADI SALAH
+// MINING - OTHERS             -> WHELL   (Wheel Loader 210F / X9464, dll) <- INI JUGA TADI SALAH
+// MINING - DEWATERING         -> SUPPORT (DND200-5H, Pompa Dewatering)
+// MINING - SUPPORT / SERVICE  -> SUPPORT (RF420, DEFU, Crane, dll)
+// MINING - WHEEL / GRADING    -> WHELL
+// Kalau CATEGORY kosong, baru cek MODEL
 function getSection(r){
   let cat = (r.CAT1||"").toUpperCase();
   let model = (r.MODEL||"").toUpperCase();
-  let comp = (r.COMPONENT||"").toUpperCase();
   let cn = (r.CN||"").toUpperCase();
-  // 1. CEK CATEGORY DULU - INI YANG PALING AKURAT
+  // 1. CATEGORY DULU - INI YANG PALING AKURAT, JANGAN CEK COMPONENT LAGI
   if(cat.includes("HAULING")) return "DT";
+  if(cat.includes("RIPPING") || cat.includes("DOZING") || cat.includes("GRADING")) return "WHELL";
+  if(cat.includes("OTHERS")) return "WHELL";
+  if(cat.includes("WHEEL")) return "WHELL";
   if(cat.includes("DEWATERING")) return "SUPPORT";
   if(cat.includes("SUPPORT")) return "SUPPORT";
   if(cat.includes("SERVICE")) return "SUPPORT";
-  if(cat.includes("WHEEL")) return "WHELL";
   if(cat.includes("LOADING")) return "A2B";
-  // 2. CEK MODEL / C/N - BUAT JAGA-JAGA KALAU CATEGORY KOSONG
+  // 2. Kalau CATEGORY kosong, baru cek MODEL / C/N
   if(model.startsWith("DFH") || cn.startsWith("DT")) return "DT";
-  if(model.startsWith("DND") || model.startsWith("DEFU") || model.startsWith("RF4") || model.startsWith("WP") || model.startsWith("DND")) return "SUPPORT";
-  if(model.includes("WHEEL") || model.includes("ZL") || model.includes("LW")) return "WHELL";
+  if(model.includes("D75") || model.includes("D85") || model.includes("D155") || model.includes("GD") || model.includes("210F") || model.includes("WA") || model.includes("ZL") || model.includes("LW")) return "WHELL";
+  if(model.startsWith("DND") || model.startsWith("DEFU") || model.startsWith("RF4") || model.startsWith("DND")) return "SUPPORT";
   if(model.startsWith("XE") || model.startsWith("ZX") || model.startsWith("PC") || model.startsWith("EX")) return "A2B";
-  // 3. Kalau masih ga ketemu, baru cek COMPONENT
-  if(comp.includes("DEWATERING") || comp.includes("PUMP")) return "SUPPORT";
   return "A2B";
 }
 function parseCSV(text){
@@ -125,7 +128,7 @@ async function syncSheet(){
     let text = await res.text();
     ALL_DATA = parseCSV(text);
     render();
-    document.getElementById("status").innerText = "Berhasil! Total planning: " + ALL_DATA.length + " baris. SECTION sekarang dari CATEGORY.";
+    document.getElementById("status").innerText = "Berhasil! Total planning: " + ALL_DATA.length + " baris. SECTION dari CATEGORY: DT/WHELL/SUPPORT/A2B.";
   }catch(e){ document.getElementById("status").innerText = "Gagal. Klik SYNC SHEET lagi."; }
 }
 function render(){
@@ -135,7 +138,6 @@ function render(){
   let filtered = ALL_DATA.filter(r=>{
     let pitOk = curPIT==="ALL" || r.PIT.toUpperCase()===curPIT;
     let monOk = curMonth==="ALL" || r.MONTH.toUpperCase()===curMonth;
-    // A2B = tampil semua, karena Sheet ini memang A2B. DT/SUPPORT/WHELL = sesuai SECTION dari CATEGORY
     let secOk = true;
     if(curSec==="A2B") secOk = true;
     else if(curSec!=="ALL") secOk = r.SECTION===curSec;
