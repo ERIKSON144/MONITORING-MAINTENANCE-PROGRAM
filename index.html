@@ -29,11 +29,11 @@ td.left{text-align:left}
 <body>
 <div class="header">
 <h1>MONITORING <span>MAINTENANCE PROGRAM</span></h1>
-<p>HYSTORICAL COMPONENT A2B SUPPORT MHU PROJECT | SECTION DARI MASTER AD + PIT DARI AE</p>
+<p>HYSTORICAL COMPONENT A2B SUPPORT MHU PROJECT | SECTION DARI MASTER AD + PIT DARI AE (C/N SAJA)</p>
 <p><span class="live">● LIVE - MONITORING MAINTENANCE PROGRAM</span> | <b id="topCount">Memuat...</b></p>
 </div>
 <div class="bar pit" id="pitBar">
-<button class="active" onclick="setPIT('ALL',this)">ALL PIT</button><button onclick="setPIT('BLP',this)">BLP</button><button onclick="setPIT('STK',this)">STK</button><button onclick="setPIT('SENTUK',this)">SENTUK</button><button onclick="setPIT('HRM',this)">HRM</button>
+<button class="active" onclick="setPIT('ALL',this)">ALL PIT</button><button onclick="setPIT('BLP',this)">BLP</button><button onclick="setPIT('STK',this)">STK</button><button onclick="setPIT('HRM',this)">HRM</button>
 </div>
 <div class="bar month" id="monthBar">
 <button class="active" onclick="setMonth('ALL',this)">ALL MONTH</button><button onclick="setMonth('JANUARI',this)">JAN</button><button onclick="setMonth('FEBRUARI',this)">FEB</button><button onclick="setMonth('MARET',this)">MAR</button><button onclick="setMonth('APRIL',this)">APR</button><button onclick="setMonth('MEI',this)">MEI</button><button onclick="setMonth('JUNI',this)">JUN</button><button onclick="setMonth('JULI',this)">JUL</button><button onclick="setMonth('AGUSTUS',this)">AGU</button><button onclick="setMonth('SEPTEMBER',this)">SEP</button><button onclick="setMonth('OKTOBER',this)">OKT</button><button onclick="setMonth('NOVEMBER',this)">NOV</button><button onclick="setMonth('DESEMBER',this)">DES</button>
@@ -60,42 +60,42 @@ td.left{text-align:left}
 </table>
 </div>
 <script>
-// ===== 2 SHEET DARI PUBLISH YANG SAMA =====
 const PUB_ID = "2PACX-1vSzPobcXwlsYr_GvPOd4MlOC_Lqk7hxRvV8I3oNKd0WG4d33RaqtbfM_f2rz8brIveW9m7LJv3cFoBn";
 const SHEET_CSV = "https://docs.google.com/spreadsheets/d/e/"+PUB_ID+"/pub?gid=112216743&single=true&output=csv";
-// MASTER DARI FOTO BOSKU: gid=1539168799
 const MASTER_CSV = "https://docs.google.com/spreadsheets/d/e/"+PUB_ID+"/pub?gid=1539168799&single=true&output=csv";
 let ALL_DATA = [];
 let MASTER_MAP = {};
 let curPIT="ALL", curMonth="ALL", curSec="ALL";
-
 function parseCSV(text){
   if(text.includes("Maaf") || text.includes("<html")) throw new Error("BELUM PUBLISH");
   return text.split("\n").map(r => r.split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/).map(c => c.replace(/^"|"$/g,"").trim()));
 }
 
-// ===== INI YANG DIBETULIN BOSKU: PAKAI KOLOM ASLI DARI FOTO =====
-// Di Master (gid=1539168799), hitung kolom dari A=0:
-// A=0, ..., U=20 C/N (X9529), V=21, W=22, X=23 C/N lagi (X9529), Y=24 MODEL (XE2000), Z=25 CATEGORY, AA=26, AB=27, AC=28, AD=29 SECTION (A2B/WHELL/DT/SUPPORT), AE=30 PIT (BLP/STK)
-// Header di baris 6 (index 5), data mulai baris 7 (index 6)
+// ===== INI YANG BIKIN HRM KE-BACA SEKARANG =====
+// DULU: kunci pakai MODEL juga (XE2000) -> XE2000 yang BLP nimpa XE2000 yang HRM, jadi HRM hilang
+// SEKARANG: kunci CUMA pakai C/N aja (U=20 dan X=23), karena C/N itu unik 1 unit 1 nomor
+// AD=29 SECTION, AE=30 PIT (BLP/STK/HRM)
 function parseMaster(text){
   let rows = parseCSV(text);
   let map = {};
   for(let i=5; i<rows.length; i++){
     let r = rows[i];
     if(!r || r.join("").trim()==="") continue;
-    let sec = (r[29]||"").toUpperCase().trim(); // AD
-    let pitM = (r[30]||"").toUpperCase().trim(); // AE
+    let sec = (r[29]||"").toUpperCase().trim();
+    let pitM = (r[30]||"").toUpperCase().trim();
+    // PIT di Master kadang ada spasi / tambahan, ambil kata BLP/STK/HRM nya aja
+    if(pitM.includes("BLP")) pitM="BLP";
+    else if(pitM.includes("STK")) pitM="STK";
+    else if(pitM.includes("HRM")) pitM="HRM";
+    else if(pitM.includes("SENTUK")) pitM="SENTUK";
     if(!sec) continue;
-    // Normalisasi: SUPPORT-BMG -> SUPPORT, WHEEL -> WHELL
     if(sec==="SUPPORT-BMG") sec="SUPPORT";
     if(sec==="WHEEL") sec="WHELL";
-    // Kunci: C/N di U=20 dan X=23, MODEL di Y=24
-    let keys = [r[20], r[23], r[24]];
+    // CUMA C/N, JANGAN MODEL!
+    let keys = [r[20], r[23]];
     keys.forEach(k=>{
       if(k && k.length>=2){
         let key = k.toUpperCase().trim();
-        // Jangan timpa kalau udah ada, biar ga ketimpa baris lain yang C/N nya sama tapi beda SECTION
         if(!map[key]) map[key] = {SECTION: sec, PIT_MASTER: pitM};
       }
     });
@@ -110,12 +110,15 @@ function parsePlanning(text){
     if(!r || r.join("").trim()==="") continue;
     if(r.join(" ").toUpperCase().includes("HYSTORICAL")) continue;
     if(!r[5] || r[5].length < 3 || r[5].toUpperCase()==="COMPONENT") continue;
-    let obj = { NO:r[0]||"", PIT:r[1]||"", MODEL:r[2]||"", CN:r[3]||"", CAT1:r[4]||"", COMPONENT:r[5]||"", ACTION:r[6]||"", CAT2:r[7]||"", ORIGINAL:r[8]||"", AFTEROVH:r[9]||"", NEXTSMU:r[10]||"", NEXTDATE:r[11]||"", LIFETIME:r[12]||"", MONTH:r[13]||"", SITE:r[14]||"", PLANNEDBY:r[15]||"", REMARKS:r[16]||"", SECTION:"", PIT_MASTER:"" };
-    // Cari di Master pakai C/N dulu (paling akurat), baru MODEL
-    let m = MASTER_MAP[(obj.CN||"").toUpperCase().trim()] || MASTER_MAP[(obj.MODEL||"").toUpperCase().trim()] || {};
+    let obj = { NO:r[0]||"", PIT:(r[1]||"").toUpperCase().trim(), MODEL:r[2]||"", CN:r[3]||"", CAT1:r[4]||"", COMPONENT:r[5]||"", ACTION:r[6]||"", CAT2:r[7]||"", ORIGINAL:r[8]||"", AFTEROVH:r[9]||"", NEXTSMU:r[10]||"", NEXTDATE:r[11]||"", LIFETIME:r[12]||"", MONTH:r[13]||"", SITE:r[14]||"", PLANNEDBY:r[15]||"", REMARKS:r[16]||"", SECTION:"", PIT_MASTER:"" };
+    // PIT di Planning juga dibersihin, biar HRM ke-baca
+    if(obj.PIT.includes("BLP")) obj.PIT="BLP";
+    else if(obj.PIT.includes("STK")) obj.PIT="STK";
+    else if(obj.PIT.includes("HRM")) obj.PIT="HRM";
+    // Cari di Master pakai C/N aja
+    let m = MASTER_MAP[(obj.CN||"").toUpperCase().trim()] || {};
     obj.SECTION = m.SECTION || "";
     obj.PIT_MASTER = m.PIT_MASTER || "";
-    // Kalau di Master ga ketemu, baru fallback dari CATEGORY (biar ga kosong)
     if(!obj.SECTION){
       let cat = (obj.CAT1||"").toUpperCase();
       if(cat.includes("HAULING")) obj.SECTION="DT";
@@ -123,7 +126,7 @@ function parsePlanning(text){
       else if(cat.includes("DEWATERING") || cat.includes("SUPPORT") || cat.includes("SERVICE")) obj.SECTION="SUPPORT";
       else obj.SECTION="A2B";
     }
-    // Kalau PIT di Planning kosong, pakai PIT dari Master (AE)
+    // PIT utamakan dari Planning, kalau kosong baru dari Master
     if(!obj.PIT && obj.PIT_MASTER) obj.PIT = obj.PIT_MASTER;
     data.push(obj);
   }
@@ -150,7 +153,7 @@ async function syncSheet(){
     try{ MASTER_MAP = parseMaster(text2); }catch(e){ MASTER_MAP = {}; }
     ALL_DATA = parsePlanning(text1);
     render();
-    document.getElementById("status").innerText = "Berhasil! Total planning: " + ALL_DATA.length + " baris. Master terhubung: " + Object.keys(MASTER_MAP).length + " unit. SECTION dari kolom AD Master.";
+    document.getElementById("status").innerText = "Berhasil! Total planning: " + ALL_DATA.length + " baris. Master terhubung: " + Object.keys(MASTER_MAP).length + " unit. SECTION dari AD, PIT dari AE, kunci C/N saja.";
   }catch(e){ document.getElementById("status").innerText = "Gagal. Pastikan Publish pilih 'Entire Document', baru klik SYNC lagi."; }
 }
 function render(){
@@ -158,12 +161,10 @@ function render(){
   let fAct = document.getElementById("fAction").value;
   let fCat = document.getElementById("fCategory").value;
   let filtered = ALL_DATA.filter(r=>{
-    let pitOk = curPIT==="ALL" || r.PIT.toUpperCase()===curPIT || r.PIT_MASTER.toUpperCase()===curPIT;
+    let pitOk = curPIT==="ALL" || r.PIT===curPIT || r.PIT_MASTER===curPIT;
     let monOk = curMonth==="ALL" || r.MONTH.toUpperCase()===curMonth;
-    // SECTION sekarang 100% dari Master AD: A2B/WHELL/DT/SUPPORT
     let secOk = true;
     if(curSec!=="ALL") secOk = r.SECTION===curSec;
-    // A2B di Master itu beneran A2B, jadi kalau klik A2B ya cuma yang A2B aja yang muncul, bukan semua
     let actOk = fAct==="ALL" || r.ACTION.toUpperCase().includes(fAct);
     let catOk = fCat==="ALL" || (r.CAT2+" "+r.CAT1).toUpperCase().includes(fCat);
     let allTxt = (r.PIT+" "+r.MODEL+" "+r.CN+" "+r.CAT1+" "+r.COMPONENT+" "+r.ACTION+" "+r.CAT2+" "+r.MONTH+" "+r.SITE+" "+r.SECTION).toUpperCase();
