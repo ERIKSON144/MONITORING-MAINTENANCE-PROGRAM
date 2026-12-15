@@ -43,7 +43,7 @@ td.clickable:hover{background:#e6f2ff}
 <body>
 <div class="header">
 <h1>MONITORING <span>MAINTENANCE PROGRAM</span></h1>
-<p>HYSTORICAL COMPONENT A2B SUPPORT MHU PROJECT | SECTION DARI MASTER AD + PIT DARI AE | CN SAP DARI MAINTP KOLOM X (KUNCI KOLOM U = C/N) | PART NUMBER DARI MASTER PART: C = PN PCR, D = PN RNI (2 BARIS) | KODE MATERIAL + NAMA PART + MO + PR + PO DARI ZMMR01, KUNCI PART NUMBER SAJA | KLIK COMPONENT UNTUK LIHAT PART</p>
+<p>HYSTORICAL COMPONENT A2B SUPPORT MHU PROJECT | SECTION DARI MASTER AD + PIT DARI AE | CN SAP DARI MAINTP KOLOM X (KUNCI KOLOM U = C/N) | PART NUMBER DARI MASTER PART: C = PN PCR, D = PN RNI (2 BARIS) | KODE MATERIAL + NAMA PART + MO + PR + PO + GR + GI DARI ZMMR01, KUNCI PART NUMBER SAJA | KLIK COMPONENT UNTUK LIHAT PART</p>
 <p><span class="live">● LIVE - MONITORING MAINTENANCE PROGRAM</span> | <b id="topCount">Memuat...</b></p>
 </div>
 <div class="top-yellow">
@@ -79,12 +79,13 @@ td.clickable:hover{background:#e6f2ff}
 <p id="partSub">-</p>
 <div style="overflow-x:auto">
 <table>
-<thead><tr><th>NO</th><th>UNIT</th><th>CN SAP</th><th>COMPONENT</th><th>PART NUMBER</th><th>SUMBER</th><th>PCS</th><th>KODE MATERIAL (ZMMR01-H)</th><th>NAMA PART (ZMMR01-J)</th><th>MO (ZMMR01-Q)</th><th>PR (ZMMR01-S)</th><th>PO (ZMMR01-V)</th><th>QTY RES</th></tr></thead>
-<tbody id="partBody"><tr><td colspan="13">Memuat...</td></tr></tbody>
+<!-- ===== INI YANG DITAMBAH BOSKU: GR + GI, QTY RES DIHAPUS ===== -->
+<thead><tr><th>NO</th><th>UNIT</th><th>CN SAP</th><th>COMPONENT</th><th>PART NUMBER</th><th>SUMBER</th><th>PCS</th><th>KODE MATERIAL (ZMMR01-H)</th><th>NAMA PART (ZMMR01-J)</th><th>MO (ZMMR01-Q)</th><th>PR (ZMMR01-S)</th><th>PO (ZMMR01-V)</th><th>GR (ZMMR01-W)</th><th>GI (ZMMR01-Y)</th></tr></thead>
+<tbody id="partBody"><tr><td colspan="14">Memuat...</td></tr></tbody>
 </table>
 </div>
 <p id="partTotal" style="font-weight:bold;margin-top:8px"></p>
-<p style="margin-top:4px">KLIK COMPONENT untuk lihat Part. CN SAP dari MAINTP kolom X, kuncinya kolom U (C/N). PART NUMBER dari MASTER PART: kolom C = PN PCR, kolom D = PN RNI. Jadi 1 COMPONENT bisa jadi 2 baris: 1 baris PN PCR + 1 baris PN RNI. KODE MATERIAL dari ZMMR01 kolom H, NAMA PART dari ZMMR01 kolom J, MO dari ZMMR01 kolom Q, PR dari ZMMR01 kolom S, PO dari ZMMR01 kolom V. ATURAN: kalau PART NUMBER nya ada, baru link ke ZMMR01 pakai PART NUMBER itu (kolom I). Kalau PART NUMBER nya kosong / "-", KODE MATERIAL + NAMA PART + MO + PR + PO nya kosong aja "-". PCS dari angka di belakang PART NUMBER di Planning kolom M, kalau ga ada = 1 PCS.</p>
+<p style="margin-top:4px">KLIK COMPONENT untuk lihat Part. CN SAP dari MAINTP kolom X, kuncinya kolom U (C/N). PART NUMBER dari MASTER PART: kolom C = PN PCR, kolom D = PN RNI. Jadi 1 COMPONENT bisa jadi 2 baris: 1 baris PN PCR + 1 baris PN RNI. KODE MATERIAL dari ZMMR01 kolom H, NAMA PART dari ZMMR01 kolom J, MO dari ZMMR01 kolom Q, PR dari ZMMR01 kolom S, PO dari ZMMR01 kolom V, GR dari ZMMR01 kolom W, GI dari ZMMR01 kolom Y. ATURAN: kalau PART NUMBER nya ada, baru link ke ZMMR01 pakai PART NUMBER itu (kolom I). Kalau PART NUMBER nya kosong / "-", KODE MATERIAL + NAMA PART + MO + PR + PO + GR + GI nya kosong aja "-". PCS dari angka di belakang PART NUMBER di Planning kolom M, kalau ga ada = 1 PCS.</p>
 </div>
 </div>
 <script>
@@ -147,18 +148,14 @@ function getCnSap(cn){
   let k = cn.toUpperCase().trim();
   return MAINTP_MAP[k] || MAINTP_MAP[k.replace(/[^A-Z0-9]/g,"")] || "-";
 }
-// ===== INI YANG DIBETULIN BOSKU: MASTER PART DIBACA 2 KOLOM =====
-// DULU: cuma baca kolom C (PN PCR) aja, kolom D (PN RNI) ke-buang -> cuma 1 baris yang tampil
-// SEKARANG: baca C DAN D. C = PN PCR, D = PN RNI. Jadi 1 COMPONENT = 2 PART NUMBER.
-// A = kata bantu, B = nama part, C = PN PCR, D = PN RNI
 function parseMasterPart(text){
   let rows = parseCSV(text); let map = {};
   for(let i=1; i<rows.length; i++){
     let r = rows[i]; if(!r || r.join("").trim()==="") continue;
     let kata = (r[0]||"").toUpperCase().trim();
     let nama = r[1]||"";
-    let pnPcr = (r[2]||"").trim(); // C = PN PCR
-    let pnRni = (r[3]||"").trim(); // D = PN RNI
+    let pnPcr = (r[2]||"").trim();
+    let pnRni = (r[3]||"").trim();
     if(!kata && !pnPcr && !pnRni) continue;
     let obj = {KATA: kata, NAMA: nama, KODE: pnPcr, PN_PCR: pnPcr, PN_RNI: pnRni};
     let k1 = kata;
@@ -182,6 +179,9 @@ function getMasterPart(model, component){
   for(let t of tries){ if(MASTER_PART_MAP[t]) return MASTER_PART_MAP[t]; }
   return null;
 }
+// ===== INI YANG DITAMBAH BOSKU: GR + GI, QTY RES DIHAPUS =====
+// ZMMR01: H=KODE MATERIAL, I=PART NUMBER (kunci), J=NAMA PART, N=Equipment, Q=MO, S=PR, V=PO, W=GR, Y=GI
+// QTY RES (L) ga dipakai lagi, jadi ga ditampilin di popup.
 function parseZMMR01(text){
   let rows = parseCSV(text); let map = {}; let list = [];
   for(let i=2; i<rows.length; i++){
@@ -189,13 +189,14 @@ function parseZMMR01(text){
     let kode = (r[7]||"").trim();
     let partNo = (r[8]||"").toUpperCase().trim();
     let nama = (r[9]||"").trim();
-    let qty = (r[11]||"").trim();
     let equip = (r[13]||"").toUpperCase().trim();
-    let mo = (r[16]||"").trim();
-    let pr = (r[18]||"").trim();
-    let po = (r[21]||"").trim();
+    let mo = (r[16]||"").trim(); // Q = MO
+    let pr = (r[18]||"").trim(); // S = PR
+    let po = (r[21]||"").trim(); // V = PO
+    let gr = (r[22]||"").trim(); // W = GR
+    let gi = (r[24]||"").trim(); // Y = GI
     if(!partNo && !kode && !nama) continue;
-    let obj={PART_NO:partNo, KODE:kode, NAMA:nama, QTY:qty, EQUIP:equip, MO:mo, PR:pr, PO:po, GI:""};
+    let obj={PART_NO:partNo, KODE:kode, NAMA:nama, QTY:"-", EQUIP:equip, MO:mo, PR:pr, PO:po, GR:gr, GI:gi};
     list.push(obj);
     let keys = [];
     if(partNo) keys.push(partNo);
@@ -272,22 +273,18 @@ function openPart(idx){
   let r = ALL_DATA[idx]; if(!r) return;
   let mp = getMasterPart(r.MODEL, r.COMPONENT);
   document.getElementById("partTitle").innerText = "DETAIL PART - " + r.COMPONENT + " | UNIT " + r.CN + " (CN SAP: " + (r.CN_SAP||"-") + ") (" + r.MODEL + ")";
-  document.getElementById("partSub").innerText = "COMPONENT: " + r.COMPONENT + " | UNIT: " + r.CN + " | CN SAP: " + (r.CN_SAP||"-") + " | MODEL: " + r.MODEL + " | PIT: " + r.PIT + " | SECTION: " + r.SECTION + " | MONTH: " + r.MONTH + " | PART NUMBER dari MASTER PART C = PN PCR + D = PN RNI, KODE MATERIAL + NAMA PART + MO + PR + PO dari ZMMR01 kunci PART NUMBER saja";
-  // ===== BANGUN 2 BARIS DARI MASTER PART: 1x PN PCR (C) + 1x PN RNI (D) =====
+  document.getElementById("partSub").innerText = "COMPONENT: " + r.COMPONENT + " | UNIT: " + r.CN + " | CN SAP: " + (r.CN_SAP||"-") + " | MODEL: " + r.MODEL + " | PIT: " + r.PIT + " | SECTION: " + r.SECTION + " | MONTH: " + r.MONTH + " | PART NUMBER dari MASTER PART C = PN PCR + D = PN RNI, KODE MATERIAL + NAMA PART + MO + PR + PO + GR + GI dari ZMMR01 kunci PART NUMBER saja";
   let rowsToShow = [];
   if(mp){
     if(mp.PN_PCR) rowsToShow.push({PART_NO: mp.PN_PCR, SUMBER: "PN PCR", PCS: "1"});
     if(mp.PN_RNI) rowsToShow.push({PART_NO: mp.PN_RNI, SUMBER: "PN RNI", PCS: "1"});
   }
-  // Kalau di MASTER PART ga ada (mp kosong), pakai PART_LIST dari Planning L/M biar tetap ada isinya
   if(rowsToShow.length===0 && r.PART_LIST && r.PART_LIST.length>0){
     rowsToShow = r.PART_LIST;
   }
-  // Kalau 2-2 nya ga ada, tampilkan 1 baris kosong "-"
   if(rowsToShow.length===0){
     rowsToShow = [{PART_NO: "-", SUMBER: "-", PCS: "1"}];
   }
-  // PCS: kalau di Planning L/M ada PCS untuk PART NUMBER yang sama, pakai PCS itu. Kalau ga ada, 1 PCS.
   rowsToShow.forEach(row=>{
     if(row.PART_NO && row.PART_NO !== "-"){
       let found = (r.PART_LIST||[]).find(p=>p.PART_NO.toUpperCase()===row.PART_NO.toUpperCase());
@@ -297,17 +294,16 @@ function openPart(idx){
   let html=""; let totalPcs=0;
   rowsToShow.forEach(p=>{
     let partNoBaris = p.PART_NO || "-";
-    // Kalau PART NUMBER nya ada, baru link ke ZMMR01. Kalau "-", semua kosong.
     let z = findZMMR01ByPartNumber(partNoBaris);
     let kode = z.KODE || "-";
     let nama = z.NAMA || "-";
     let badge = p.SUMBER==="PN PCR" ? '<span class="badge-pcr">PN PCR</span>' : (p.SUMBER==="PN RNI" ? '<span class="badge-rni">PN RNI</span>' : '-');
     totalPcs += parseInt(p.PCS||"1") || 1;
-    html += `<tr><td>${r.NO}</td><td><b>${r.CN}</b><br>${r.MODEL}</td><td><span class="badge-sap">${r.CN_SAP||"-"}</span></td><td class="left"><b>${r.COMPONENT}</b></td><td style="font-weight:bold">${partNoBaris}</td><td>${badge}</td><td style="font-weight:bold;background:#ffe600">${p.PCS} PCS</td><td style="font-weight:bold">${kode}</td><td class="left">${nama}</td><td>${z.MO || "-"}</td><td>${z.PR || "-"}</td><td>${z.PO || "-"}</td><td>${z.QTY || "-"}</td></tr>`;
+    html += `<tr><td>${r.NO}</td><td><b>${r.CN}</b><br>${r.MODEL}</td><td><span class="badge-sap">${r.CN_SAP||"-"}</span></td><td class="left"><b>${r.COMPONENT}</b></td><td style="font-weight:bold">${partNoBaris}</td><td>${badge}</td><td style="font-weight:bold;background:#ffe600">${p.PCS} PCS</td><td style="font-weight:bold">${kode}</td><td class="left">${nama}</td><td>${z.MO || "-"}</td><td>${z.PR || "-"}</td><td>${z.PO || "-"}</td><td>${z.GR || "-"}</td><td>${z.GI || "-"}</td></tr>`;
   });
   document.getElementById("partBody").innerHTML = html;
   let pnList = rowsToShow.map(x=>x.PART_NO).join(" / ");
-  document.getElementById("partTotal").innerText = "TOTAL: " + rowsToShow.length + " PART NUMBER | " + totalPcs + " PCS | CN SAP (MAINTP X): " + (r.CN_SAP||"-") + " | PART NUMBER: " + pnList + " (C = PN PCR, D = PN RNI) | KODE MATERIAL + NAMA PART + MO + PR + PO dari ZMMR01, kunci PART NUMBER per baris";
+  document.getElementById("partTotal").innerText = "TOTAL: " + rowsToShow.length + " PART NUMBER | " + totalPcs + " PCS | CN SAP (MAINTP X): " + (r.CN_SAP||"-") + " | PART NUMBER: " + pnList + " (C = PN PCR, D = PN RNI) | KODE MATERIAL + NAMA PART + MO + PR + PO + GR + GI dari ZMMR01, kunci PART NUMBER per baris";
   document.getElementById("partModal").style.display="block";
 }
 function closePart(){ document.getElementById("partModal").style.display="none"; }
