@@ -23,7 +23,7 @@ table{width:100%;border-collapse:collapse;font-size:12px;white-space:nowrap}
 th,td{border:1px solid #999;padding:6px;text-align:center}
 th{background:#a13d00;color:#fff} th.yellow{background:#ffe600;color:#000}
 td.left{text-align:left}
-#status{font-size:12px;margin-top:6px}
+#status{font-size:12px;margin-top:6px;color:red;font-weight:bold}
 </style>
 </head>
 <body>
@@ -60,29 +60,24 @@ td.left{text-align:left}
 </table>
 </div>
 <script>
-const SHEET_CSV = "https://docs.google.com/spreadsheets/d/1aUekVMemkC3CRXgxFlXzxnw8hRrSnvo16tO3WgsmXz4/export?format=csv&gid=112216743";
+// ===== LINK BARU - PAKAI GVIZ, LEBIH AMAN DARI EXPORT =====
+const SHEET_CSV = "https://docs.google.com/spreadsheets/d/1aUekVMemkC3CRXgxFlXzxnw8hRrSnvo16tO3WgsmXz4/gviz/tq?tqx=out:csv&gid=112216743";
 let ALL_DATA = [];
 let curPIT="ALL", curMonth="ALL", curSec="ALL";
 
-// ===== INI YANG DIBETULIN BOSKU: BACA PAKAI POSISI KOLOM, BUKAN NAMA HEADER =====
-// A=0 PIT, B=1 MODEL, C=2 C/N, D=3 CATEGORY, E=4 COMPONENT, F=5 ACTION, G=6 CATEGORY, H=7 ORIGINAL, I=8 AFTER OVH, J=9 NEXT SMU, K=10 NEXT DATE, L=11 LIFETIME %, M=12 MONTH, N=13 SITE, O=14 PLANNED BY, P=15 REMARKS
-// Data mulai baris 10 = index 9, jadi skip 9 baris pertama (judul + header)
 function parseCSV(text){
+  // Kalau yang keambil halaman error Google (ada kata Maaf / <html), tolak
+  if(text.includes("Maaf") || text.includes("<html") || text.includes("file yang Anda minta")){
+    throw new Error("SHEET BELUM DI-PUBLISH");
+  }
   let rows = text.split("\n").map(r => r.split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/).map(c => c.replace(/^"|"$/g,"").trim()));
   let data = [];
   for(let i=9; i<rows.length; i++){
     let r = rows[i];
     if(!r || r.join("").trim()==="") continue;
-    // Kalau barisnya masih header (ada kata COMPONENT / PIT), skip aja
     if(r.join(" ").toUpperCase().includes("HYSTORICAL") || (r[4] && r[4].toUpperCase()==="COMPONENT")) continue;
-    // Kalau COMPONENT kosong, bukan data, skip
     if(!r[4] || r[4]==="") continue;
-    data.push({
-      PIT: r[0]||"", MODEL: r[1]||"", CN: r[2]||"", CAT1: r[3]||"",
-      COMPONENT: r[4]||"", ACTION: r[5]||"", CAT2: r[6]||"",
-      ORIGINAL: r[7]||"", AFTEROVH: r[8]||"", NEXTSMU: r[9]||"", NEXTDATE: r[10]||"",
-      LIFETIME: r[11]||"", MONTH: r[12]||"", SITE: r[13]||"", PLANNEDBY: r[14]||"", REMARKS: r[15]||""
-    });
+    data.push({ PIT:r[0]||"", MODEL:r[1]||"", CN:r[2]||"", CAT1:r[3]||"", COMPONENT:r[4]||"", ACTION:r[5]||"", CAT2:r[6]||"", ORIGINAL:r[7]||"", AFTEROVH:r[8]||"", NEXTSMU:r[9]||"", NEXTDATE:r[10]||"", LIFETIME:r[11]||"", MONTH:r[12]||"", SITE:r[13]||"", PLANNEDBY:r[14]||"", REMARKS:r[15]||"" });
   }
   return data;
 }
@@ -105,8 +100,11 @@ async function syncSheet(){
     let text = await res.text();
     ALL_DATA = parseCSV(text);
     render();
-    document.getElementById("status").innerText = "Berhasil! Total planning: " + ALL_DATA.length + " baris. Tinggal klik filter di atas.";
-  }catch(e){ document.getElementById("status").innerText = "Gagal auto-load. Klik SYNC SHEET. Pastikan Sheet di-Bagikan ke 'Siapa saja yang memiliki link'."; }
+    document.getElementById("status").innerText = "Berhasil! Total planning: " + ALL_DATA.length + " baris.";
+  }catch(e){
+    document.getElementById("status").innerText = "❌ SHEET BELUM DI-PUBLISH! Buka Sheet > File > Share > Publish to web > Publish, terus Bagikan > Siapa saja yang memiliki link, baru klik SYNC SHEET lagi.";
+    document.getElementById("tbody").innerHTML = '<tr><td colspan="16" style="text-align:center;color:red;font-weight:bold">Sheet belum di-Publish. Ikuti langkah di atas, baru SYNC lagi.</td></tr>';
+  }
 }
 function render(){
   let q = document.getElementById("fSearch").value.toUpperCase();
