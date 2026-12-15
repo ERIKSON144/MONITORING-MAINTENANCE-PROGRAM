@@ -42,7 +42,7 @@ td.clickable:hover{background:#e6f2ff}
 <body>
 <div class="header">
 <h1>MONITORING <span>MAINTENANCE PROGRAM</span></h1>
-<p>HYSTORICAL COMPONENT A2B SUPPORT MHU PROJECT | SECTION DARI MASTER AD + PIT DARI AE | KODE MATERIAL DARI MASTER PART (MODEL + COMPONENT) | KLIK COMPONENT UNTUK LIHAT PART</p>
+<p>HYSTORICAL COMPONENT A2B SUPPORT MHU PROJECT | SECTION DARI MASTER AD + PIT DARI AE | PART NUMBER DARI MASTER PART | KODE MATERIAL DARI ZMMR01 | KLIK COMPONENT UNTUK LIHAT PART</p>
 <p><span class="live">● LIVE - MONITORING MAINTENANCE PROGRAM</span> | <b id="topCount">Memuat...</b></p>
 </div>
 <div class="top-yellow">
@@ -55,7 +55,6 @@ td.clickable:hover{background:#e6f2ff}
 </div>
 <div class="searchbar">
 <input id="fSearch" placeholder="🔍 CARI C/N / MODEL / COMPONENT / PART NUMBER..." oninput="render()">
-<!-- ===== INI YANG DIGANTI BOSKU: DARI FILTER ACTION -> JADI FILTER MODEL ===== -->
 <select id="fModel" onchange="render()"><option value="ALL">SEMUA MODEL</option></select>
 <select id="fCategory" onchange="render()"><option value="ALL">SEMUA CATEGORY</option><option>MIDLIFE</option><option>PCR MAJOR</option></select>
 <button class="btn btn-dark" onclick="resetFilter()">▦ RESET</button>
@@ -69,7 +68,7 @@ td.clickable:hover{background:#e6f2ff}
 <tr><th rowspan="2">NO</th><th colspan="4">EQUIPMENT</th><th rowspan="2">COMPONENT - KLIK UNTUK LIHAT PART</th><th rowspan="2">ACTION</th><th rowspan="2">CATEGORY</th><th rowspan="2">ORIGINAL</th><th rowspan="2">AFTER OVH</th><th colspan="2">NEXT OVH</th><th rowspan="2" class="yellow">LIFETIME %</th><th rowspan="2">MONTH</th><th rowspan="2">SITE</th><th rowspan="2">SECTION</th><th rowspan="2">PLANNED BY</th><th rowspan="2">REMARKS</th></tr>
 <tr><th>PIT</th><th>MODEL</th><th>C/N</th><th>CATEGORY</th><th>SMU</th><th>DATE</th></tr>
 </thead>
-<tbody id="tbody"><tr><td colspan="18" style="text-align:center">Memuat planning... Klik COMPONENT untuk lihat Part (MASTER PART + L + M + PCS).</td></tr></tbody>
+<tbody id="tbody"><tr><td colspan="18" style="text-align:center">Memuat planning... Klik COMPONENT untuk lihat Part.</td></tr></tbody>
 </table>
 </div>
 <div class="modal" id="partModal" onclick="if(event.target===this) closePart()">
@@ -79,12 +78,12 @@ td.clickable:hover{background:#e6f2ff}
 <p id="partSub">-</p>
 <div style="overflow-x:auto">
 <table>
-<thead><tr><th>NO</th><th>UNIT</th><th>COMPONENT</th><th>PART NUMBER</th><th>SUMBER</th><th>PCS</th><th>KODE MATERIAL (MASTER PART)</th><th>NAMA PART</th><th>SPESIFIK MO</th><th>MO</th><th>PR</th><th>PO</th><th>GI</th></tr></thead>
+<thead><tr><th>NO</th><th>UNIT</th><th>COMPONENT</th><th>PART NUMBER</th><th>SUMBER</th><th>PCS</th><th>KODE MATERIAL (ZMMR01)</th><th>NAMA PART</th><th>SPESIFIK MO</th><th>MO</th><th>PR</th><th>PO</th><th>GI</th></tr></thead>
 <tbody id="partBody"><tr><td colspan="13">Memuat...</td></tr></tbody>
 </table>
 </div>
 <p id="partTotal" style="font-weight:bold;margin-top:8px"></p>
-<p style="margin-top:4px">KLIK COMPONENT untuk lihat Part. KODE MATERIAL dari MASTER PART kolom C, kunci kolom A (MODEL + COMPONENT). PART NUMBER dari kolom L (PN PCR) + M (PN RNI). PCS dari angka di belakang PART NUMBER di kolom M. MO / PR / PO / GI dari ZMMR01.</p>
+<p style="margin-top:4px">KLIK COMPONENT untuk lihat Part. PART NUMBER dari MASTER PART kolom C (yang tadinya di KODE MATERIAL). KODE MATERIAL dari ZMMR01, kunci PART NUMBER. SUMBER dari kolom L (PN PCR) / M (PN RNI). PCS dari angka di belakang PART NUMBER di kolom M. MO / PR / PO / GI dari ZMMR01.</p>
 </div>
 </div>
 <script>
@@ -210,7 +209,6 @@ function setPIT(v){ curPIT=v; render(); }
 function setMonth(v){ curMonth=v; render(); }
 function setSec(v){ curSec=v; render(); }
 function resetFilter(){ curPIT="ALL"; curMonth="ALL"; curSec="ALL"; document.getElementById("pitSelect").value="ALL"; document.getElementById("monthSelect").value="ALL"; document.getElementById("secSelect").value="ALL"; document.getElementById("fSearch").value=""; document.getElementById("fModel").value="ALL"; document.getElementById("fCategory").value="ALL"; render(); }
-// ===== INI YANG BARU BOSKU: ISI DROPDOWN MODEL OTOMATIS DARI DATA =====
 function fillModelFilter(){
   let sel = document.getElementById("fModel");
   let cur = sel.value;
@@ -218,28 +216,43 @@ function fillModelFilter(){
   sel.innerHTML = '<option value="ALL">SEMUA MODEL</option>' + models.map(m=>`<option value="${m}">${m}</option>`).join("");
   if(models.includes(cur)) sel.value = cur; else sel.value = "ALL";
 }
+// ===== INI YANG DITUKER BOSKU: PART NUMBER <-> KODE MATERIAL =====
+// DULU: PART NUMBER = dari L/M, KODE MATERIAL = dari MASTER PART (195-27-00860)
+// SEKARANG: PART NUMBER = dari MASTER PART (195-27-00860), KODE MATERIAL = dari ZMMR01 (kunci PART NUMBER)
+// SUMBER tetap dari L (PN PCR) / M (PN RNI), PCS tetap dari M
 function openPart(idx){
   let r = ALL_DATA[idx]; if(!r) return;
   let mp = getMasterPart(r.MODEL, r.COMPONENT);
   document.getElementById("partTitle").innerText = "DETAIL PART - " + r.COMPONENT + " | UNIT " + r.CN + " (" + r.MODEL + ")";
-  document.getElementById("partSub").innerText = "COMPONENT: " + r.COMPONENT + " | UNIT: " + r.CN + " | MODEL: " + r.MODEL + " | PIT: " + r.PIT + " | SECTION: " + r.SECTION + " | MONTH: " + r.MONTH + " | KODE MATERIAL dari MASTER PART (kata bantu: MODEL + COMPONENT)";
-  let kodeMP = mp ? mp.KODE : "-";
+  document.getElementById("partSub").innerText = "COMPONENT: " + r.COMPONENT + " | UNIT: " + r.CN + " | MODEL: " + r.MODEL + " | PIT: " + r.PIT + " | SECTION: " + r.SECTION + " | MONTH: " + r.MONTH + " | PART NUMBER dari MASTER PART, KODE MATERIAL dari ZMMR01, SUMBER dari L/M";
+  // PART NUMBER = yang tadinya di KODE MATERIAL (dari MASTER PART kolom C)
+  let partNoUtama = mp ? mp.KODE : "-";
   let namaMP = mp ? mp.NAMA : "-";
+  // KODE MATERIAL = dari ZMMR01, kunci PART NUMBER utama
+  let zUtama = partNoUtama !== "-" ? (ZMMR01_MAP[partNoUtama.toUpperCase()] || ZMMR01_MAP[partNoUtama.replace(/[^A-Z0-9]/g,"")] || {}) : {};
+  let kodeUtama = zUtama.KODE || "-";
+  let namaUtama = zUtama.NAMA || namaMP;
   if(!r.PART_LIST || r.PART_LIST.length===0){
-    document.getElementById("partBody").innerHTML = `<tr><td>${r.NO}</td><td><b>${r.CN}</b><br>${r.MODEL}</td><td class="left"><b>${r.COMPONENT}</b></td><td>-</td><td>-</td><td>1 PCS</td><td style="font-weight:bold">${kodeMP}</td><td class="left">${namaMP}</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td></tr>`;
-    document.getElementById("partTotal").innerText = mp ? "KODE MATERIAL dari MASTER PART: " + kodeMP + " | NAMA PART: " + namaMP : "Tidak ada di MASTER PART untuk MODEL + COMPONENT ini.";
+    document.getElementById("partBody").innerHTML = `<tr><td>${r.NO}</td><td><b>${r.CN}</b><br>${r.MODEL}</td><td class="left"><b>${r.COMPONENT}</b></td><td style="font-weight:bold">${partNoUtama}</td><td>-</td><td>1 PCS</td><td style="font-weight:bold">${kodeUtama}</td><td class="left">${namaUtama}</td><td>${zUtama.SPESIFIK || "-"}</td><td>${zUtama.MO || "-"}</td><td>${zUtama.PR || "-"}</td><td>${zUtama.PO || "-"}</td><td>${zUtama.GI || "-"}</td></tr>`;
+    document.getElementById("partTotal").innerText = "PART NUMBER (MASTER PART): " + partNoUtama + " | KODE MATERIAL (ZMMR01): " + kodeUtama + " | NAMA PART: " + namaUtama;
   } else {
     let html=""; let totalPcs=0; let totalItem=r.PART_LIST.length;
     r.PART_LIST.forEach(p=>{
-      let z = ZMMR01_MAP[(p.PART_NO||"").toUpperCase()] || {};
+      // Tiap baris: PART NUMBER tetap yang utama (dari MASTER PART), KODE MATERIAL dari ZMMR01
+      // Kalau ZMMR01 ga ketemu pakai PART NUMBER utama, coba cari pakai PART NUMBER dari L/M nya
+      let z = zUtama;
+      if(!z.KODE){
+        let z2 = ZMMR01_MAP[(p.PART_NO||"").toUpperCase()] || {};
+        if(z2.KODE) z = z2;
+      }
+      let kode = z.KODE || "-";
+      let nama = z.NAMA || namaMP;
       let badge = p.SUMBER==="PN PCR" ? '<span class="badge-pcr">PN PCR</span>' : '<span class="badge-rni">PN RNI</span>';
       totalPcs += parseInt(p.PCS||"1") || 1;
-      let kode = kodeMP !== "-" ? kodeMP : (z.KODE || "-");
-      let nama = namaMP !== "-" ? namaMP : (z.NAMA || "-");
-      html += `<tr><td>${r.NO}</td><td><b>${r.CN}</b><br>${r.MODEL}</td><td class="left"><b>${r.COMPONENT}</b></td><td><b>${p.PART_NO}</b></td><td>${badge}</td><td style="font-weight:bold;background:#ffe600">${p.PCS} PCS</td><td style="font-weight:bold">${kode}</td><td class="left">${nama}</td><td>${z.SPESIFIK || "-"}</td><td>${z.MO || "-"}</td><td>${z.PR || "-"}</td><td>${z.PO || "-"}</td><td>${z.GI || "-"}</td></tr>`;
+      html += `<tr><td>${r.NO}</td><td><b>${r.CN}</b><br>${r.MODEL}</td><td class="left"><b>${r.COMPONENT}</b></td><td style="font-weight:bold">${partNoUtama}</td><td>${badge}</td><td style="font-weight:bold;background:#ffe600">${p.PCS} PCS</td><td style="font-weight:bold">${kode}</td><td class="left">${nama}</td><td>${z.SPESIFIK || "-"}</td><td>${z.MO || "-"}</td><td>${z.PR || "-"}</td><td>${z.PO || "-"}</td><td>${z.GI || "-"}</td></tr>`;
     });
     document.getElementById("partBody").innerHTML = html;
-    document.getElementById("partTotal").innerText = "TOTAL: " + totalItem + " ITEM PART | " + totalPcs + " PCS | KODE MATERIAL (MASTER PART): " + kodeMP + " | NAMA PART: " + namaMP;
+    document.getElementById("partTotal").innerText = "TOTAL: " + totalItem + " ITEM PART | " + totalPcs + " PCS | PART NUMBER (MASTER PART): " + partNoUtama + " | KODE MATERIAL (ZMMR01): " + kodeUtama + " | NAMA PART: " + namaUtama;
   }
   document.getElementById("partModal").style.display="block";
 }
@@ -259,7 +272,7 @@ async function syncSheet(){
       let resMP = await fetch(MASTER_PART_CSV);
       let textMP = await resMP.text();
       MASTER_PART_MAP = parseMasterPart(textMP);
-      document.getElementById("status").innerText = "Berhasil! Total planning: " + ALL_DATA.length + " baris. Master: " + Object.keys(MASTER_MAP).length + " unit. MASTER PART: " + Object.keys(MASTER_PART_MAP).length + " part. Klik COMPONENT untuk lihat KODE MATERIAL.";
+      document.getElementById("status").innerText = "Berhasil! Total planning: " + ALL_DATA.length + " baris. Master: " + Object.keys(MASTER_MAP).length + " unit. MASTER PART: " + Object.keys(MASTER_PART_MAP).length + " part. Klik COMPONENT untuk lihat Part.";
     }catch(e){}
     if(ZMMR01_GID !== "0"){
       try{
@@ -275,7 +288,6 @@ async function syncSheet(){
 }
 function render(){
   let q = document.getElementById("fSearch").value.toUpperCase().trim();
-  // ===== INI YANG DIGANTI: DARI FILTER ACTION -> JADI FILTER MODEL =====
   let fModel = document.getElementById("fModel").value;
   let fCat = document.getElementById("fCategory").value;
   let filtered = ALL_DATA.filter(r=>{
@@ -293,7 +305,7 @@ function render(){
   let html="";
   filtered.forEach((r)=>{
     let idx = ALL_DATA.indexOf(r);
-    html += `<tr><td>${r.NO}</td><td>${r.PIT}</td><td>${r.MODEL}</td><td>${r.CN}</td><td class="left">${r.CAT1}</td><td class="left clickable" onclick="openPart(${idx})" title="Klik untuk lihat KODE MATERIAL dari MASTER PART">${r.COMPONENT} 🔍</td><td>${r.ACTION}</td><td>${r.CAT2}</td><td>${r.ORIGINAL}</td><td>${r.AFTEROVH}</td><td>${r.NEXTSMU}</td><td>${r.NEXTDATE}</td><td style="background:#ffe600;font-weight:bold">${hitungLifetime(r)}</td><td style="color:red;font-weight:bold">${r.MONTH}</td><td>${r.SITE}</td><td style="font-weight:bold">${r.SECTION}</td><td>${r.PLANNEDBY}</td><td class="left">${r.REMARKS}</td></tr>`;
+    html += `<tr><td>${r.NO}</td><td>${r.PIT}</td><td>${r.MODEL}</td><td>${r.CN}</td><td class="left">${r.CAT1}</td><td class="left clickable" onclick="openPart(${idx})" title="Klik untuk lihat PART NUMBER dari MASTER PART + KODE MATERIAL dari ZMMR01">${r.COMPONENT} 🔍</td><td>${r.ACTION}</td><td>${r.CAT2}</td><td>${r.ORIGINAL}</td><td>${r.AFTEROVH}</td><td>${r.NEXTSMU}</td><td>${r.NEXTDATE}</td><td style="background:#ffe600;font-weight:bold">${hitungLifetime(r)}</td><td style="color:red;font-weight:bold">${r.MONTH}</td><td>${r.SITE}</td><td style="font-weight:bold">${r.SECTION}</td><td>${r.PLANNEDBY}</td><td class="left">${r.REMARKS}</td></tr>`;
   });
   document.getElementById("tbody").innerHTML = html || '<tr><td colspan="18" style="text-align:center">Tidak ada data yang cocok filter. Klik RESET.</td></tr>';
 }
