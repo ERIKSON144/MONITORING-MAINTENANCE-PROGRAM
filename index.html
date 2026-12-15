@@ -8,15 +8,9 @@
 body{font-family:Arial,sans-serif;background:#f2f2f2;margin:0;padding:10px}
 .header{background:#111;color:#fff;padding:12px;border-radius:8px}
 .header h2{margin:0;font-size:18px}
-.header p{margin:2px 0;font-size:12px;color:#ccc}
 .bar{background:#fff;padding:10px;border-radius:8px;margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .bar select,.bar input{padding:8px;border:1px solid #ccc;border-radius:6px}
 .bar button{padding:8px 14px;border:0;border-radius:6px;background:#111;color:#fff;cursor:pointer}
-.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:10px}
-.card{background:#fff;padding:12px;border-radius:8px;text-align:center}
-.card b{font-size:22px;display:block}
-.card span{font-size:11px;color:#666}
-.card.red b{color:red}.card.orange b{color:orange}.card.green b{color:green}
 table{width:100%;border-collapse:collapse;background:#fff;margin-top:10px;font-size:12px}
 th,td{border:1px solid #ddd;padding:6px;text-align:left}
 th{background:#111;color:#fff}
@@ -28,9 +22,9 @@ th{background:#111;color:#fff}
 
 <div class="header">
 <h2>MONITORING - MAINTENANCE PROGRAM</h2>
-<p>TOTAL, PIT ALL | MONTH DESEMBER</p>
-<p id="summaryTop">0 COMPONENT, 0 UNIT</p>
 </div>
+
+<!-- BLOK TOTAL, PIT ALL / 0 COMPONENT / 5 KOTAK SUDAH DIHAPUS DI SINI -->
 
 <div class="bar">
 <label>PIT <select id="fPIT"><option value="ALL">ALL</option></select></label>
@@ -42,29 +36,14 @@ th{background:#111;color:#fff}
 </div>
 <div id="status">Klik SYNC SHEET untuk tarik data.</div>
 
-<div class="cards">
-<div class="card"><b id="totalComponent">0</b><span>TOTAL COMPONENT</span></div>
-<div class="card red"><b id="lifetimeOver">0</b><span>LIFETIME &gt;100%</span></div>
-<div class="card orange"><b id="lifetimeWarning">0</b><span>LIFETIME 80-100%</span></div>
-<div class="card green"><b id="lifetimeAman">0</b><span>LIFETIME &lt;80%</span></div>
-</div>
-<div class="cards">
-<div class="card"><b id="totalUnit">0</b><span>UNIT (C/N)</span></div>
-<div class="card"><b id="totalPIT">0</b><span>PIT</span></div>
-<div class="card"><b id="totalSection">0</b><span>SECTION</span></div>
-<div class="card"><b id="totalModel">0</b><span>MODEL</span></div>
-</div>
-
 <table>
 <thead><tr><th>No</th><th>MODEL</th><th>PARTS</th><th>PIT</th><th>C/N</th><th>SECTION</th><th>ORIGINAL</th><th>AFTER OVH</th><th>SMU NOW</th><th>LIFETIME %</th><th>STATUS</th></tr></thead>
 <tbody id="tbody"><tr><td colspan="11" style="text-align:center">Belum ada data. Klik SYNC SHEET.</td></tr></tbody>
 </table>
 
 <script>
-// ===== RUMUS FULL - JANGAN UBAH LINK INI, INI SUMBER DATANYA =====
-// Link ini disembunyikan tampilannya, tapi tetap dipakai buat narik data
+// ===== RUMUS FULL - MAINTENANCE PROGRAM SAJA =====
 const SHEET_CSV = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSzPobcXwlsYr_GvPOd4MIOC_Lqk7hxRvV8l3oNKd4d33RaqbtfM_f2rz8brlveW9m7LJv3cFoBn/pub?output=csv";
-
 let ALL_DATA = [];
 
 function parseCSV(text){
@@ -83,11 +62,7 @@ function hitungLifetime(r){
   if(orig===0) return 0;
   return ((smu - after) / orig) * 100;
 }
-
-function getVal(r, keys){
-  for(let k of keys){ if(r[k]!==undefined && r[k]!=="") return r[k]; }
-  return "";
-}
+function getVal(r, keys){ for(let k of keys){ if(r[k]!==undefined && r[k]!=="") return r[k]; } return ""; }
 
 async function syncSheet(){
   document.getElementById("status").innerText = "Sedang narik data dari Sheet...";
@@ -95,15 +70,14 @@ async function syncSheet(){
     let res = await fetch(SHEET_CSV);
     let text = await res.text();
     ALL_DATA = parseCSV(text);
-    // isi dropdown PIT & SECTION otomatis
-    let pits = [...new Set(ALL_DATA.map(r=>getVal(r,["PIT"])) )].filter(Boolean);
-    let secs = [...new Set(ALL_DATA.map(r=>getVal(r,["SECTION"])) )].filter(Boolean);
+    let pits = [...new Set(ALL_DATA.map(r=>getVal(r,["PIT"])))].filter(Boolean);
+    let secs = [...new Set(ALL_DATA.map(r=>getVal(r,["SECTION"])))].filter(Boolean);
     document.getElementById("fPIT").innerHTML = '<option value="ALL">ALL</option>' + pits.map(p=>`<option>${p}</option>`).join("");
     document.getElementById("fSection").innerHTML = '<option value="ALL">ALL</option>' + secs.map(s=>`<option>${s}</option>`).join("");
     render();
     document.getElementById("status").innerText = "Berhasil! Data: " + ALL_DATA.length + " baris.";
   }catch(e){
-    document.getElementById("status").innerText = "Gagal narik. Buka Sheet > File > Share > Publish to web > Publish dulu, baru SYNC lagi. Error: " + e.message;
+    document.getElementById("status").innerText = "Gagal narik. Buka Sheet > File > Share > Publish to web > Publish dulu, baru SYNC lagi.";
   }
 }
 
@@ -117,23 +91,6 @@ function render(){
     let txt = JSON.stringify(r).toUpperCase();
     return (fPIT==="ALL"||pit===fPIT) && (fSec==="ALL"||sec===fSec) && txt.includes(q);
   });
-
-  // RUMUS TOTAL
-  let over = filtered.filter(r=>hitungLifetime(r)>100).length;
-  let warn = filtered.filter(r=>{let v=hitungLifetime(r); return v>=80 && v<=100;}).length;
-  let aman = filtered.filter(r=>hitungLifetime(r)<80).length;
-  let units = new Set(filtered.map(r=>getVal(r,["C/N","UNIT"]))).size;
-
-  document.getElementById("totalComponent").innerText = filtered.length;
-  document.getElementById("lifetimeOver").innerText = over;
-  document.getElementById("lifetimeWarning").innerText = warn;
-  document.getElementById("lifetimeAman").innerText = aman;
-  document.getElementById("totalUnit").innerText = units;
-  document.getElementById("totalPIT").innerText = new Set(filtered.map(r=>getVal(r,["PIT"]))).size;
-  document.getElementById("totalSection").innerText = new Set(filtered.map(r=>getVal(r,["SECTION"]))).size;
-  document.getElementById("totalModel").innerText = new Set(filtered.map(r=>getVal(r,["MODEL"]))).size;
-  document.getElementById("summaryTop").innerText = filtered.length + " COMPONENT, " + units + " UNIT";
-
   let html = "";
   filtered.forEach((r,i)=>{
     let lt = hitungLifetime(r);
@@ -143,7 +100,6 @@ function render(){
   });
   document.getElementById("tbody").innerHTML = html || '<tr><td colspan="11" style="text-align:center">Tidak ada data yang cocok filter.</td></tr>';
 }
-
 document.getElementById("fPIT").onchange = render;
 document.getElementById("fSection").onchange = render;
 document.getElementById("fSearch").oninput = render;
