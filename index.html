@@ -43,7 +43,7 @@ td.clickable:hover{background:#e6f2ff}
 <body>
 <div class="header">
 <h1>MONITORING <span>MAINTENANCE PROGRAM</span></h1>
-<p>HYSTORICAL COMPONENT A2B SUPPORT MHU PROJECT | SECTION DARI MASTER AD + PIT DARI AE | CN SAP DARI MAINTP KOLOM X (KUNCI KOLOM U = C/N) | PART NUMBER DARI MASTER PART | KODE MATERIAL + NAMA PART + MO + PR + PO DARI ZMMR01 | KLIK COMPONENT UNTUK LIHAT PART</p>
+<p>HYSTORICAL COMPONENT A2B SUPPORT MHU PROJECT | SECTION DARI MASTER AD + PIT DARI AE | CN SAP DARI MAINTP KOLOM X (KUNCI KOLOM U = C/N) | PART NUMBER DARI MASTER PART | KODE MATERIAL + NAMA PART DARI ZMMR01 H-J | MO DARI ZMMR01 Q + PR DARI S + PO DARI V | KLIK COMPONENT UNTUK LIHAT PART</p>
 <p><span class="live">● LIVE - MONITORING MAINTENANCE PROGRAM</span> | <b id="topCount">Memuat...</b></p>
 </div>
 <div class="top-yellow">
@@ -66,8 +66,6 @@ td.clickable:hover{background:#e6f2ff}
 <div class="wrap">
 <table>
 <thead>
-<!-- ===== URUTAN DIKUNCI BOSKU: NO | PIT | MODEL | C/N | CN SAP | CATEGORY | COMPONENT... ===== -->
-<!-- CN SAP PERSIS DI SAMPING C/N, SEBELUM CATEGORY -->
 <tr><th rowspan="2">NO</th><th colspan="5">EQUIPMENT</th><th rowspan="2">COMPONENT - KLIK UNTUK LIHAT PART</th><th rowspan="2">ACTION</th><th rowspan="2">CATEGORY</th><th rowspan="2">ORIGINAL</th><th rowspan="2">AFTER OVH</th><th colspan="2">NEXT OVH</th><th rowspan="2" class="yellow">LIFETIME %</th><th rowspan="2">MONTH</th><th rowspan="2">SITE</th><th rowspan="2">SECTION</th><th rowspan="2">PLANNED BY</th><th rowspan="2">REMARKS</th></tr>
 <tr><th>PIT</th><th>MODEL</th><th>C/N</th><th>CN SAP</th><th>CATEGORY</th><th>SMU</th><th>DATE</th></tr>
 </thead>
@@ -81,12 +79,12 @@ td.clickable:hover{background:#e6f2ff}
 <p id="partSub">-</p>
 <div style="overflow-x:auto">
 <table>
-<thead><tr><th>NO</th><th>UNIT</th><th>CN SAP</th><th>COMPONENT</th><th>PART NUMBER</th><th>SUMBER</th><th>PCS</th><th>KODE MATERIAL (ZMMR01-H)</th><th>NAMA PART (ZMMR01-J)</th><th>MO (ZMMR01-O)</th><th>PR (ZMMR01-P)</th><th>PO (ZMMR01-Q)</th><th>QTY RES</th></tr></thead>
+<thead><tr><th>NO</th><th>UNIT</th><th>CN SAP</th><th>COMPONENT</th><th>PART NUMBER</th><th>SUMBER</th><th>PCS</th><th>KODE MATERIAL (ZMMR01-H)</th><th>NAMA PART (ZMMR01-J)</th><th>MO (ZMMR01-Q)</th><th>PR (ZMMR01-S)</th><th>PO (ZMMR01-V)</th><th>QTY RES</th></tr></thead>
 <tbody id="partBody"><tr><td colspan="13">Memuat...</td></tr></tbody>
 </table>
 </div>
 <p id="partTotal" style="font-weight:bold;margin-top:8px"></p>
-<p style="margin-top:4px">KLIK COMPONENT untuk lihat Part. CN SAP dari MAINTP kolom X, kuncinya kolom U (C/N). PART NUMBER dari MASTER PART kolom C. KODE MATERIAL dari ZMMR01 kolom H, NAMA PART dari ZMMR01 kolom J, MO dari ZMMR01 kolom O, PR dari ZMMR01 kolom P, PO dari ZMMR01 kolom Q. Cara cari MO di ZMMR01: pakai CN SAP (kolom N) + COMPONENT (kolom J). SUMBER dari kolom L (PN PCR) / M (PN RNI). PCS dari angka di belakang PART NUMBER di kolom M.</p>
+<p style="margin-top:4px">KLIK COMPONENT untuk lihat Part. CN SAP dari MAINTP kolom X, kuncinya kolom U (C/N). PART NUMBER dari MASTER PART kolom C. KODE MATERIAL dari ZMMR01 kolom H, NAMA PART dari ZMMR01 kolom J. MO dari ZMMR01 kolom Q, PR dari ZMMR01 kolom S, PO dari ZMMR01 kolom V. Cara cari MO di ZMMR01: pakai CN SAP (kolom N) + COMPONENT (kolom J). SUMBER dari kolom L (PN PCR) / M (PN RNI). PCS dari angka di belakang PART NUMBER di kolom M.</p>
 </div>
 </div>
 <script>
@@ -97,8 +95,6 @@ const ZMMR01_GID = "368450059";
 const ZMMR01_CSV = "https://docs.google.com/spreadsheets/d/e/"+PUB_ID+"/pub?gid="+ZMMR01_GID+"&single=true&output=csv";
 const MASTER_PART_GID = "1067771967";
 const MASTER_PART_CSV = "https://docs.google.com/spreadsheets/d/e/"+PUB_ID+"/pub?gid="+MASTER_PART_GID+"&single=true&output=csv";
-// ===== MAINTP = GID 1539168799 (DARI LINK FOTO BOSKU) =====
-// U (index 20) = C/N, X (index 23) = CN SAP
 const MAINTP_GID = "1539168799";
 const MAINTP_CSV = "https://docs.google.com/spreadsheets/d/e/"+PUB_ID+"/pub?gid="+MAINTP_GID+"&single=true&output=csv";
 let ALL_DATA = []; let MASTER_MAP = {}; let ZMMR01_MAP = {}; let ZMMR01_LIST = []; let MASTER_PART_MAP = {}; let MAINTP_MAP = {};
@@ -132,16 +128,12 @@ function parseMaster(text){
     [r[20], r[23]].forEach(k=>{ if(k && k.length>=2){ let key=k.toUpperCase().trim(); if(!map[key]) map[key]={SECTION:sec, PIT_MASTER:pitM}; } });
   } return map;
 }
-// ===== INI YANG DIBETULIN BOSKU: CN SAP DARI MAINTP KOLOM X, KUNCI KOLOM U =====
-// MAINTP baris 7 ke bawah (index 6): U = C/N (X9529), X = CN SAP (X9529)
-// Jadi: MAINTP_MAP["X9529"] = "X9529", MAINTP_MAP["DZ427"] = "DZ427", dst.
-// Loop dari i=0 aja biar ga kelewat, yang header ke-skip otomatis karena U nya kosong / "C/N"
 function parseMaintp(text){
   let rows = parseCSV(text); let map = {};
   for(let i=0; i<rows.length; i++){
     let r = rows[i]; if(!r || r.join("").trim()==="") continue;
-    let cn = (r[20]||"").toUpperCase().trim(); // U = C/N
-    let cnSap = (r[23]||"").trim(); // X = CN SAP
+    let cn = (r[20]||"").toUpperCase().trim();
+    let cnSap = (r[23]||"").trim();
     if(!cn || !cnSap) continue;
     if(cn==="C/N" || cn==="CN" || cnSap==="CN SAP") continue;
     if(!map[cn]) map[cn] = cnSap;
@@ -184,18 +176,22 @@ function getMasterPart(model, component){
   for(let t of tries){ if(MASTER_PART_MAP[t]) return MASTER_PART_MAP[t]; }
   return null;
 }
+// ===== INI YANG DIBETULIN BOSKU: MO / PR / PO DARI ZMMR01 =====
+// DULU: MO dari O (14), PR dari P (15), PO dari Q (16) -> salah, jadi MO nya "-"
+// SEKARANG: MO dari Q (16), PR dari S (18), PO dari V (21) -> sesuai foto ZMMR01 bosku
+// Yang lain tetap: H=Material (KODE MATERIAL), I=Part Number, J=Description (NAMA PART), L=Qty Res, N=Equipment (CN SAP)
 function parseZMMR01(text){
   let rows = parseCSV(text); let map = {}; let list = [];
   for(let i=2; i<rows.length; i++){
     let r = rows[i]; if(!r || r.join("").trim()==="") continue;
-    let kode = (r[7]||"").trim();
-    let partNo = (r[8]||"").toUpperCase().trim();
-    let nama = (r[9]||"").trim();
-    let qty = (r[11]||"").trim();
-    let equip = (r[13]||"").toUpperCase().trim();
-    let mo = (r[14]||"").trim();
-    let pr = (r[15]||"").trim();
-    let po = (r[16]||"").trim();
+    let kode = (r[7]||"").trim(); // H = Material = KODE MATERIAL
+    let partNo = (r[8]||"").toUpperCase().trim(); // I = Part Number
+    let nama = (r[9]||"").trim(); // J = Description = NAMA PART
+    let qty = (r[11]||"").trim(); // L = Qty Res
+    let equip = (r[13]||"").toUpperCase().trim(); // N = Equipment = CN SAP
+    let mo = (r[16]||"").trim(); // Q = MO
+    let pr = (r[18]||"").trim(); // S = PR
+    let po = (r[21]||"").trim(); // V = PO
     if(!partNo && !kode && !nama) continue;
     let obj={PART_NO:partNo, KODE:kode, NAMA:nama, QTY:qty, EQUIP:equip, MO:mo, PR:pr, PO:po, GI:""};
     list.push(obj);
@@ -272,7 +268,6 @@ function parsePlanning(text){
     if(obj.PIT.includes("BLP")) obj.PIT="BLP"; else if(obj.PIT.includes("STK")) obj.PIT="STK"; else if(obj.PIT.includes("HRM")) obj.PIT="HRM";
     let m = MASTER_MAP[(obj.CN||"").toUpperCase().trim()] || {};
     obj.SECTION = m.SECTION || ""; obj.PIT_MASTER = m.PIT_MASTER || "";
-    // CN SAP diisi belakangan di fillCnSap(), setelah MAINTP ke-load, biar ga ke-tukar
     if(!obj.SECTION){ let cat=(obj.CAT1||"").toUpperCase(); if(cat.includes("HAULING")) obj.SECTION="DT"; else if(cat.includes("RIPPING")||cat.includes("DOZING")||cat.includes("OTHERS")||cat.includes("WHEEL")) obj.SECTION="WHELL"; else if(cat.includes("DEWATERING")||cat.includes("SUPPORT")||cat.includes("SERVICE")) obj.SECTION="SUPPORT"; else obj.SECTION="A2B"; }
     if(!obj.PIT && obj.PIT_MASTER) obj.PIT = obj.PIT_MASTER;
     data.push(obj);
@@ -294,7 +289,6 @@ function fillModelFilter(){
   sel.innerHTML = '<option value="ALL">SEMUA MODEL</option>' + models.map(m=>`<option value="${m}">${m}</option>`).join("");
   if(models.includes(cur)) sel.value = cur; else sel.value = "ALL";
 }
-// Isi CN SAP ke semua baris: C/N (Planning) -> cari di MAINTP (U) -> ambil X
 function fillCnSap(){
   ALL_DATA.forEach(r=>{ r.CN_SAP = getCnSap(r.CN); });
 }
@@ -302,7 +296,7 @@ function openPart(idx){
   let r = ALL_DATA[idx]; if(!r) return;
   let mp = getMasterPart(r.MODEL, r.COMPONENT);
   document.getElementById("partTitle").innerText = "DETAIL PART - " + r.COMPONENT + " | UNIT " + r.CN + " (CN SAP: " + (r.CN_SAP||"-") + ") (" + r.MODEL + ")";
-  document.getElementById("partSub").innerText = "COMPONENT: " + r.COMPONENT + " | UNIT: " + r.CN + " | CN SAP: " + (r.CN_SAP||"-") + " | MODEL: " + r.MODEL + " | PIT: " + r.PIT + " | SECTION: " + r.SECTION + " | MONTH: " + r.MONTH + " | PART NUMBER dari MASTER PART, KODE MATERIAL + NAMA PART + MO + PR + PO dari ZMMR01 (cari pakai CN SAP + COMPONENT), SUMBER dari L/M";
+  document.getElementById("partSub").innerText = "COMPONENT: " + r.COMPONENT + " | UNIT: " + r.CN + " | CN SAP: " + (r.CN_SAP||"-") + " | MODEL: " + r.MODEL + " | PIT: " + r.PIT + " | SECTION: " + r.SECTION + " | MONTH: " + r.MONTH + " | PART NUMBER dari MASTER PART, KODE MATERIAL + NAMA PART dari ZMMR01 H-J, MO dari Q, PR dari S, PO dari V, SUMBER dari L/M";
   let partNoUtama = mp ? mp.KODE : "-";
   let namaMP = mp ? mp.NAMA : "-";
   let zUtama = findZMMR01(partNoUtama, r.CN, r.CN_SAP, r.COMPONENT);
@@ -338,7 +332,6 @@ async function syncSheet(){
     let res2 = await fetch(MASTER_CSV);
     let text1 = await res1.text(); let text2 = await res2.text();
     try{ MASTER_MAP = parseMaster(text2); }catch(e){ MASTER_MAP = {}; }
-    // MAINTP dibaca dari file yang sama (GID 1539168799), tapi diparse beda: U -> X
     try{ MAINTP_MAP = parseMaintp(text2); }catch(e){ MAINTP_MAP = {}; }
     ALL_DATA = parsePlanning(text1);
     fillModelFilter();
@@ -382,8 +375,7 @@ function render(){
   let html="";
   filtered.forEach((r)=>{
     let idx = ALL_DATA.indexOf(r);
-    // ===== URUTAN BARIS DIKUNCI SAMA KAYAK HEADER: NO | PIT | MODEL | C/N | CN SAP | CATEGORY | COMPONENT... =====
-    html += `<tr><td>${r.NO}</td><td>${r.PIT}</td><td>${r.MODEL}</td><td>${r.CN}</td><td><span class="badge-sap">${r.CN_SAP||"-"}</span></td><td class="left">${r.CAT1}</td><td class="left clickable" onclick="openPart(${idx})" title="Klik untuk lihat PART NUMBER dari MASTER PART + KODE MATERIAL + MO dari ZMMR01 (pakai CN SAP)">${r.COMPONENT} 🔍</td><td>${r.ACTION}</td><td>${r.CAT2}</td><td>${r.ORIGINAL}</td><td>${r.AFTEROVH}</td><td>${r.NEXTSMU}</td><td>${r.NEXTDATE}</td><td style="background:#ffe600;font-weight:bold">${hitungLifetime(r)}</td><td style="color:red;font-weight:bold">${r.MONTH}</td><td>${r.SITE}</td><td style="font-weight:bold">${r.SECTION}</td><td>${r.PLANNEDBY}</td><td class="left">${r.REMARKS}</td></tr>`;
+    html += `<tr><td>${r.NO}</td><td>${r.PIT}</td><td>${r.MODEL}</td><td>${r.CN}</td><td><span class="badge-sap">${r.CN_SAP||"-"}</span></td><td class="left">${r.CAT1}</td><td class="left clickable" onclick="openPart(${idx})" title="Klik untuk lihat PART NUMBER dari MASTER PART + MO dari ZMMR01 Q + PR dari S + PO dari V">${r.COMPONENT} 🔍</td><td>${r.ACTION}</td><td>${r.CAT2}</td><td>${r.ORIGINAL}</td><td>${r.AFTEROVH}</td><td>${r.NEXTSMU}</td><td>${r.NEXTDATE}</td><td style="background:#ffe600;font-weight:bold">${hitungLifetime(r)}</td><td style="color:red;font-weight:bold">${r.MONTH}</td><td>${r.SITE}</td><td style="font-weight:bold">${r.SECTION}</td><td>${r.PLANNEDBY}</td><td class="left">${r.REMARKS}</td></tr>`;
   });
   document.getElementById("tbody").innerHTML = html || '<tr><td colspan="19" style="text-align:center">Tidak ada data yang cocok filter. Klik RESET.</td></tr>';
 }
