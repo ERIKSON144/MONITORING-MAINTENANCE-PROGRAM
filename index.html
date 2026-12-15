@@ -5,55 +5,97 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>MONITORING - MAINTENANCE PROGRAM</title>
 <style>
-body{font-family:Arial,sans-serif;background:#f2f2f2;margin:0;padding:10px}
-.header{background:#111;color:#fff;padding:12px;border-radius:8px}
-.header h2{margin:0;font-size:18px}
-.bar{background:#fff;padding:10px;border-radius:8px;margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.bar select,.bar input{padding:8px;border:1px solid #ccc;border-radius:6px}
-.bar button{padding:8px 14px;border:0;border-radius:6px;background:#111;color:#fff;cursor:pointer}
+body{font-family:Arial,sans-serif;background:#f2f2f2;margin:0;padding:8px}
+.header{background:#fff;border:2px solid #ff8c00;border-radius:10px;padding:10px 12px}
+.header h1{margin:0;font-size:24px;line-height:1}
+.header h1 span{color:#ff6a00}
+.header p{margin:3px 0 0;font-size:11px;color:#555}
+.live{color:green;font-weight:bold}
+.bar{display:flex;border-radius:8px;overflow:hidden;margin-top:8px}
+.bar button{flex:1;padding:10px 4px;border:0;cursor:pointer;font-weight:bold;font-size:12px}
+.pit button{background:#2fa8d8;color:#000}.pit button.active{background:#0a1e3a;color:#fff}
+.month button{background:#ffe600;color:#000}.month button.active{background:#0a1e3a;color:#fff}
+.sec button{background:#ff2222;color:#fff}.sec button.active{background:#0a1e3a;color:#fff}
+.searchbar{background:#fff;border-radius:8px;padding:8px;display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.searchbar input,.searchbar select{flex:1;padding:9px;border:1.5px solid #ffcc00;border-radius:6px;min-width:140px}
+.btn{padding:9px 12px;border:0;border-radius:6px;font-weight:bold;cursor:pointer}
+.btn-dark{background:#0a1e3a;color:#fff}.btn-green{background:#d9f7d9}.btn-yellow{background:#ffcc00}
 table{width:100%;border-collapse:collapse;background:#fff;margin-top:10px;font-size:12px}
-th,td{border:1px solid #ddd;padding:6px;text-align:left}
-th{background:#111;color:#fff}
+th,td{border:1px solid #ddd;padding:6px;text-align:left} th{background:#111;color:#fff}
 .over{background:#ffe0e0}.warn{background:#fff3cd}.aman{background:#e0ffe0}
-#status{font-size:12px;margin-top:8px}
+#status{font-size:12px;margin-top:6px}
 </style>
 </head>
 <body>
 
 <div class="header">
-<h2>MONITORING - MAINTENANCE PROGRAM</h2>
+<h1>MONITORING <span>MAINTENANCE PROGRAM</span></h1>
+<p>HYSTORICAL COMPONENT A2B SUPPORT MHU PROJECT | GID 112216743 | SECTION dari MAINTP AD | PIT dari MAINTP AE | Sheet PIT</p>
+<p><span class="live">● LIVE - MONITORING MAINTENANCE PROGRAM</span> | <b id="topCount">0 COMPONENT</b></p>
 </div>
 
-<!-- BLOK TOTAL, PIT ALL / 0 COMPONENT / 5 KOTAK SUDAH DIHAPUS DI SINI -->
-
-<div class="bar">
-<label>PIT <select id="fPIT"><option value="ALL">ALL</option></select></label>
-<label>MONTH <select id="fMonth"><option value="ALL">ALL</option><option value="12" selected>12</option></select></label>
-<label>SECTION <select id="fSection"><option value="ALL">ALL</option></select></label>
-<input id="fSearch" placeholder="Cari component / C/N...">
-<button onclick="syncSheet()">SYNC SHEET</button>
-<button onclick="location.reload()">REFRESH</button>
+<!-- BAR PIT -->
+<div class="bar pit" id="pitBar">
+<button class="active" onclick="setPIT('ALL',this)">ALL PIT</button>
+<button onclick="setPIT('BLP',this)">BLP</button>
+<button onclick="setPIT('SENTUK',this)">SENTUK</button>
+<button onclick="setPIT('HRM',this)">HRM</button>
 </div>
-<div id="status">Klik SYNC SHEET untuk tarik data.</div>
+
+<!-- BAR MONTH -->
+<div class="bar month" id="monthBar">
+<button onclick="setMonth('ALL',this)">ALL MONTH</button>
+<button onclick="setMonth('JAN',this)">JAN</button>
+<button onclick="setMonth('FEB',this)">FEB</button>
+<button onclick="setMonth('MAR',this)">MAR</button>
+<button onclick="setMonth('APR',this)">APR</button>
+<button onclick="setMonth('MEI',this)">MEI</button>
+<button onclick="setMonth('JUN',this)">JUN</button>
+<button onclick="setMonth('JUL',this)">JUL</button>
+<button onclick="setMonth('AGU',this)">AGU</button>
+<button onclick="setMonth('SEP',this)">SEP</button>
+<button onclick="setMonth('OKT',this)">OKT</button>
+<button onclick="setMonth('NOV',this)">NOV</button>
+<button class="active" onclick="setMonth('DES',this)">DES</button>
+</div>
+
+<!-- BAR SECTION -->
+<div class="bar sec" id="secBar">
+<button class="active" onclick="setSec('ALL',this)">ALL SECTION</button>
+<button onclick="setSec('A2B',this)">A2B</button>
+<button onclick="setSec('WHELL',this)">WHELL</button>
+<button onclick="setSec('DT',this)">DT</button>
+<button onclick="setSec('SUPPORT',this)">SUPPORT</button>
+</div>
+
+<div class="searchbar">
+<input id="fSearch" placeholder="🔍 CARI C/N / MODEL / COMPONENT / PART NUMBER..." oninput="render()">
+<select id="fAction"><option value="ALL">SEMUA ACTION</option><option>REPAIR</option><option>REPLACE</option><option>OVERHAUL</option><option>CHECK</option></select>
+<select id="fCategory"><option value="ALL">SEMUA CATEGORY</option></select>
+<button class="btn btn-dark" onclick="resetFilter()">▦ RESET</button>
+<button class="btn btn-green" onclick="syncSheet()">↻ SYNC SHEET</button>
+<button class="btn btn-yellow" onclick="exportExcel()">📥 EXPORT EXCEL</button>
+</div>
+<div id="status">Klik SYNC SHEET untuk tarik data dari Sheet.</div>
+
+<!-- DI SINI DULU ADA BLOK TOTAL, PIT ALL / 0 COMPONENT / 5 KOTAK - SUDAH DIHAPUS -->
 
 <table>
-<thead><tr><th>No</th><th>MODEL</th><th>PARTS</th><th>PIT</th><th>C/N</th><th>SECTION</th><th>ORIGINAL</th><th>AFTER OVH</th><th>SMU NOW</th><th>LIFETIME %</th><th>STATUS</th></tr></thead>
-<tbody id="tbody"><tr><td colspan="11" style="text-align:center">Belum ada data. Klik SYNC SHEET.</td></tr></tbody>
+<thead><tr><th>No</th><th>MODEL</th><th>PARTS / COMPONENT</th><th>PIT</th><th>C/N</th><th>SECTION</th><th>MONTH</th><th>ORIGINAL</th><th>AFTER OVH</th><th>SMU NOW</th><th>LIFETIME %</th><th>STATUS</th></tr></thead>
+<tbody id="tbody"><tr><td colspan="12" style="text-align:center">Belum ada data. Klik SYNC SHEET.</td></tr></tbody>
 </table>
 
 <script>
-// ===== RUMUS FULL - MAINTENANCE PROGRAM SAJA =====
 const SHEET_CSV = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSzPobcXwlsYr_GvPOd4MIOC_Lqk7hxRvV8l3oNKd4d33RaqbtfM_f2rz8brlveW9m7LJv3cFoBn/pub?output=csv";
 let ALL_DATA = [];
+let curPIT = "ALL", curMonth = "DES", curSec = "ALL";
 
 function parseCSV(text){
   let rows = text.split("\n").map(r => r.split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/).map(c => c.replace(/^"|"$/g,"").trim()));
   let header = rows[0].map(h => h.toUpperCase());
-  return rows.slice(1).filter(r => r.length > 3).map(r => {
-    let o = {}; header.forEach((h,i)=> o[h]=r[i]||""); return o;
-  });
+  return rows.slice(1).filter(r => r.length > 3).map(r => { let o={}; header.forEach((h,i)=>o[h]=r[i]||""); return o; });
 }
-
+function getVal(r, keys){ for(let k of keys){ if(r[k]!==undefined && r[k]!=="") return r[k]; } return ""; }
 // RUMUS LIFETIME % = (SMU NOW - AFTER OVH) / ORIGINAL * 100
 function hitungLifetime(r){
   let orig = parseFloat(String(r["ORIGINAL"]||"").replace(/[^0-9.-]/g,"")) || 0;
@@ -62,47 +104,45 @@ function hitungLifetime(r){
   if(orig===0) return 0;
   return ((smu - after) / orig) * 100;
 }
-function getVal(r, keys){ for(let k of keys){ if(r[k]!==undefined && r[k]!=="") return r[k]; } return ""; }
+function setPIT(v,el){ curPIT=v; document.querySelectorAll("#pitBar button").forEach(b=>b.classList.remove("active")); el.classList.add("active"); render(); }
+function setMonth(v,el){ curMonth=v; document.querySelectorAll("#monthBar button").forEach(b=>b.classList.remove("active")); el.classList.add("active"); render(); }
+function setSec(v,el){ curSec=v; document.querySelectorAll("#secBar button").forEach(b=>b.classList.remove("active")); el.classList.add("active"); render(); }
+function resetFilter(){ curPIT="ALL"; curMonth="ALL"; curSec="ALL"; document.getElementById("fSearch").value=""; render(); }
 
 async function syncSheet(){
-  document.getElementById("status").innerText = "Sedang narik data dari Sheet...";
+  document.getElementById("status").innerText = "Sedang narik data...";
   try{
     let res = await fetch(SHEET_CSV);
     let text = await res.text();
     ALL_DATA = parseCSV(text);
-    let pits = [...new Set(ALL_DATA.map(r=>getVal(r,["PIT"])))].filter(Boolean);
-    let secs = [...new Set(ALL_DATA.map(r=>getVal(r,["SECTION"])))].filter(Boolean);
-    document.getElementById("fPIT").innerHTML = '<option value="ALL">ALL</option>' + pits.map(p=>`<option>${p}</option>`).join("");
-    document.getElementById("fSection").innerHTML = '<option value="ALL">ALL</option>' + secs.map(s=>`<option>${s}</option>`).join("");
     render();
     document.getElementById("status").innerText = "Berhasil! Data: " + ALL_DATA.length + " baris.";
-  }catch(e){
-    document.getElementById("status").innerText = "Gagal narik. Buka Sheet > File > Share > Publish to web > Publish dulu, baru SYNC lagi.";
-  }
+  }catch(e){ document.getElementById("status").innerText = "Gagal. Buka Sheet > File > Share > Publish to web > Publish dulu, baru SYNC lagi."; }
 }
-
 function render(){
-  let fPIT = document.getElementById("fPIT").value;
-  let fSec = document.getElementById("fSection").value;
   let q = document.getElementById("fSearch").value.toUpperCase();
   let filtered = ALL_DATA.filter(r=>{
-    let pit = getVal(r,["PIT"]);
-    let sec = getVal(r,["SECTION"]);
+    let pit = getVal(r,["PIT"]).toUpperCase();
+    let sec = getVal(r,["SECTION"]).toUpperCase();
+    let mon = getVal(r,["MONTH"]).toUpperCase();
     let txt = JSON.stringify(r).toUpperCase();
-    return (fPIT==="ALL"||pit===fPIT) && (fSec==="ALL"||sec===fSec) && txt.includes(q);
+    return (curPIT==="ALL"||pit.includes(curPIT)) && (curSec==="ALL"||sec.includes(curSec)) && (curMonth==="ALL"||mon.includes(curMonth)) && txt.includes(q);
   });
-  let html = "";
+  document.getElementById("topCount").innerText = filtered.length + " COMPONENT";
+  let html="";
   filtered.forEach((r,i)=>{
     let lt = hitungLifetime(r);
-    let st = lt>100 ? "OVER" : lt>=80 ? "WARNING" : "AMAN";
-    let cls = lt>100 ? "over" : lt>=80 ? "warn" : "aman";
-    html += `<tr class="${cls}"><td>${i+1}</td><td>${getVal(r,["MODEL"])}</td><td>${getVal(r,["PARTS","PART"])}</td><td>${getVal(r,["PIT"])}</td><td>${getVal(r,["C/N","UNIT"])}</td><td>${getVal(r,["SECTION"])}</td><td>${getVal(r,["ORIGINAL"])}</td><td>${getVal(r,["AFTER OVH","AFTER OVERHAUL"])}</td><td>${getVal(r,["SMU NOW","NEXT OVH SMU","SMU"])}</td><td>${lt.toFixed(1)}%</td><td>${st}</td></tr>`;
+    let st = lt>100?"OVER":lt>=80?"WARNING":"AMAN";
+    let cls = lt>100?"over":lt>=80?"warn":"aman";
+    html += `<tr class="${cls}"><td>${i+1}</td><td>${getVal(r,["MODEL"])}</td><td>${getVal(r,["PARTS","PART","COMPONENT"])}</td><td>${getVal(r,["PIT"])}</td><td>${getVal(r,["C/N","UNIT"])}</td><td>${getVal(r,["SECTION"])}</td><td>${getVal(r,["MONTH"])}</td><td>${getVal(r,["ORIGINAL"])}</td><td>${getVal(r,["AFTER OVH"])}</td><td>${getVal(r,["SMU NOW","NEXT OVH SMU","SMU"])}</td><td>${lt.toFixed(1)}%</td><td>${st}</td></tr>`;
   });
-  document.getElementById("tbody").innerHTML = html || '<tr><td colspan="11" style="text-align:center">Tidak ada data yang cocok filter.</td></tr>';
+  document.getElementById("tbody").innerHTML = html || '<tr><td colspan="12" style="text-align:center">Tidak ada data yang cocok filter.</td></tr>';
 }
-document.getElementById("fPIT").onchange = render;
-document.getElementById("fSection").onchange = render;
-document.getElementById("fSearch").oninput = render;
+function exportExcel(){
+  let csv = "MODEL,PARTS,PIT,C/N,SECTION,MONTH,ORIGINAL,AFTER OVH,SMU NOW,LIFETIME %\n";
+  document.querySelectorAll("#tbody tr").forEach(tr=>{ let tds=[...tr.querySelectorAll("td")].map(td=>td.innerText); if(tds.length>1) csv += tds.slice(1).join(",")+"\n"; });
+  let a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"})); a.download="maintenance-program.csv"; a.click();
+}
 </script>
 </body>
 </html>
