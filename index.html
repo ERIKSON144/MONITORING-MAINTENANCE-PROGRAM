@@ -55,7 +55,8 @@ td.clickable:hover{background:#e6f2ff}
 </div>
 <div class="searchbar">
 <input id="fSearch" placeholder="🔍 CARI C/N / MODEL / COMPONENT / PART NUMBER..." oninput="render()">
-<select id="fAction" onchange="render()"><option value="ALL">SEMUA ACTION</option><option>REPLACE</option><option>RESEAL</option><option>REBEARING</option><option>REPAIR</option><option>OVERHAUL</option></select>
+<!-- ===== INI YANG DIGANTI BOSKU: DARI FILTER ACTION -> JADI FILTER MODEL ===== -->
+<select id="fModel" onchange="render()"><option value="ALL">SEMUA MODEL</option></select>
 <select id="fCategory" onchange="render()"><option value="ALL">SEMUA CATEGORY</option><option>MIDLIFE</option><option>PCR MAJOR</option></select>
 <button class="btn btn-dark" onclick="resetFilter()">▦ RESET</button>
 <button class="btn btn-green" onclick="syncSheet()">↻ SYNC SHEET</button>
@@ -90,11 +91,8 @@ td.clickable:hover{background:#e6f2ff}
 const PUB_ID = "2PACX-1vSzPobcXwlsYr_GvPOd4MlOC_Lqk7hxRvV8I3oNKd0WG4d33RaqtbfM_f2rz8brIveW9m7LJv3cFoBn";
 const SHEET_CSV = "https://docs.google.com/spreadsheets/d/e/"+PUB_ID+"/pub?gid=112216743&single=true&output=csv";
 const MASTER_CSV = "https://docs.google.com/spreadsheets/d/e/"+PUB_ID+"/pub?gid=1539168799&single=true&output=csv";
-// ZMMR01 - GID yang udah bosku isi kemarin, jangan diubah kalau udah jalan
 const ZMMR01_GID = "0";
 const ZMMR01_CSV = "https://docs.google.com/spreadsheets/d/e/"+PUB_ID+"/pub?gid="+ZMMR01_GID+"&single=true&output=csv";
-// ===== MASTER PART - GID DARI FOTO BOSKU: 1067771967 =====
-// A=kata bantu (MODEL+COMPONENT), B=nama part, C=part number (=KODE MATERIAL), D=rni
 const MASTER_PART_GID = "1067771967";
 const MASTER_PART_CSV = "https://docs.google.com/spreadsheets/d/e/"+PUB_ID+"/pub?gid="+MASTER_PART_GID+"&single=true&output=csv";
 let ALL_DATA = []; let MASTER_MAP = {}; let ZMMR01_MAP = {}; let MASTER_PART_MAP = {};
@@ -128,9 +126,6 @@ function parseMaster(text){
     [r[20], r[23]].forEach(k=>{ if(k && k.length>=2){ let key=k.toUpperCase().trim(); if(!map[key]) map[key]={SECTION:sec, PIT_MASTER:pitM}; } });
   } return map;
 }
-// ===== MASTER PART: KUNCI = KOLOM A (kata bantu = MODEL + COMPONENT) =====
-// Karena di Sheet nya kata bantu nya ada yang "ACTROS 4843 K ALTERNATOR", ada yang "ACTROS 4843 KALTERNATOR",
-// jadi kita simpan 3 versi kunci: 1) persis, 2) tanpa spasi, 3) tanpa huruf K, biar pasti ketemu
 function parseMasterPart(text){
   let rows = parseCSV(text); let map = {};
   for(let i=1; i<rows.length; i++){
@@ -214,8 +209,15 @@ function hitungLifetime(r){
 function setPIT(v){ curPIT=v; render(); }
 function setMonth(v){ curMonth=v; render(); }
 function setSec(v){ curSec=v; render(); }
-function resetFilter(){ curPIT="ALL"; curMonth="ALL"; curSec="ALL"; document.getElementById("pitSelect").value="ALL"; document.getElementById("monthSelect").value="ALL"; document.getElementById("secSelect").value="ALL"; document.getElementById("fSearch").value=""; document.getElementById("fAction").value="ALL"; document.getElementById("fCategory").value="ALL"; render(); }
-// ===== KLIK COMPONENT -> KODE MATERIAL DARI MASTER PART (MODEL + COMPONENT) =====
+function resetFilter(){ curPIT="ALL"; curMonth="ALL"; curSec="ALL"; document.getElementById("pitSelect").value="ALL"; document.getElementById("monthSelect").value="ALL"; document.getElementById("secSelect").value="ALL"; document.getElementById("fSearch").value=""; document.getElementById("fModel").value="ALL"; document.getElementById("fCategory").value="ALL"; render(); }
+// ===== INI YANG BARU BOSKU: ISI DROPDOWN MODEL OTOMATIS DARI DATA =====
+function fillModelFilter(){
+  let sel = document.getElementById("fModel");
+  let cur = sel.value;
+  let models = [...new Set(ALL_DATA.map(r=>r.MODEL).filter(m=>m))].sort();
+  sel.innerHTML = '<option value="ALL">SEMUA MODEL</option>' + models.map(m=>`<option value="${m}">${m}</option>`).join("");
+  if(models.includes(cur)) sel.value = cur; else sel.value = "ALL";
+}
 function openPart(idx){
   let r = ALL_DATA[idx]; if(!r) return;
   let mp = getMasterPart(r.MODEL, r.COMPONENT);
@@ -224,7 +226,6 @@ function openPart(idx){
   let kodeMP = mp ? mp.KODE : "-";
   let namaMP = mp ? mp.NAMA : "-";
   if(!r.PART_LIST || r.PART_LIST.length===0){
-    // Kalau L/M kosong, tetap tampilkan 1 baris dari MASTER PART nya, biar KODE MATERIAL nya tetap kelihatan
     document.getElementById("partBody").innerHTML = `<tr><td>${r.NO}</td><td><b>${r.CN}</b><br>${r.MODEL}</td><td class="left"><b>${r.COMPONENT}</b></td><td>-</td><td>-</td><td>1 PCS</td><td style="font-weight:bold">${kodeMP}</td><td class="left">${namaMP}</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td></tr>`;
     document.getElementById("partTotal").innerText = mp ? "KODE MATERIAL dari MASTER PART: " + kodeMP + " | NAMA PART: " + namaMP : "Tidak ada di MASTER PART untuk MODEL + COMPONENT ini.";
   } else {
@@ -233,7 +234,6 @@ function openPart(idx){
       let z = ZMMR01_MAP[(p.PART_NO||"").toUpperCase()] || {};
       let badge = p.SUMBER==="PN PCR" ? '<span class="badge-pcr">PN PCR</span>' : '<span class="badge-rni">PN RNI</span>';
       totalPcs += parseInt(p.PCS||"1") || 1;
-      // KODE MATERIAL utamakan dari MASTER PART, kalau ga ada baru dari ZMMR01
       let kode = kodeMP !== "-" ? kodeMP : (z.KODE || "-");
       let nama = namaMP !== "-" ? namaMP : (z.NAMA || "-");
       html += `<tr><td>${r.NO}</td><td><b>${r.CN}</b><br>${r.MODEL}</td><td class="left"><b>${r.COMPONENT}</b></td><td><b>${p.PART_NO}</b></td><td>${badge}</td><td style="font-weight:bold;background:#ffe600">${p.PCS} PCS</td><td style="font-weight:bold">${kode}</td><td class="left">${nama}</td><td>${z.SPESIFIK || "-"}</td><td>${z.MO || "-"}</td><td>${z.PR || "-"}</td><td>${z.PO || "-"}</td><td>${z.GI || "-"}</td></tr>`;
@@ -252,9 +252,9 @@ async function syncSheet(){
     let text1 = await res1.text(); let text2 = await res2.text();
     try{ MASTER_MAP = parseMaster(text2); }catch(e){ MASTER_MAP = {}; }
     ALL_DATA = parsePlanning(text1);
+    fillModelFilter();
     render();
     document.getElementById("status").innerText = "Berhasil! Total planning: " + ALL_DATA.length + " baris. Master: " + Object.keys(MASTER_MAP).length + " unit. Klik COMPONENT untuk lihat Part.";
-    // MASTER PART nyusul, ga nahan tabel
     try{
       let resMP = await fetch(MASTER_PART_CSV);
       let textMP = await resMP.text();
@@ -275,18 +275,19 @@ async function syncSheet(){
 }
 function render(){
   let q = document.getElementById("fSearch").value.toUpperCase().trim();
-  let fAct = document.getElementById("fAction").value;
+  // ===== INI YANG DIGANTI: DARI FILTER ACTION -> JADI FILTER MODEL =====
+  let fModel = document.getElementById("fModel").value;
   let fCat = document.getElementById("fCategory").value;
   let filtered = ALL_DATA.filter(r=>{
     let pitOk = curPIT==="ALL" || r.PIT===curPIT || r.PIT_MASTER===curPIT;
     let monOk = curMonth==="ALL" || r.MONTH.toUpperCase()===curMonth;
     let secOk = true; if(curSec!=="ALL") secOk = r.SECTION===curSec;
-    let actOk = fAct==="ALL" || r.ACTION.toUpperCase().includes(fAct);
+    let modelOk = fModel==="ALL" || r.MODEL===fModel;
     let catOk = fCat==="ALL" || (r.CAT2+" "+r.CAT1).toUpperCase().includes(fCat);
     let partTxt = (r.PART_LIST||[]).map(p=>p.PART_NO).join(" ");
     let allTxt = (r.PIT+" "+r.MODEL+" "+r.CN+" "+r.CAT1+" "+r.COMPONENT+" "+r.ACTION+" "+r.CAT2+" "+r.MONTH+" "+r.SITE+" "+r.SECTION+" "+partTxt).toUpperCase();
     let qOk = q==="" || allTxt.includes(q);
-    return pitOk && monOk && secOk && actOk && catOk && qOk;
+    return pitOk && monOk && secOk && modelOk && catOk && qOk;
   });
   document.getElementById("topCount").innerText = filtered.length + " COMPONENT";
   let html="";
