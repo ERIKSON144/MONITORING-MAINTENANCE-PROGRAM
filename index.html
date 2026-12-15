@@ -26,6 +26,7 @@ th,td{border:1px solid #999;padding:6px;text-align:center}
 th{background:#a13d00;color:#fff} th.yellow{background:#ffe600;color:#000}
 td.left{text-align:left}
 td.clickable{cursor:pointer;color:#0066cc;font-weight:bold;text-decoration:underline}
+td.clickable:hover{background:#e6f2ff}
 #status{font-size:12px;margin-top:6px}
 .modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:99;padding:10px;overflow:auto}
 .modal-box{background:#fff;border-radius:10px;max-width:1100px;margin:20px auto;padding:12px}
@@ -41,7 +42,7 @@ td.clickable{cursor:pointer;color:#0066cc;font-weight:bold;text-decoration:under
 <body>
 <div class="header">
 <h1>MONITORING <span>MAINTENANCE PROGRAM</span></h1>
-<p>HYSTORICAL COMPONENT A2B SUPPORT MHU PROJECT | SECTION DARI MASTER AD + PIT DARI AE | PART DARI L + M + PCS</p>
+<p>HYSTORICAL COMPONENT A2B SUPPORT MHU PROJECT | SECTION DARI MASTER AD + PIT DARI AE | KLIK COMPONENT UNTUK LIHAT PART (L + M + PCS)</p>
 <p><span class="live">● LIVE - MONITORING MAINTENANCE PROGRAM</span> | <b id="topCount">Memuat...</b></p>
 </div>
 <div class="top-yellow">
@@ -64,10 +65,10 @@ td.clickable{cursor:pointer;color:#0066cc;font-weight:bold;text-decoration:under
 <div class="wrap">
 <table>
 <thead>
-<tr><th rowspan="2">NO</th><th colspan="4">EQUIPMENT</th><th rowspan="2">COMPONENT</th><th rowspan="2">ACTION</th><th rowspan="2">CATEGORY</th><th rowspan="2">ORIGINAL</th><th rowspan="2">AFTER OVH</th><th colspan="2">NEXT OVH</th><th rowspan="2" class="yellow">LIFETIME %</th><th rowspan="2">MONTH</th><th rowspan="2">SITE</th><th rowspan="2">SECTION</th><th rowspan="2">PLANNED BY</th><th rowspan="2">REMARKS</th></tr>
+<tr><th rowspan="2">NO</th><th colspan="4">EQUIPMENT</th><th rowspan="2">COMPONENT - KLIK UNTUK LIHAT PART</th><th rowspan="2">ACTION</th><th rowspan="2">CATEGORY</th><th rowspan="2">ORIGINAL</th><th rowspan="2">AFTER OVH</th><th colspan="2">NEXT OVH</th><th rowspan="2" class="yellow">LIFETIME %</th><th rowspan="2">MONTH</th><th rowspan="2">SITE</th><th rowspan="2">SECTION</th><th rowspan="2">PLANNED BY</th><th rowspan="2">REMARKS</th></tr>
 <tr><th>PIT</th><th>MODEL</th><th>C/N</th><th>CATEGORY</th><th>SMU</th><th>DATE</th></tr>
 </thead>
-<tbody id="tbody"><tr><td colspan="18" style="text-align:center">Memuat planning... Klik NO / C/N untuk lihat Part (L + M + PCS).</td></tr></tbody>
+<tbody id="tbody"><tr><td colspan="18" style="text-align:center">Memuat planning... Klik COMPONENT untuk lihat Part (L + M + PCS).</td></tr></tbody>
 </table>
 </div>
 <div class="modal" id="partModal" onclick="if(event.target===this) closePart()">
@@ -77,24 +78,25 @@ td.clickable{cursor:pointer;color:#0066cc;font-weight:bold;text-decoration:under
 <p id="partSub">-</p>
 <div style="overflow-x:auto">
 <table>
-<thead><tr><th>NO</th><th>UNIT</th><th>PART NUMBER</th><th>SUMBER</th><th>PCS</th><th>KODE MATERIAL</th><th>NAMA PART</th><th>SPESIFIK MO</th><th>MO</th><th>PR</th><th>PO</th><th>GI</th></tr></thead>
-<tbody id="partBody"><tr><td colspan="12">Memuat...</td></tr></tbody>
+<thead><tr><th>NO</th><th>UNIT</th><th>COMPONENT</th><th>PART NUMBER</th><th>SUMBER</th><th>PCS</th><th>KODE MATERIAL</th><th>NAMA PART</th><th>SPESIFIK MO</th><th>MO</th><th>PR</th><th>PO</th><th>GI</th></tr></thead>
+<tbody id="partBody"><tr><td colspan="13">Memuat...</td></tr></tbody>
 </table>
 </div>
 <p id="partTotal" style="font-weight:bold;margin-top:8px"></p>
-<p style="margin-top:4px">PART dari kolom L (PN PCR) + M (PN RNI), disusun rapi ke bawah 1 baris 1 part. PCS dari angka di belakang PART NUMBER di kolom M. Contoh: "318805356 12" = 12 PCS. KODE MATERIAL / NAMA PART / MO / PR / PO dari ZMMR01.</p>
+<p style="margin-top:4px">KLIK COMPONENT untuk lihat Part. PART dari kolom L (PN PCR) + M (PN RNI), disusun rapi ke bawah 1 baris 1 part. PCS dari angka di belakang PART NUMBER di kolom M. KODE MATERIAL / NAMA PART / MO / PR / PO dari ZMMR01.</p>
 </div>
 </div>
 <script>
 const PUB_ID = "2PACX-1vSzPobcXwlsYr_GvPOd4MlOC_Lqk7hxRvV8I3oNKd0WG4d33RaqtbfM_f2rz8brIveW9m7LJv3cFoBn";
 const SHEET_CSV = "https://docs.google.com/spreadsheets/d/e/"+PUB_ID+"/pub?gid=112216743&single=true&output=csv";
 const MASTER_CSV = "https://docs.google.com/spreadsheets/d/e/"+PUB_ID+"/pub?gid=1539168799&single=true&output=csv";
+// ZMMR01 - GID nya yang udah bosku isi kemarin, jangan diubah lagi kalau udah jalan
 const ZMMR01_GID = "0";
 const ZMMR01_CSV = "https://docs.google.com/spreadsheets/d/e/"+PUB_ID+"/pub?gid="+ZMMR01_GID+"&single=true&output=csv";
 let ALL_DATA = []; let MASTER_MAP = {}; let ZMMR01_MAP = {};
 let curPIT="ALL", curMonth="ALL", curSec="ALL";
 function parseCSV(text){
-  if(text.includes("Maaf") || text.includes("<html")) throw new Error("BELUM PUBLISH");
+  if(!text || text.includes("Maaf") || text.includes("<html")) throw new Error("BELUM PUBLISH");
   let rows=[], row=[], cur="", inQ=false;
   for(let i=0;i<text.length;i++){
     let ch=text[i], nx=text[i+1];
@@ -134,13 +136,16 @@ function parseZMMR01(text){
 }
 function splitPartCell(cell, sumber){
   if(!cell) return [];
+  if(/^\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4}/.test(String(cell).trim())) return [];
   let lines = String(cell).split(/\n/).map(s=>s.trim()).filter(s=>s!=="");
   let out=[];
   lines.forEach(line=>{
+    if(/^\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4}/.test(line)) return;
     let clean = line.replace(/PCS|PC|QTY/gi,"").trim();
     let parts = clean.split(/[\s,;|:\-]+/).filter(s=>s!=="");
     if(parts.length===0) return;
     let partNo = parts[0].replace(/[^0-9A-Za-z-]/g,"");
+    if(partNo.length < 6) return;
     let pcs = "1";
     if(parts.length >= 2){ let p = parts[1].replace(/[^0-9]/g,""); if(p) pcs = p; }
     if(!partNo) return;
@@ -174,12 +179,13 @@ function setPIT(v){ curPIT=v; render(); }
 function setMonth(v){ curMonth=v; render(); }
 function setSec(v){ curSec=v; render(); }
 function resetFilter(){ curPIT="ALL"; curMonth="ALL"; curSec="ALL"; document.getElementById("pitSelect").value="ALL"; document.getElementById("monthSelect").value="ALL"; document.getElementById("secSelect").value="ALL"; document.getElementById("fSearch").value=""; document.getElementById("fAction").value="ALL"; document.getElementById("fCategory").value="ALL"; render(); }
+// ===== INI YANG DIPINDAH: DARI KLIK NO/C/N -> JADI KLIK COMPONENT =====
 function openPart(idx){
   let r = ALL_DATA[idx]; if(!r) return;
-  document.getElementById("partTitle").innerText = "DETAIL PART - UNIT " + r.CN + " (" + r.MODEL + ") - " + r.COMPONENT;
-  document.getElementById("partSub").innerText = "COMPONENT: " + r.COMPONENT + " | PIT: " + r.PIT + " | SECTION: " + r.SECTION + " | MONTH: " + r.MONTH + " | PART dari L (PN PCR) + M (PN RNI)";
+  document.getElementById("partTitle").innerText = "DETAIL PART - " + r.COMPONENT + " | UNIT " + r.CN + " (" + r.MODEL + ")";
+  document.getElementById("partSub").innerText = "COMPONENT: " + r.COMPONENT + " | UNIT: " + r.CN + " | MODEL: " + r.MODEL + " | PIT: " + r.PIT + " | SECTION: " + r.SECTION + " | MONTH: " + r.MONTH + " | PART dari L (PN PCR) + M (PN RNI)";
   if(!r.PART_LIST || r.PART_LIST.length===0){
-    document.getElementById("partBody").innerHTML = '<tr><td colspan="12">Tidak ada Part di kolom L / M untuk unit ini. Cek Sheet kolom L (PN PCR) dan M (PN RNI).</td></tr>';
+    document.getElementById("partBody").innerHTML = '<tr><td colspan="13">Tidak ada Part di kolom L / M untuk COMPONENT ini. Cek Sheet kolom L (PN PCR) dan M (PN RNI).</td></tr>';
     document.getElementById("partTotal").innerText = "";
   } else {
     let html=""; let totalPcs=0; let totalItem=r.PART_LIST.length;
@@ -187,7 +193,7 @@ function openPart(idx){
       let z = ZMMR01_MAP[(p.PART_NO||"").toUpperCase()] || {};
       let badge = p.SUMBER==="PN PCR" ? '<span class="badge-pcr">PN PCR</span>' : '<span class="badge-rni">PN RNI</span>';
       totalPcs += parseInt(p.PCS||"1") || 1;
-      html += `<tr><td>${r.NO}</td><td><b>${r.CN}</b><br>${r.MODEL}</td><td><b>${p.PART_NO}</b></td><td>${badge}</td><td style="font-weight:bold;background:#ffe600">${p.PCS} PCS</td><td>${z.KODE || "-"}</td><td class="left">${z.NAMA || "-"}</td><td>${z.SPESIFIK || "-"}</td><td>${z.MO || "-"}</td><td>${z.PR || "-"}</td><td>${z.PO || "-"}</td><td>${z.GI || "-"}</td></tr>`;
+      html += `<tr><td>${r.NO}</td><td><b>${r.CN}</b><br>${r.MODEL}</td><td class="left"><b>${r.COMPONENT}</b></td><td><b>${p.PART_NO}</b></td><td>${badge}</td><td style="font-weight:bold;background:#ffe600">${p.PCS} PCS</td><td>${z.KODE || "-"}</td><td class="left">${z.NAMA || "-"}</td><td>${z.SPESIFIK || "-"}</td><td>${z.MO || "-"}</td><td>${z.PR || "-"}</td><td>${z.PO || "-"}</td><td>${z.GI || "-"}</td></tr>`;
     });
     document.getElementById("partBody").innerHTML = html;
     document.getElementById("partTotal").innerText = "TOTAL: " + totalItem + " ITEM PART | " + totalPcs + " PCS";
@@ -195,31 +201,27 @@ function openPart(idx){
   document.getElementById("partModal").style.display="block";
 }
 function closePart(){ document.getElementById("partModal").style.display="none"; }
-
-// ===== INI SATU-SATUNYA YANG DIBETULIN BOSKU: ZMMR01 GA BOLEH BIKIN PLANNING HILANG =====
-// DULU: Planning + Master + ZMMR01 ditarik barengan, kalau ZMMR01 gagal, semua gagal -> tabel kosong
-// SEKARANG: Planning + Master dulu, langsung tampil. ZMMR01 belakangan, sendiri, kalau gagal ya biarin aja, Planning tetap muncul
 async function syncSheet(){
   document.getElementById("status").innerText = "Sedang narik Planning + Master...";
   try{
-    let [res1, res2] = await Promise.all([fetch(SHEET_CSV), fetch(MASTER_CSV)]);
+    let res1 = await fetch(SHEET_CSV);
+    let res2 = await fetch(MASTER_CSV);
     let text1 = await res1.text(); let text2 = await res2.text();
     try{ MASTER_MAP = parseMaster(text2); }catch(e){ MASTER_MAP = {}; }
     ALL_DATA = parsePlanning(text1);
     render();
-    document.getElementById("status").innerText = "Berhasil! Total planning: " + ALL_DATA.length + " baris. Master: " + Object.keys(MASTER_MAP).length + " unit. Klik NO / C/N untuk lihat Part L+M+PCS.";
-    // ZMMR01 belakangan, ga ngaruh ke Planning kalau gagal
-    loadZMMR01();
-  }catch(e){ document.getElementById("status").innerText = "Gagal narik Planning. Pastikan Publish pilih 'Entire Document', baru klik SYNC lagi. (" + e.message + ")"; }
-}
-async function loadZMMR01(){
-  if(!ZMMR01_GID || ZMMR01_GID==="0") return;
-  try{
-    let res = await fetch(ZMMR01_CSV);
-    let text = await res.text();
-    ZMMR01_MAP = parseZMMR01(text);
-    document.getElementById("status").innerText += " ZMMR01: " + Object.keys(ZMMR01_MAP).length + " part.";
-  }catch(e){ /* ZMMR01 gagal, biarin aja, Planning tetap jalan */ }
+    document.getElementById("status").innerText = "Berhasil! Total planning: " + ALL_DATA.length + " baris. Master: " + Object.keys(MASTER_MAP).length + " unit. Klik COMPONENT untuk lihat Part L+M+PCS.";
+    if(ZMMR01_GID !== "0"){
+      try{
+        let res3 = await fetch(ZMMR01_CSV);
+        let text3 = await res3.text();
+        ZMMR01_MAP = parseZMMR01(text3);
+        document.getElementById("status").innerText = "Berhasil! Total planning: " + ALL_DATA.length + " baris. Master: " + Object.keys(MASTER_MAP).length + " unit. ZMMR01: " + Object.keys(ZMMR01_MAP).length + " part. Klik COMPONENT untuk lihat Part.";
+      }catch(e){}
+    }
+  }catch(e){
+    document.getElementById("status").innerText = "Gagal narik Planning. Pastikan Publish pilih 'Entire Document', baru klik SYNC lagi. Error: " + e.message;
+  }
 }
 function render(){
   let q = document.getElementById("fSearch").value.toUpperCase().trim();
@@ -240,7 +242,8 @@ function render(){
   let html="";
   filtered.forEach((r)=>{
     let idx = ALL_DATA.indexOf(r);
-    html += `<tr><td class="clickable" onclick="openPart(${idx})">${r.NO}</td><td>${r.PIT}</td><td>${r.MODEL}</td><td class="clickable" onclick="openPart(${idx})">${r.CN}</td><td class="left">${r.CAT1}</td><td class="left"><b>${r.COMPONENT}</b></td><td>${r.ACTION}</td><td>${r.CAT2}</td><td>${r.ORIGINAL}</td><td>${r.AFTEROVH}</td><td>${r.NEXTSMU}</td><td>${r.NEXTDATE}</td><td style="background:#ffe600;font-weight:bold">${hitungLifetime(r)}</td><td style="color:red;font-weight:bold">${r.MONTH}</td><td>${r.SITE}</td><td style="font-weight:bold">${r.SECTION}</td><td>${r.PLANNEDBY}</td><td class="left">${r.REMARKS}</td></tr>`;
+    // ===== INI YANG DIPINDAH BOSKU: YANG BISA DI-KLIK CUMA COMPONENT NYA AJA =====
+    html += `<tr><td>${r.NO}</td><td>${r.PIT}</td><td>${r.MODEL}</td><td>${r.CN}</td><td class="left">${r.CAT1}</td><td class="left clickable" onclick="openPart(${idx})" title="Klik untuk lihat Part (PN PCR + PN RNI + PCS)">${r.COMPONENT} 🔍</td><td>${r.ACTION}</td><td>${r.CAT2}</td><td>${r.ORIGINAL}</td><td>${r.AFTEROVH}</td><td>${r.NEXTSMU}</td><td>${r.NEXTDATE}</td><td style="background:#ffe600;font-weight:bold">${hitungLifetime(r)}</td><td style="color:red;font-weight:bold">${r.MONTH}</td><td>${r.SITE}</td><td style="font-weight:bold">${r.SECTION}</td><td>${r.PLANNEDBY}</td><td class="left">${r.REMARKS}</td></tr>`;
   });
   document.getElementById("tbody").innerHTML = html || '<tr><td colspan="18" style="text-align:center">Tidak ada data yang cocok filter. Klik RESET.</td></tr>';
 }
