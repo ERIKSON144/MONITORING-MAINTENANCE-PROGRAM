@@ -9,11 +9,14 @@ body{font-family:Arial,sans-serif;background:#f2f2f2;margin:0;padding:8px}
 .header{background:#fff;border:2px solid #ff8c00;border-radius:10px;padding:10px 12px}
 .header h1{margin:0;font-size:24px}.header h1 span{color:#ff6a00}
 .header p{margin:3px 0 0;font-size:11px;color:#555}.live{color:green;font-weight:bold}
-.bar{display:flex;border-radius:8px;overflow:hidden;margin-top:8px}
-.bar button{flex:1;padding:10px 4px;border:0;cursor:pointer;font-weight:bold;font-size:12px}
-.pit button{background:#2fa8d8}.pit button.active{background:#0a1e3a;color:#fff}
-.month button{background:#ffe600}.month button.active{background:#0a1e3a;color:#fff}
-.sec button{background:#ff2222;color:#fff}.sec button.active{background:#0a1e3a;color:#fff}
+/* ===== BAR KUNING + HIJAU PERSIS FOTO BOSKU ===== */
+.top-yellow{display:flex;flex-wrap:wrap;background:#ffe600;border:2px solid #000;border-bottom:0;font-weight:bold;font-size:13px}
+.top-yellow div{flex:1;padding:10px 8px;border-right:1px solid #000;min-width:130px;text-align:center}
+.top-yellow div:last-child{border-right:0}
+.filter-green{display:flex;flex-wrap:wrap;background:#a8e063;border:2px solid #000}
+.filter-green div{flex:1;padding:6px;border-right:1px solid #000;min-width:130px}
+.filter-green div:last-child{border-right:0}
+.filter-green select{width:100%;padding:10px;font-weight:bold;font-size:14px;background:#a8e063;border:0;outline:none;cursor:pointer;text-transform:uppercase}
 .searchbar{background:#fff;border-radius:8px;padding:8px;display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .searchbar input,.searchbar select{flex:1;padding:9px;border:1.5px solid #ffcc00;border-radius:6px;min-width:140px}
 .btn{padding:9px 12px;border:0;border-radius:6px;font-weight:bold;cursor:pointer}
@@ -29,18 +32,60 @@ td.left{text-align:left}
 <body>
 <div class="header">
 <h1>MONITORING <span>MAINTENANCE PROGRAM</span></h1>
-<p>HYSTORICAL COMPONENT A2B SUPPORT MHU PROJECT | SECTION DARI MASTER AD + PIT DARI AE (C/N SAJA)</p>
+<p>HYSTORICAL COMPONENT A2B SUPPORT MHU PROJECT | SECTION DARI MASTER AD + PIT DARI AE</p>
 <p><span class="live">● LIVE - MONITORING MAINTENANCE PROGRAM</span> | <b id="topCount">Memuat...</b></p>
 </div>
-<div class="bar pit" id="pitBar">
-<button class="active" onclick="setPIT('ALL',this)">ALL PIT</button><button onclick="setPIT('BLP',this)">BLP</button><button onclick="setPIT('STK',this)">STK</button><button onclick="setPIT('HRM',this)">HRM</button>
+
+<!-- ===== BAR KUNING ATAS - PERSIS FOTO ===== -->
+<div class="top-yellow">
+<div>PLAN PCR 5 BULAN</div>
+<div>HISTORICAL UNIT</div>
+<div>BACKLOG READY</div>
+<div>PART PCR READY</div>
+<div>LIFETIME UNIT DI ATAS 80%</div>
 </div>
-<div class="bar month" id="monthBar">
-<button class="active" onclick="setMonth('ALL',this)">ALL MONTH</button><button onclick="setMonth('JANUARI',this)">JAN</button><button onclick="setMonth('FEBRUARI',this)">FEB</button><button onclick="setMonth('MARET',this)">MAR</button><button onclick="setMonth('APRIL',this)">APR</button><button onclick="setMonth('MEI',this)">MEI</button><button onclick="setMonth('JUNI',this)">JUN</button><button onclick="setMonth('JULI',this)">JUL</button><button onclick="setMonth('AGUSTUS',this)">AGU</button><button onclick="setMonth('SEPTEMBER',this)">SEP</button><button onclick="setMonth('OKTOBER',this)">OKT</button><button onclick="setMonth('NOVEMBER',this)">NOV</button><button onclick="setMonth('DESEMBER',this)">DES</button>
+
+<!-- ===== BAR HIJAU - 3 DROPDOWN ===== -->
+<div class="filter-green">
+<div>
+<select id="pitSelect" onchange="setPIT(this.value)">
+<option value="ALL">ALL PIT</option>
+<option value="BLP">BLP</option>
+<option value="STK">STK</option>
+<option value="HRM">HRM</option>
+</select>
 </div>
-<div class="bar sec" id="secBar">
-<button class="active" onclick="setSec('ALL',this)">ALL SECTION</button><button onclick="setSec('A2B',this)">A2B</button><button onclick="setSec('WHELL',this)">WHELL</button><button onclick="setSec('DT',this)">DT</button><button onclick="setSec('SUPPORT',this)">SUPPORT</button>
+<div>
+<select id="monthSelect" onchange="setMonth(this.value)">
+<option value="ALL">ALL MONTHLY</option>
+<option value="ALL">ALL BULAN</option>
+<option value="JANUARI">JANUARI</option>
+<option value="FEBRUARI">FEBRUARI</option>
+<option value="MARET">MARET</option>
+<option value="APRIL">APRIL</option>
+<option value="MEI">MEI</option>
+<option value="JUNI">JUNI</option>
+<option value="JULI">JULI</option>
+<option value="AGUSTUS">AGUSTUS</option>
+<option value="SEPTEMBER">SEPTEMBER</option>
+<option value="OKTOBER">OKTOBER</option>
+<option value="NOVEMBER">NOVEMBER</option>
+<option value="DESEMBER">DESEMBER</option>
+</select>
 </div>
+<div>
+<select id="secSelect" onchange="setSec(this.value)">
+<option value="ALL">ALL SECTION</option>
+<option value="A2B">A2B</option>
+<option value="WHELL">WHELL</option>
+<option value="DT">DT</option>
+<option value="SUPPORT">SUPPORT</option>
+</select>
+</div>
+<div></div>
+<div></div>
+</div>
+
 <div class="searchbar">
 <input id="fSearch" placeholder="🔍 CARI C/N / MODEL / COMPONENT / PART NUMBER..." oninput="render()">
 <select id="fAction" onchange="render()"><option value="ALL">SEMUA ACTION</option><option>REPLACE</option><option>RESEAL</option><option>REBEARING</option><option>REPAIR</option><option>OVERHAUL</option></select>
@@ -60,6 +105,7 @@ td.left{text-align:left}
 </table>
 </div>
 <script>
+// ===== RUMUSAN LAMA - GA DIUBAH SAMA SEKALI =====
 const PUB_ID = "2PACX-1vSzPobcXwlsYr_GvPOd4MlOC_Lqk7hxRvV8I3oNKd0WG4d33RaqtbfM_f2rz8brIveW9m7LJv3cFoBn";
 const SHEET_CSV = "https://docs.google.com/spreadsheets/d/e/"+PUB_ID+"/pub?gid=112216743&single=true&output=csv";
 const MASTER_CSV = "https://docs.google.com/spreadsheets/d/e/"+PUB_ID+"/pub?gid=1539168799&single=true&output=csv";
@@ -70,11 +116,6 @@ function parseCSV(text){
   if(text.includes("Maaf") || text.includes("<html")) throw new Error("BELUM PUBLISH");
   return text.split("\n").map(r => r.split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/).map(c => c.replace(/^"|"$/g,"").trim()));
 }
-
-// ===== INI YANG BIKIN HRM KE-BACA SEKARANG =====
-// DULU: kunci pakai MODEL juga (XE2000) -> XE2000 yang BLP nimpa XE2000 yang HRM, jadi HRM hilang
-// SEKARANG: kunci CUMA pakai C/N aja (U=20 dan X=23), karena C/N itu unik 1 unit 1 nomor
-// AD=29 SECTION, AE=30 PIT (BLP/STK/HRM)
 function parseMaster(text){
   let rows = parseCSV(text);
   let map = {};
@@ -83,7 +124,6 @@ function parseMaster(text){
     if(!r || r.join("").trim()==="") continue;
     let sec = (r[29]||"").toUpperCase().trim();
     let pitM = (r[30]||"").toUpperCase().trim();
-    // PIT di Master kadang ada spasi / tambahan, ambil kata BLP/STK/HRM nya aja
     if(pitM.includes("BLP")) pitM="BLP";
     else if(pitM.includes("STK")) pitM="STK";
     else if(pitM.includes("HRM")) pitM="HRM";
@@ -91,7 +131,6 @@ function parseMaster(text){
     if(!sec) continue;
     if(sec==="SUPPORT-BMG") sec="SUPPORT";
     if(sec==="WHEEL") sec="WHELL";
-    // CUMA C/N, JANGAN MODEL!
     let keys = [r[20], r[23]];
     keys.forEach(k=>{
       if(k && k.length>=2){
@@ -111,11 +150,9 @@ function parsePlanning(text){
     if(r.join(" ").toUpperCase().includes("HYSTORICAL")) continue;
     if(!r[5] || r[5].length < 3 || r[5].toUpperCase()==="COMPONENT") continue;
     let obj = { NO:r[0]||"", PIT:(r[1]||"").toUpperCase().trim(), MODEL:r[2]||"", CN:r[3]||"", CAT1:r[4]||"", COMPONENT:r[5]||"", ACTION:r[6]||"", CAT2:r[7]||"", ORIGINAL:r[8]||"", AFTEROVH:r[9]||"", NEXTSMU:r[10]||"", NEXTDATE:r[11]||"", LIFETIME:r[12]||"", MONTH:r[13]||"", SITE:r[14]||"", PLANNEDBY:r[15]||"", REMARKS:r[16]||"", SECTION:"", PIT_MASTER:"" };
-    // PIT di Planning juga dibersihin, biar HRM ke-baca
     if(obj.PIT.includes("BLP")) obj.PIT="BLP";
     else if(obj.PIT.includes("STK")) obj.PIT="STK";
     else if(obj.PIT.includes("HRM")) obj.PIT="HRM";
-    // Cari di Master pakai C/N aja
     let m = MASTER_MAP[(obj.CN||"").toUpperCase().trim()] || {};
     obj.SECTION = m.SECTION || "";
     obj.PIT_MASTER = m.PIT_MASTER || "";
@@ -126,7 +163,6 @@ function parsePlanning(text){
       else if(cat.includes("DEWATERING") || cat.includes("SUPPORT") || cat.includes("SERVICE")) obj.SECTION="SUPPORT";
       else obj.SECTION="A2B";
     }
-    // PIT utamakan dari Planning, kalau kosong baru dari Master
     if(!obj.PIT && obj.PIT_MASTER) obj.PIT = obj.PIT_MASTER;
     data.push(obj);
   }
@@ -140,10 +176,11 @@ function hitungLifetime(r){
   if(orig===0) return "-";
   return ((after/orig)*100).toFixed(1)+"%";
 }
-function setPIT(v,el){ curPIT=v; document.querySelectorAll("#pitBar button").forEach(b=>b.classList.remove("active")); el.classList.add("active"); render(); }
-function setMonth(v,el){ curMonth=v; document.querySelectorAll("#monthBar button").forEach(b=>b.classList.remove("active")); el.classList.add("active"); render(); }
-function setSec(v,el){ curSec=v; document.querySelectorAll("#secBar button").forEach(b=>b.classList.remove("active")); el.classList.add("active"); render(); }
-function resetFilter(){ curPIT="ALL"; curMonth="ALL"; curSec="ALL"; document.getElementById("fSearch").value=""; document.getElementById("fAction").value="ALL"; document.getElementById("fCategory").value="ALL"; document.querySelectorAll(".bar button").forEach(b=>b.classList.remove("active")); document.querySelectorAll("#pitBar button")[0].classList.add("active"); document.querySelectorAll("#monthBar button")[0].classList.add("active"); document.querySelectorAll("#secBar button")[0].classList.add("active"); render(); }
+// ===== CUMA INI YANG DIGANTI: DARI TOMBOL JADI DROPDOWN =====
+function setPIT(v){ curPIT=v; render(); }
+function setMonth(v){ curMonth=v; render(); }
+function setSec(v){ curSec=v; render(); }
+function resetFilter(){ curPIT="ALL"; curMonth="ALL"; curSec="ALL"; document.getElementById("pitSelect").value="ALL"; document.getElementById("monthSelect").value="ALL"; document.getElementById("secSelect").value="ALL"; document.getElementById("fSearch").value=""; document.getElementById("fAction").value="ALL"; document.getElementById("fCategory").value="ALL"; render(); }
 async function syncSheet(){
   document.getElementById("status").innerText = "Sedang narik 2 Sheet...";
   try{
