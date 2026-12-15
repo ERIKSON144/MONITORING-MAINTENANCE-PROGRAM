@@ -60,7 +60,7 @@ td.clickable{cursor:pointer;color:#0066cc;font-weight:bold;text-decoration:under
 <button class="btn btn-green" onclick="syncSheet()">↻ SYNC SHEET</button>
 <button class="btn btn-yellow" onclick="exportExcel()">📥 EXPORT EXCEL</button>
 </div>
-<div id="status">Memuat 3 Sheet: Planning + Master + ZMMR01...</div>
+<div id="status">Memuat 2 Sheet: Planning + Master...</div>
 <div class="wrap">
 <table>
 <thead>
@@ -195,17 +195,31 @@ function openPart(idx){
   document.getElementById("partModal").style.display="block";
 }
 function closePart(){ document.getElementById("partModal").style.display="none"; }
+
+// ===== INI SATU-SATUNYA YANG DIBETULIN BOSKU: ZMMR01 GA BOLEH BIKIN PLANNING HILANG =====
+// DULU: Planning + Master + ZMMR01 ditarik barengan, kalau ZMMR01 gagal, semua gagal -> tabel kosong
+// SEKARANG: Planning + Master dulu, langsung tampil. ZMMR01 belakangan, sendiri, kalau gagal ya biarin aja, Planning tetap muncul
 async function syncSheet(){
-  document.getElementById("status").innerText = "Sedang narik 3 Sheet...";
+  document.getElementById("status").innerText = "Sedang narik Planning + Master...";
   try{
-    let [res1, res2, res3] = await Promise.all([fetch(SHEET_CSV), fetch(MASTER_CSV), fetch(ZMMR01_CSV).catch(()=>null)]);
+    let [res1, res2] = await Promise.all([fetch(SHEET_CSV), fetch(MASTER_CSV)]);
     let text1 = await res1.text(); let text2 = await res2.text();
     try{ MASTER_MAP = parseMaster(text2); }catch(e){ MASTER_MAP = {}; }
-    try{ if(res3){ let text3 = await res3.text(); ZMMR01_MAP = parseZMMR01(text3); } }catch(e){ ZMMR01_MAP = {}; }
     ALL_DATA = parsePlanning(text1);
     render();
-    document.getElementById("status").innerText = "Berhasil! Total planning: " + ALL_DATA.length + " baris. Master: " + Object.keys(MASTER_MAP).length + " unit. ZMMR01: " + Object.keys(ZMMR01_MAP).length + " part. Klik NO / C/N untuk lihat Part L+M+PCS.";
-  }catch(e){ document.getElementById("status").innerText = "Gagal. Pastikan Publish pilih 'Entire Document', baru klik SYNC lagi."; }
+    document.getElementById("status").innerText = "Berhasil! Total planning: " + ALL_DATA.length + " baris. Master: " + Object.keys(MASTER_MAP).length + " unit. Klik NO / C/N untuk lihat Part L+M+PCS.";
+    // ZMMR01 belakangan, ga ngaruh ke Planning kalau gagal
+    loadZMMR01();
+  }catch(e){ document.getElementById("status").innerText = "Gagal narik Planning. Pastikan Publish pilih 'Entire Document', baru klik SYNC lagi. (" + e.message + ")"; }
+}
+async function loadZMMR01(){
+  if(!ZMMR01_GID || ZMMR01_GID==="0") return;
+  try{
+    let res = await fetch(ZMMR01_CSV);
+    let text = await res.text();
+    ZMMR01_MAP = parseZMMR01(text);
+    document.getElementById("status").innerText += " ZMMR01: " + Object.keys(ZMMR01_MAP).length + " part.";
+  }catch(e){ /* ZMMR01 gagal, biarin aja, Planning tetap jalan */ }
 }
 function render(){
   let q = document.getElementById("fSearch").value.toUpperCase().trim();
