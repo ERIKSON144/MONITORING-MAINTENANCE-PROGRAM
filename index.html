@@ -42,7 +42,7 @@ td.clickable:hover{background:#e6f2ff}
 <body>
 <div class="header">
 <h1>MONITORING <span>MAINTENANCE PROGRAM</span></h1>
-<p>HYSTORICAL COMPONENT A2B SUPPORT MHU PROJECT | SECTION DARI MASTER AD + PIT DARI AE | PART NUMBER DARI MASTER PART | KODE MATERIAL + NAMA PART + MO + PR + PO DARI ZMMR01 (H-I-J-O-P-Q) | KLIK COMPONENT UNTUK LIHAT PART</p>
+<p>HYSTORICAL COMPONENT A2B SUPPORT MHU PROJECT | SECTION DARI MASTER AD + PIT DARI AE | PART NUMBER DARI MASTER PART | KODE MATERIAL + NAMA PART + MO + PR + PO DARI ZMMR01 (CARI PAKAI C/N + COMPONENT) | KLIK COMPONENT UNTUK LIHAT PART</p>
 <p><span class="live">● LIVE - MONITORING MAINTENANCE PROGRAM</span> | <b id="topCount">Memuat...</b></p>
 </div>
 <div class="top-yellow">
@@ -83,20 +83,18 @@ td.clickable:hover{background:#e6f2ff}
 </table>
 </div>
 <p id="partTotal" style="font-weight:bold;margin-top:8px"></p>
-<p style="margin-top:4px">KLIK COMPONENT untuk lihat Part. PART NUMBER dari MASTER PART kolom C. KODE MATERIAL dari ZMMR01 kolom H, NAMA PART dari ZMMR01 kolom J, MO dari ZMMR01 kolom O, PR dari ZMMR01 kolom P, PO dari ZMMR01 kolom Q. SUMBER dari kolom L (PN PCR) / M (PN RNI). PCS dari angka di belakang PART NUMBER di kolom M.</p>
+<p style="margin-top:4px">KLIK COMPONENT untuk lihat Part. PART NUMBER dari MASTER PART kolom C. KODE MATERIAL dari ZMMR01 kolom H, NAMA PART dari ZMMR01 kolom J, MO dari ZMMR01 kolom O, PR dari ZMMR01 kolom P, PO dari ZMMR01 kolom Q. Cara cari di ZMMR01: pakai C/N (kolom N) + COMPONENT (kolom J). SUMBER dari kolom L (PN PCR) / M (PN RNI). PCS dari angka di belakang PART NUMBER di kolom M.</p>
 </div>
 </div>
 <script>
 const PUB_ID = "2PACX-1vSzPobcXwlsYr_GvPOd4MlOC_Lqk7hxRvV8I3oNKd0WG4d33RaqtbfM_f2rz8brIveW9m7LJv3cFoBn";
 const SHEET_CSV = "https://docs.google.com/spreadsheets/d/e/"+PUB_ID+"/pub?gid=112216743&single=true&output=csv";
 const MASTER_CSV = "https://docs.google.com/spreadsheets/d/e/"+PUB_ID+"/pub?gid=1539168799&single=true&output=csv";
-// ===== ZMMR01 - GID DARI FOTO BOSKU: 368450059 =====
-// H=Material (KODE MATERIAL), I=Part Number (kunci), J=Description (NAMA PART), O=Mtc Order (MO), P=PR, Q=PO
 const ZMMR01_GID = "368450059";
 const ZMMR01_CSV = "https://docs.google.com/spreadsheets/d/e/"+PUB_ID+"/pub?gid="+ZMMR01_GID+"&single=true&output=csv";
 const MASTER_PART_GID = "1067771967";
 const MASTER_PART_CSV = "https://docs.google.com/spreadsheets/d/e/"+PUB_ID+"/pub?gid="+MASTER_PART_GID+"&single=true&output=csv";
-let ALL_DATA = []; let MASTER_MAP = {}; let ZMMR01_MAP = {}; let MASTER_PART_MAP = {};
+let ALL_DATA = []; let MASTER_MAP = {}; let ZMMR01_MAP = {}; let ZMMR01_LIST = []; let MASTER_PART_MAP = {};
 let curPIT="ALL", curMonth="ALL", curSec="ALL";
 function parseCSV(text){
   if(!text || text.includes("Maaf") || text.includes("<html")) throw new Error("BELUM PUBLISH");
@@ -156,32 +154,69 @@ function getMasterPart(model, component){
   for(let t of tries){ if(MASTER_PART_MAP[t]) return MASTER_PART_MAP[t]; }
   return null;
 }
-// ===== INI YANG DIBETULIN BOSKU: ZMMR01 BACA KOLOM H-I-J-O-P-Q =====
-// DULU: baca kolom A-B-C (salah, jadi KODE MATERIAL / NAMA PART / MO / PR / PO nya "-")
-// SEKARANG: H=Material (7), I=Part Number (8), J=Description (9), L=Qty Res (11), O=Mtc Order/MO (14), P=PR (15), Q=PO (16)
-// Header di baris 2 (index 2), data mulai baris 3 (index 3), jadi loop dari i=2
+// ===== INI YANG DIBETULIN BOSKU: ZMMR01 DISIMPAN JUGA SEBAGAI LIST, BIAR BISA DICARI PAKAI C/N + COMPONENT =====
+// H=Material (KODE MATERIAL), I=Part Number, J=Description (NAMA PART), L=Qty Res, N=Equipment (C/N), O=Mtc Order (MO), P=PR, Q=PO
 function parseZMMR01(text){
-  let rows = parseCSV(text); let map = {};
+  let rows = parseCSV(text); let map = {}; let list = [];
   for(let i=2; i<rows.length; i++){
     let r = rows[i]; if(!r || r.join("").trim()==="") continue;
-    let kode = (r[7]||"").trim(); // H = Material = KODE MATERIAL
-    let partNo = (r[8]||"").toUpperCase().trim(); // I = Part Number = kunci
-    let nama = (r[9]||"").trim(); // J = Description = NAMA PART
-    let qty = (r[11]||"").trim(); // L = Qty Res
-    let mo = (r[14]||"").trim(); // O = Mtc Order = MO
-    let pr = (r[15]||"").trim(); // P = PR
-    let po = (r[16]||"").trim(); // Q = PO
-    if(!partNo && !kode) continue;
-    let obj={PART_NO:partNo, KODE:kode, NAMA:nama, QTY:qty, MO:mo, PR:pr, PO:po, GI:""};
-    // Simpan 2 kunci: 1) pakai PART NUMBER (I), 2) pakai KODE MATERIAL (H), biar 2-2 nya bisa dicari
-    // Simpan juga versi tanpa spasi / tanpa tanda baca, biar "195-27-00860" sama "1952700860" ketemu
+    let kode = (r[7]||"").trim();
+    let partNo = (r[8]||"").toUpperCase().trim();
+    let nama = (r[9]||"").trim();
+    let qty = (r[11]||"").trim();
+    let equip = (r[13]||"").toUpperCase().trim(); // N = Equipment = C/N
+    let mo = (r[14]||"").trim();
+    let pr = (r[15]||"").trim();
+    let po = (r[16]||"").trim();
+    if(!partNo && !kode && !nama) continue;
+    let obj={PART_NO:partNo, KODE:kode, NAMA:nama, QTY:qty, EQUIP:equip, MO:mo, PR:pr, PO:po, GI:""};
+    list.push(obj);
     let keys = [];
     if(partNo) keys.push(partNo);
     if(kode) keys.push(kode.toUpperCase());
     if(partNo) keys.push(partNo.replace(/[^A-Z0-9]/g,""));
     if(kode) keys.push(kode.toUpperCase().replace(/[^A-Z0-9]/g,""));
     keys.forEach(k=>{ if(k && !map[k]) map[k]=obj; });
-  } return map;
+  }
+  ZMMR01_LIST = list;
+  return map;
+}
+// ===== CARA CARI DI ZMMR01 YANG BARU BOSKU =====
+// 1) Coba pakai PART NUMBER dulu (kalau ada)
+// 2) Kalau ga ada, coba pakai C/N (Equipment N) + COMPONENT (Description J) -> ini yang paling pas, contoh: DZ427 + FINAL DRIVE LH
+// 3) Kalau masih ga ada, coba pakai COMPONENT aja (Description J mengandung COMPONENT, atau sebaliknya)
+function findZMMR01(partNoUtama, cn, component){
+  // 1) PART NUMBER
+  if(partNoUtama && partNoUtama !== "-"){
+    let z = ZMMR01_MAP[partNoUtama.toUpperCase()] || ZMMR01_MAP[partNoUtama.replace(/[^A-Z0-9]/g,"")] || null;
+    if(z && z.KODE) return z;
+  }
+  let comp = (component||"").toUpperCase().trim();
+  let cnU = (cn||"").toUpperCase().trim();
+  // Ambil kata kunci COMPONENT nya, misal "FINAL DRIVE LH" -> ["FINAL","DRIVE","LH"], "DAMPER" -> ["DAMPER"]
+  // "FINAL DRIVE" aja udah cukup buat nyari, biar "FINAL DRIVE LH" ketemu "FINAL DRIVE" di ZMMR01
+  let compKey = comp.replace(/\b(LH|RH|FRONT|REAR|LEFT|RIGHT|UPPER|LOWER)\b/g,"").trim().replace(/\s+/g," ");
+  if(!compKey) compKey = comp;
+  // 2) C/N + COMPONENT
+  if(cnU && compKey){
+    let found = ZMMR01_LIST.find(o=>{
+      let eqOk = o.EQUIP === cnU || (o.EQUIP && o.EQUIP.includes(cnU)) || (cnU && cnU.includes(o.EQUIP));
+      let desc = (o.NAMA||"").toUpperCase();
+      let descOk = desc.includes(compKey) || compKey.includes(desc) || desc.includes(comp);
+      return eqOk && descOk && o.KODE;
+    });
+    if(found) return found;
+  }
+  // 3) COMPONENT aja (kalau C/N nya beda format di ZMMR01)
+  if(compKey){
+    let found = ZMMR01_LIST.find(o=>{
+      let desc = (o.NAMA||"").toUpperCase();
+      return (desc.includes(compKey) || compKey.includes(desc)) && o.KODE;
+    });
+    if(found) return found;
+  }
+  // 4) Coba pakai PART NUMBER dari L/M juga
+  return {};
 }
 function splitPartCell(cell, sumber){
   if(!cell) return [];
@@ -235,19 +270,14 @@ function fillModelFilter(){
   sel.innerHTML = '<option value="ALL">SEMUA MODEL</option>' + models.map(m=>`<option value="${m}">${m}</option>`).join("");
   if(models.includes(cur)) sel.value = cur; else sel.value = "ALL";
 }
-// ===== KLIK COMPONENT -> PART NUMBER dari MASTER PART, KODE MATERIAL + NAMA PART + MO + PR + PO dari ZMMR01 =====
 function openPart(idx){
   let r = ALL_DATA[idx]; if(!r) return;
   let mp = getMasterPart(r.MODEL, r.COMPONENT);
   document.getElementById("partTitle").innerText = "DETAIL PART - " + r.COMPONENT + " | UNIT " + r.CN + " (" + r.MODEL + ")";
-  document.getElementById("partSub").innerText = "COMPONENT: " + r.COMPONENT + " | UNIT: " + r.CN + " | MODEL: " + r.MODEL + " | PIT: " + r.PIT + " | SECTION: " + r.SECTION + " | MONTH: " + r.MONTH + " | PART NUMBER dari MASTER PART, KODE MATERIAL + NAMA PART + MO + PR + PO dari ZMMR01, SUMBER dari L/M";
+  document.getElementById("partSub").innerText = "COMPONENT: " + r.COMPONENT + " | UNIT: " + r.CN + " | MODEL: " + r.MODEL + " | PIT: " + r.PIT + " | SECTION: " + r.SECTION + " | MONTH: " + r.MONTH + " | PART NUMBER dari MASTER PART, KODE MATERIAL + NAMA PART + MO + PR + PO dari ZMMR01 (cari pakai C/N + COMPONENT), SUMBER dari L/M";
   let partNoUtama = mp ? mp.KODE : "-";
   let namaMP = mp ? mp.NAMA : "-";
-  // Cari di ZMMR01 pakai PART NUMBER utama, kalau ga ketemu coba pakai versi tanpa tanda baca
-  let zUtama = {};
-  if(partNoUtama !== "-"){
-    zUtama = ZMMR01_MAP[partNoUtama.toUpperCase()] || ZMMR01_MAP[partNoUtama.replace(/[^A-Z0-9]/g,"")] || {};
-  }
+  let zUtama = findZMMR01(partNoUtama, r.CN, r.COMPONENT);
   let kodeUtama = zUtama.KODE || "-";
   let namaUtama = zUtama.NAMA || namaMP;
   if(!r.PART_LIST || r.PART_LIST.length===0){
@@ -258,7 +288,7 @@ function openPart(idx){
     r.PART_LIST.forEach(p=>{
       let z = zUtama;
       if(!z.KODE){
-        let z2 = ZMMR01_MAP[(p.PART_NO||"").toUpperCase()] || ZMMR01_MAP[(p.PART_NO||"").replace(/[^A-Z0-9]/g,"")] || {};
+        let z2 = findZMMR01(p.PART_NO, r.CN, r.COMPONENT);
         if(z2.KODE) z = z2;
       }
       let kode = z.KODE || "-";
@@ -295,7 +325,7 @@ async function syncSheet(){
         let res3 = await fetch(ZMMR01_CSV);
         let text3 = await res3.text();
         ZMMR01_MAP = parseZMMR01(text3);
-        document.getElementById("status").innerText = "Berhasil! Total planning: " + ALL_DATA.length + " baris. Master: " + Object.keys(MASTER_MAP).length + " unit. MASTER PART: " + Object.keys(MASTER_PART_MAP).length + " part. ZMMR01: " + Object.keys(ZMMR01_MAP).length + " part.";
+        document.getElementById("status").innerText = "Berhasil! Total planning: " + ALL_DATA.length + " baris. Master: " + Object.keys(MASTER_MAP).length + " unit. MASTER PART: " + Object.keys(MASTER_PART_MAP).length + " part. ZMMR01: " + ZMMR01_LIST.length + " baris.";
       }catch(e){}
     }
   }catch(e){
