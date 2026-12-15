@@ -29,7 +29,7 @@ td.left{text-align:left}
 <body>
 <div class="header">
 <h1>MONITORING <span>MAINTENANCE PROGRAM</span></h1>
-<p>HYSTORICAL COMPONENT A2B SUPPORT MHU PROJECT | GID 112216743 + MASTER 1539168799</p>
+<p>HYSTORICAL COMPONENT A2B SUPPORT MHU PROJECT | SECTION DARI CATEGORY</p>
 <p><span class="live">● LIVE - MONITORING MAINTENANCE PROGRAM</span> | <b id="topCount">Memuat...</b></p>
 </div>
 <div class="bar pit" id="pitBar">
@@ -49,7 +49,7 @@ td.left{text-align:left}
 <button class="btn btn-green" onclick="syncSheet()">↻ SYNC SHEET</button>
 <button class="btn btn-yellow" onclick="exportExcel()">📥 EXPORT EXCEL</button>
 </div>
-<div id="status">Memuat 2 Sheet: Planning + Master Section...</div>
+<div id="status">Memuat data otomatis...</div>
 <div class="wrap">
 <table>
 <thead>
@@ -60,68 +60,48 @@ td.left{text-align:left}
 </table>
 </div>
 <script>
-// ===== 2 LINK DARI PUBLISH YANG SAMA, BEDA GID =====
-const PUB_ID = "2PACX-1vSzPobcXwlsYr_GvPOd4MlOC_Lqk7hxRvV8I3oNKd0WG4d33RaqtbfM_f2rz8brIveW9m7LJv3cFoBn";
-const SHEET_CSV = "https://docs.google.com/spreadsheets/d/e/"+PUB_ID+"/pub?gid=112216743&single=true&output=csv";
-// INI LINK MASTER YANG DARI FOTO BOSKU: gid=1539168799, ada SECTION + PIT nya
-const MASTER_CSV = "https://docs.google.com/spreadsheets/d/e/"+PUB_ID+"/pub?gid=1539168799&single=true&output=csv";
+const SHEET_CSV = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSzPobcXwlsYr_GvPOd4MlOC_Lqk7hxRvV8I3oNKd0WG4d33RaqtbfM_f2rz8brIveW9m7LJv3cFoBn/pub?gid=112216743&single=true&output=csv";
 let ALL_DATA = [];
-let MASTER_MAP = {}; // kunci: MODEL atau C/N -> {SECTION, PIT_MASTER}
 let curPIT="ALL", curMonth="ALL", curSec="ALL";
 
+// ===== INI YANG PALING PENTING BOSKU: SECTION DARI CATEGORY, BUKAN DARI MASTER =====
+// CATEGORY di Sheet lu: MINING - HAULING CO, MINING - LOADING OB, MINING - DEWATERING, dll
+// HAULING = DT (Dump Truck, contoh: DFH3310A12 / DT7121)
+// LOADING OB = A2B (Excavator, contoh: XE1250 / X9344)
+// DEWATERING / SUPPORT / SERVICE / CRANE / DND / RF420 = SUPPORT
+// WHEEL LOADER / WHEEL = WHELL
+function getSection(r){
+  let cat = (r.CAT1||"").toUpperCase();
+  let model = (r.MODEL||"").toUpperCase();
+  let comp = (r.COMPONENT||"").toUpperCase();
+  let cn = (r.CN||"").toUpperCase();
+  // 1. CEK CATEGORY DULU - INI YANG PALING AKURAT
+  if(cat.includes("HAULING")) return "DT";
+  if(cat.includes("DEWATERING")) return "SUPPORT";
+  if(cat.includes("SUPPORT")) return "SUPPORT";
+  if(cat.includes("SERVICE")) return "SUPPORT";
+  if(cat.includes("WHEEL")) return "WHELL";
+  if(cat.includes("LOADING")) return "A2B";
+  // 2. CEK MODEL / C/N - BUAT JAGA-JAGA KALAU CATEGORY KOSONG
+  if(model.startsWith("DFH") || cn.startsWith("DT")) return "DT";
+  if(model.startsWith("DND") || model.startsWith("DEFU") || model.startsWith("RF4") || model.startsWith("WP") || model.startsWith("DND")) return "SUPPORT";
+  if(model.includes("WHEEL") || model.includes("ZL") || model.includes("LW")) return "WHELL";
+  if(model.startsWith("XE") || model.startsWith("ZX") || model.startsWith("PC") || model.startsWith("EX")) return "A2B";
+  // 3. Kalau masih ga ketemu, baru cek COMPONENT
+  if(comp.includes("DEWATERING") || comp.includes("PUMP")) return "SUPPORT";
+  return "A2B";
+}
 function parseCSV(text){
   if(text.includes("Maaf") || text.includes("<html")) throw new Error("BELUM PUBLISH");
-  return text.split("\n").map(r => r.split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/).map(c => c.replace(/^"|"$/g,"").trim()));
-}
-// ===== BACA MASTER: DARI FOTO BOSKU =====
-// Di tab Master: Z=25 MODEL (DND200-5H), AA=26 CATEGORY (MINING - DEWATERING), AC=28 SECTION (SUPPORT / SUPPORT-BMG), AE=30 PIT (BLP/STK/HRM), U=20 C/N (WP022), V=21 ??? 
-// Kita ambil semua kolom itu, terus dicocokkan pakai MODEL + C/N
-function parseMaster(text){
-  let rows = parseCSV(text);
-  let map = {};
-  for(let i=5; i<rows.length; i++){
-    let r = rows[i];
-    if(!r || r.join("").trim()==="") continue;
-    // Cari SECTION di baris ini: kolom yang isinya SUPPORT / SUPPORT-BMG / A2B / WHELL / DT
-    let sec = "";
-    let pitM = "";
-    for(let c=0; c<r.length; c++){
-      let v = (r[c]||"").toUpperCase();
-      if(v==="SUPPORT" || v==="SUPPORT-BMG" || v==="A2B" || v==="WHELL" || v==="DT") sec = v;
-      if(v==="BLP" || v==="STK" || v==="SENTUK" || v==="HRM") pitM = v;
-    }
-    if(!sec && !pitM) continue;
-    // Simpan dengan kunci MODEL (kolom Z=25) dan C/N (kolom U=20, X=23, Y=24)
-    let keys = [r[25], r[20], r[23], r[24], r[21]];
-    keys.forEach(k=>{
-      if(k && k.length>=3) map[k.toUpperCase().trim()] = {SECTION: sec, PIT_MASTER: pitM};
-    });
-  }
-  return map;
-}
-function parsePlanning(text){
-  let rows = parseCSV(text);
+  let rows = text.split("\n").map(r => r.split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/).map(c => c.replace(/^"|"$/g,"").trim()));
   let data = [];
   for(let i=9; i<rows.length; i++){
     let r = rows[i];
     if(!r || r.join("").trim()==="") continue;
     if(r.join(" ").toUpperCase().includes("HYSTORICAL")) continue;
     if(!r[5] || r[5].length < 3 || r[5].toUpperCase()==="COMPONENT") continue;
-    let obj = { NO:r[0]||"", PIT:r[1]||"", MODEL:r[2]||"", CN:r[3]||"", CAT1:r[4]||"", COMPONENT:r[5]||"", ACTION:r[6]||"", CAT2:r[7]||"", ORIGINAL:r[8]||"", AFTEROVH:r[9]||"", NEXTSMU:r[10]||"", NEXTDATE:r[11]||"", LIFETIME:r[12]||"", MONTH:r[13]||"", SITE:r[14]||"", PLANNEDBY:r[15]||"", REMARKS:r[16]||"", SECTION:"", PIT_MASTER:"" };
-    // Cari SECTION dari Master pakai MODEL dulu, kalau ga ketemu pakai C/N
-    let m = MASTER_MAP[(obj.MODEL||"").toUpperCase()] || MASTER_MAP[(obj.CN||"").toUpperCase()] || {};
-    obj.SECTION = m.SECTION || "";
-    obj.PIT_MASTER = m.PIT_MASTER || "";
-    // Kalau SECTION dari Master kosong, fallback ke tebak lama biar ga 0
-    if(!obj.SECTION){
-      let txt = (obj.CAT1+" "+obj.COMPONENT).toUpperCase();
-      if(txt.includes("SUPPORT") || txt.includes("DEWATERING") || txt.includes("DND") || txt.includes("DEFU") || txt.includes("RF420")) obj.SECTION = "SUPPORT";
-      else if(txt.includes("WHEEL") || txt.includes("WHELL")) obj.SECTION = "WHELL";
-      else if(txt.includes("DUMP") || txt.includes("TRUCK")) obj.SECTION = "DT";
-      else obj.SECTION = "A2B";
-    }
-    // Kalau PIT di Planning kosong, pakai PIT dari Master
-    if(!obj.PIT && obj.PIT_MASTER) obj.PIT = obj.PIT_MASTER;
+    let obj = { NO:r[0]||"", PIT:r[1]||"", MODEL:r[2]||"", CN:r[3]||"", CAT1:r[4]||"", COMPONENT:r[5]||"", ACTION:r[6]||"", CAT2:r[7]||"", ORIGINAL:r[8]||"", AFTEROVH:r[9]||"", NEXTSMU:r[10]||"", NEXTDATE:r[11]||"", LIFETIME:r[12]||"", MONTH:r[13]||"", SITE:r[14]||"", PLANNEDBY:r[15]||"", REMARKS:r[16]||"" };
+    obj.SECTION = getSection(obj);
     data.push(obj);
   }
   return data;
@@ -139,33 +119,26 @@ function setMonth(v,el){ curMonth=v; document.querySelectorAll("#monthBar button
 function setSec(v,el){ curSec=v; document.querySelectorAll("#secBar button").forEach(b=>b.classList.remove("active")); el.classList.add("active"); render(); }
 function resetFilter(){ curPIT="ALL"; curMonth="ALL"; curSec="ALL"; document.getElementById("fSearch").value=""; document.getElementById("fAction").value="ALL"; document.getElementById("fCategory").value="ALL"; document.querySelectorAll(".bar button").forEach(b=>b.classList.remove("active")); document.querySelectorAll("#pitBar button")[0].classList.add("active"); document.querySelectorAll("#monthBar button")[0].classList.add("active"); document.querySelectorAll("#secBar button")[0].classList.add("active"); render(); }
 async function syncSheet(){
-  document.getElementById("status").innerText = "Sedang narik 2 Sheet...";
+  document.getElementById("status").innerText = "Sedang narik data...";
   try{
-    let [res1, res2] = await Promise.all([fetch(SHEET_CSV), fetch(MASTER_CSV)]);
-    let text1 = await res1.text();
-    let text2 = await res2.text();
-    // Master dulu, baru Planning biar bisa digabung
-    try{ MASTER_MAP = parseMaster(text2); }catch(e){ MASTER_MAP = {}; }
-    ALL_DATA = parsePlanning(text1);
+    let res = await fetch(SHEET_CSV);
+    let text = await res.text();
+    ALL_DATA = parseCSV(text);
     render();
-    document.getElementById("status").innerText = "Berhasil! Total planning: " + ALL_DATA.length + " baris. Master Section terhubung: " + Object.keys(MASTER_MAP).length + " unit. Klik SUPPORT sekarang udah dari Master.";
-  }catch(e){ document.getElementById("status").innerText = "Gagal. Pastikan Publish pilih 'Entire Document', baru klik SYNC lagi."; }
+    document.getElementById("status").innerText = "Berhasil! Total planning: " + ALL_DATA.length + " baris. SECTION sekarang dari CATEGORY.";
+  }catch(e){ document.getElementById("status").innerText = "Gagal. Klik SYNC SHEET lagi."; }
 }
 function render(){
   let q = document.getElementById("fSearch").value.toUpperCase().trim();
   let fAct = document.getElementById("fAction").value;
   let fCat = document.getElementById("fCategory").value;
   let filtered = ALL_DATA.filter(r=>{
-    let pitOk = curPIT==="ALL" || r.PIT.toUpperCase()===curPIT || r.PIT_MASTER.toUpperCase()===curPIT;
+    let pitOk = curPIT==="ALL" || r.PIT.toUpperCase()===curPIT;
     let monOk = curMonth==="ALL" || r.MONTH.toUpperCase()===curMonth;
-    // SECTION sekarang dari Master, bukan tebak lagi
-    // A2B = tampil semua (karena semua ini A2B), SUPPORT = yang SECTION nya SUPPORT / SUPPORT-BMG
+    // A2B = tampil semua, karena Sheet ini memang A2B. DT/SUPPORT/WHELL = sesuai SECTION dari CATEGORY
     let secOk = true;
-    if(curSec!=="ALL"){
-      if(curSec==="A2B") secOk = true;
-      else if(curSec==="SUPPORT") secOk = r.SECTION.includes("SUPPORT");
-      else secOk = r.SECTION===curSec;
-    }
+    if(curSec==="A2B") secOk = true;
+    else if(curSec!=="ALL") secOk = r.SECTION===curSec;
     let actOk = fAct==="ALL" || r.ACTION.toUpperCase().includes(fAct);
     let catOk = fCat==="ALL" || (r.CAT2+" "+r.CAT1).toUpperCase().includes(fCat);
     let allTxt = (r.PIT+" "+r.MODEL+" "+r.CN+" "+r.CAT1+" "+r.COMPONENT+" "+r.ACTION+" "+r.CAT2+" "+r.MONTH+" "+r.SITE+" "+r.SECTION).toUpperCase();
