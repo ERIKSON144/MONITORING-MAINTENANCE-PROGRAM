@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MONITORING - MAINTENANCE PROGRAM</title>
+<title>MONITORING - MAINTENANCE PROGRAM - PART PCR V2</title>
 <style>
 body{font-family:Arial,sans-serif;background:#f2f2f2;margin:0;padding:8px}
 .header{background:#fff;border:2px solid #ff8c00;border-radius:10px;padding:10px 12px}
@@ -12,6 +12,10 @@ body{font-family:Arial,sans-serif;background:#f2f2f2;margin:0;padding:8px}
 .top-yellow{display:flex;flex-wrap:wrap;background:#ffe600;border:2px solid #000;border-bottom:0;font-weight:bold;font-size:13px}
 .top-yellow div{flex:1;padding:10px 8px;border-right:1px solid #000;min-width:130px;text-align:center}
 .top-yellow div:last-child{border-right:0}
+.top-yellow .clickable-box{cursor:pointer}
+.top-yellow .clickable-box.active{background:#00b0f0;color:#fff}
+.top-yellow .big{font-size:24px;display:block}
+.top-yellow .small{font-size:11px;font-weight:normal}
 .filter-green{display:flex;flex-wrap:wrap;background:#a8e063;border:2px solid #000}
 .filter-green div{flex:1;padding:6px;border-right:1px solid #000;min-width:130px}
 .filter-green div:last-child{border-right:0}
@@ -42,12 +46,16 @@ td.clickable:hover{background:#e6f2ff}
 </head>
 <body>
 <div class="header">
-<h1>MONITORING <span>MAINTENANCE PROGRAM</span></h1>
-<p>HYSTORICAL COMPONENT A2B SUPPORT MHU PROJECT | SECTION DARI MASTER AD + PIT DARI AE | CN SAP DARI MAINTP KOLOM X (KUNCI KOLOM U = C/N) | PART NUMBER DARI MASTER PART: C = PN PCR, D = PN RNI (2 BARIS) | KODE MATERIAL + NAMA PART + MO + PR + PO + GR + GI DARI ZMMR01, KUNCI PART NUMBER SAJA | KLIK COMPONENT UNTUK LIHAT PART</p>
-<p><span class="live">● LIVE - MONITORING MAINTENANCE PROGRAM</span> | <b id="topCount">Memuat...</b></p>
+<h1>MONITORING <span>MAINTENANCE PROGRAM - PART PCR V2</span></h1>
+<p>HYSTORICAL COMPONENT A2B SUPPORT MHU PROJECT | SECTION DARI MASTER AD + PIT DARI AE | CN SAP DARI MAINTP KOLOM X (KUNCI KOLOM U = C/N) | PART NUMBER DARI MASTER PART: C = PN PCR, D = PN RNI (2 BARIS) | KODE MATERIAL + NAMA PART + MO + PR + PO + GR + GI DARI ZMMR01, KUNCI PART NUMBER SAJA | KLIK COMPONENT UNTUK LIHAT PART | KLIK KOTAK PART PCR UNTUK FILTER YANG SUDAH LENGKAP MO NYA - V2</p>
+<p><span class="live">● LIVE - MONITORING MAINTENANCE PROGRAM - V2</span> | <b id="topCount">Memuat...</b></p>
 </div>
 <div class="top-yellow">
-<div>PLAN PCR 5 BULAN</div><div>HISTORICAL UNIT</div><div>BACKLOG READY</div><div>PART PCR READY</div><div>LIFETIME UNIT DI ATAS 80%</div>
+<div><span class="big" id="cPlan">-</span>PLAN PCR 5 BULAN<span class="small"><br>SEMUA PLANNING</span></div>
+<div><span class="big" id="cHist">-</span>HISTORICAL UNIT<span class="small"><br>SEMUA UNIT</span></div>
+<div><span class="big" id="cBacklog">-</span>BACKLOG READY<span class="small"><br>SEMUA BACKLOG</span></div>
+<div class="clickable-box" id="boxPartPcr" onclick="togglePartPcr()" title="Klik untuk tampilkan hanya PART PCR yang sudah lengkap MO nya. Klik lagi untuk tampilkan semua."><span class="big" id="cPartPcr">-</span>PART PCR<span class="small"><br>KLIK UNTUK FILTER<br>YANG SUDAH LENGKAP MO NYA</span></div>
+<div><span class="big" id="cLife">-</span>LIFETIME UNIT DI ATAS 80%<span class="small"><br>SEMUA UNIT</span></div>
 </div>
 <div class="filter-green">
 <div><select id="pitSelect" onchange="setPIT(this.value)"><option value="ALL">ALL PIT</option><option value="BLP">BLP</option><option value="STK">STK</option><option value="HRM">HRM</option></select></div>
@@ -79,13 +87,12 @@ td.clickable:hover{background:#e6f2ff}
 <p id="partSub">-</p>
 <div style="overflow-x:auto">
 <table>
-<!-- ===== INI YANG DITAMBAH BOSKU: GR + GI, QTY RES DIHAPUS ===== -->
-<thead><tr><th>NO</th><th>UNIT</th><th>CN SAP</th><th>COMPONENT</th><th>PART NUMBER</th><th>SUMBER</th><th>PCS</th><th>KODE MATERIAL (ZMMR01-H)</th><th>NAMA PART (ZMMR01-J)</th><th>MO (ZMMR01-Q)</th><th>PR (ZMMR01-S)</th><th>PO (ZMMR01-V)</th><th>GR (ZMMR01-W)</th><th>GI (ZMMR01-Y)</th></tr></thead>
+<thead><tr><th>NO</th><th>UNIT</th><th>CN SAP</th><th>COMPONENT</th><th>PART NUMBER</th><th>SUMBER</th><th>PCS</th><th>KODE MATERIAL (ZMMR01-H)</th><th>NAMA PART (ZMMR01-J)</th><th>MO (ZMMR01-Q)</th><th>PR (ZMMR01-S)</th><th>PO (ZMMR01-V)</th><th>GR</th><th>GI</th></tr></thead>
 <tbody id="partBody"><tr><td colspan="14">Memuat...</td></tr></tbody>
 </table>
 </div>
 <p id="partTotal" style="font-weight:bold;margin-top:8px"></p>
-<p style="margin-top:4px">KLIK COMPONENT untuk lihat Part. CN SAP dari MAINTP kolom X, kuncinya kolom U (C/N). PART NUMBER dari MASTER PART: kolom C = PN PCR, kolom D = PN RNI. Jadi 1 COMPONENT bisa jadi 2 baris: 1 baris PN PCR + 1 baris PN RNI. KODE MATERIAL dari ZMMR01 kolom H, NAMA PART dari ZMMR01 kolom J, MO dari ZMMR01 kolom Q, PR dari ZMMR01 kolom S, PO dari ZMMR01 kolom V, GR dari ZMMR01 kolom W, GI dari ZMMR01 kolom Y. ATURAN: kalau PART NUMBER nya ada, baru link ke ZMMR01 pakai PART NUMBER itu (kolom I). Kalau PART NUMBER nya kosong / "-", KODE MATERIAL + NAMA PART + MO + PR + PO + GR + GI nya kosong aja "-". PCS dari angka di belakang PART NUMBER di Planning kolom M, kalau ga ada = 1 PCS.</p>
+<p style="margin-top:4px">KLIK COMPONENT untuk lihat Part. CN SAP dari MAINTP kolom X, kuncinya kolom U (C/N). PART NUMBER dari MASTER PART: kolom C = PN PCR, kolom D = PN RNI. Jadi 1 COMPONENT bisa jadi 2 baris: 1 baris PN PCR + 1 baris PN RNI. KODE MATERIAL dari ZMMR01 kolom H, NAMA PART dari ZMMR01 kolom J, MO dari ZMMR01 kolom Q, PR dari ZMMR01 kolom S, PO dari ZMMR01 kolom V, GR + GI dari ZMMR01. ATURAN: kalau PART NUMBER nya ada, baru link ke ZMMR01 pakai PART NUMBER itu (kolom I). Kalau PART NUMBER nya kosong / "-", KODE MATERIAL + NAMA PART + MO + PR + PO + GR + GI nya kosong aja "-". PCS dari angka di belakang PART NUMBER di Planning kolom M, kalau ga ada = 1 PCS.</p>
 </div>
 </div>
 <script>
@@ -98,8 +105,11 @@ const MASTER_PART_GID = "1067771967";
 const MASTER_PART_CSV = "https://docs.google.com/spreadsheets/d/e/"+PUB_ID+"/pub?gid="+MASTER_PART_GID+"&single=true&output=csv";
 const MAINTP_GID = "1539168799";
 const MAINTP_CSV = "https://docs.google.com/spreadsheets/d/e/"+PUB_ID+"/pub?gid="+MAINTP_GID+"&single=true&output=csv";
+const GR_COL = 22;
+const GI_COL = 24;
 let ALL_DATA = []; let MASTER_MAP = {}; let ZMMR01_MAP = {}; let ZMMR01_LIST = []; let MASTER_PART_MAP = {}; let MAINTP_MAP = {};
 let curPIT="ALL", curMonth="ALL", curSec="ALL";
+let filterPartPcrOnly = false;
 function parseCSV(text){
   if(!text || text.includes("Maaf") || text.includes("<html")) throw new Error("BELUM PUBLISH");
   let rows=[], row=[], cur="", inQ=false;
@@ -179,9 +189,6 @@ function getMasterPart(model, component){
   for(let t of tries){ if(MASTER_PART_MAP[t]) return MASTER_PART_MAP[t]; }
   return null;
 }
-// ===== INI YANG DITAMBAH BOSKU: GR + GI, QTY RES DIHAPUS =====
-// ZMMR01: H=KODE MATERIAL, I=PART NUMBER (kunci), J=NAMA PART, N=Equipment, Q=MO, S=PR, V=PO, W=GR, Y=GI
-// QTY RES (L) ga dipakai lagi, jadi ga ditampilin di popup.
 function parseZMMR01(text){
   let rows = parseCSV(text); let map = {}; let list = [];
   for(let i=2; i<rows.length; i++){
@@ -190,13 +197,13 @@ function parseZMMR01(text){
     let partNo = (r[8]||"").toUpperCase().trim();
     let nama = (r[9]||"").trim();
     let equip = (r[13]||"").toUpperCase().trim();
-    let mo = (r[16]||"").trim(); // Q = MO
-    let pr = (r[18]||"").trim(); // S = PR
-    let po = (r[21]||"").trim(); // V = PO
-    let gr = (r[22]||"").trim(); // W = GR
-    let gi = (r[24]||"").trim(); // Y = GI
+    let mo = (r[16]||"").trim();
+    let pr = (r[18]||"").trim();
+    let po = (r[21]||"").trim();
+    let gr = (r[GR_COL]||"").trim();
+    let gi = (r[GI_COL]||"").trim();
     if(!partNo && !kode && !nama) continue;
-    let obj={PART_NO:partNo, KODE:kode, NAMA:nama, QTY:"-", EQUIP:equip, MO:mo, PR:pr, PO:po, GR:gr, GI:gi};
+    let obj={PART_NO:partNo, KODE:kode, NAMA:nama, QTY:"", EQUIP:equip, MO:mo, PR:pr, PO:po, GR:gr, GI:gi};
     list.push(obj);
     let keys = [];
     if(partNo) keys.push(partNo);
@@ -213,6 +220,40 @@ function findZMMR01ByPartNumber(partNo){
   let z = ZMMR01_MAP[p] || ZMMR01_MAP[p.replace(/[^A-Z0-9]/g,"")] || null;
   if(!z) return {};
   return z;
+}
+function isPartPcrLengkap(r){
+  let mp = getMasterPart(r.MODEL, r.COMPONENT);
+  let pnPcr = mp ? mp.PN_PCR : "";
+  if(!pnPcr) {
+    let pcrRow = (r.PART_LIST||[]).find(p=>p.SUMBER==="PN PCR");
+    if(pcrRow) pnPcr = pcrRow.PART_NO;
+  }
+  if(!pnPcr || pnPcr==="-") return false;
+  let z = findZMMR01ByPartNumber(pnPcr);
+  return !!(z.MO && z.MO !== "-");
+}
+function togglePartPcr(){
+  filterPartPcrOnly = !filterPartPcrOnly;
+  let box = document.getElementById("boxPartPcr");
+  if(filterPartPcrOnly) box.classList.add("active"); else box.classList.remove("active");
+  render();
+}
+function updateTopCounts(){
+  let total = ALL_DATA.length;
+  let uniqCN = new Set(ALL_DATA.map(r=>r.CN).filter(c=>c)).size;
+  let backlog = ALL_DATA.filter(r=> (r.CAT2||"").toUpperCase().includes("PCR") || (r.ACTION||"").toUpperCase().includes("REPLACE")).length;
+  let partPcrLengkap = ALL_DATA.filter(r=>isPartPcrLengkap(r)).length;
+  let life80 = ALL_DATA.filter(r=>{
+    let lt = parseFloat(String(r.LIFETIME||"").replace(/[^0-9.-]/g,""));
+    if(!isNaN(lt)) return lt >= 80;
+    let orig = parseFloat(String(r.ORIGINAL||"").replace(/[^0-9.-]/g,""))||0; let after = parseFloat(String(r.AFTEROVH||"").replace(/[^0-9.-]/g,""))||0;
+    if(orig===0) return false; return (after/orig*100) >= 80;
+  }).length;
+  document.getElementById("cPlan").innerText = total;
+  document.getElementById("cHist").innerText = uniqCN;
+  document.getElementById("cBacklog").innerText = backlog;
+  document.getElementById("cPartPcr").innerText = partPcrLengkap;
+  document.getElementById("cLife").innerText = life80;
 }
 function splitPartCell(cell, sumber){
   if(!cell) return [];
@@ -258,7 +299,7 @@ function hitungLifetime(r){
 function setPIT(v){ curPIT=v; render(); }
 function setMonth(v){ curMonth=v; render(); }
 function setSec(v){ curSec=v; render(); }
-function resetFilter(){ curPIT="ALL"; curMonth="ALL"; curSec="ALL"; document.getElementById("pitSelect").value="ALL"; document.getElementById("monthSelect").value="ALL"; document.getElementById("secSelect").value="ALL"; document.getElementById("fSearch").value=""; document.getElementById("fModel").value="ALL"; document.getElementById("fCategory").value="ALL"; render(); }
+function resetFilter(){ curPIT="ALL"; curMonth="ALL"; curSec="ALL"; filterPartPcrOnly=false; document.getElementById("boxPartPcr").classList.remove("active"); document.getElementById("pitSelect").value="ALL"; document.getElementById("monthSelect").value="ALL"; document.getElementById("secSelect").value="ALL"; document.getElementById("fSearch").value=""; document.getElementById("fModel").value="ALL"; document.getElementById("fCategory").value="ALL"; render(); }
 function fillModelFilter(){
   let sel = document.getElementById("fModel");
   let cur = sel.value;
@@ -324,6 +365,7 @@ async function syncSheet(){
       let resMP = await fetch(MASTER_PART_CSV);
       let textMP = await resMP.text();
       MASTER_PART_MAP = parseMasterPart(textMP);
+      render();
       document.getElementById("status").innerText = "Berhasil! Total planning: " + ALL_DATA.length + " baris. Master: " + Object.keys(MASTER_MAP).length + " unit. MAINTP: " + Object.keys(MAINTP_MAP).length + " unit (CN SAP dari kolom X). MASTER PART: " + Object.keys(MASTER_PART_MAP).length + " part (C = PN PCR, D = PN RNI). Klik COMPONENT untuk lihat Part.";
     }catch(e){}
     if(ZMMR01_GID !== "0"){
@@ -331,6 +373,7 @@ async function syncSheet(){
         let res3 = await fetch(ZMMR01_CSV);
         let text3 = await res3.text();
         ZMMR01_MAP = parseZMMR01(text3);
+        render();
         document.getElementById("status").innerText = "Berhasil! Total planning: " + ALL_DATA.length + " baris. Master: " + Object.keys(MASTER_MAP).length + " unit. MAINTP: " + Object.keys(MAINTP_MAP).length + " unit (CN SAP dari kolom X). MASTER PART: " + Object.keys(MASTER_PART_MAP).length + " part (C = PN PCR, D = PN RNI). ZMMR01: " + ZMMR01_LIST.length + " baris.";
       }catch(e){}
     }
@@ -348,12 +391,15 @@ function render(){
     let secOk = true; if(curSec!=="ALL") secOk = r.SECTION===curSec;
     let modelOk = fModel==="ALL" || r.MODEL===fModel;
     let catOk = fCat==="ALL" || (r.CAT2+" "+r.CAT1).toUpperCase().includes(fCat);
+    let pcrOk = true;
+    if(filterPartPcrOnly) pcrOk = isPartPcrLengkap(r);
     let partTxt = (r.PART_LIST||[]).map(p=>p.PART_NO).join(" ");
     let allTxt = (r.PIT+" "+r.MODEL+" "+r.CN+" "+(r.CN_SAP||"")+" "+r.CAT1+" "+r.COMPONENT+" "+r.ACTION+" "+r.CAT2+" "+r.MONTH+" "+r.SITE+" "+r.SECTION+" "+partTxt).toUpperCase();
     let qOk = q==="" || allTxt.includes(q);
-    return pitOk && monOk && secOk && modelOk && catOk && qOk;
+    return pitOk && monOk && secOk && modelOk && catOk && pcrOk && qOk;
   });
-  document.getElementById("topCount").innerText = filtered.length + " COMPONENT";
+  document.getElementById("topCount").innerText = filtered.length + " COMPONENT" + (filterPartPcrOnly ? " (FILTER: PART PCR SUDAH LENGKAP MO)" : "");
+  updateTopCounts();
   let html="";
   filtered.forEach((r)=>{
     let idx = ALL_DATA.indexOf(r);
