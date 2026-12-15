@@ -1,55 +1,152 @@
 <!DOCTYPE html>
-<html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>MONITORING MAINTENANCE PROGRAM</title>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MONITORING - MAINTENANCE PROGRAM</title>
 <style>
-*{box-sizing:border-box}body{font-family:Arial,sans-serif;background:#f1f5f9;color:#0f172a;padding:10px;margin:0}
-h1{margin:0;font-size:26px}h1 span{color:#ea580c}
-.bar-blue{display:flex;gap:0;flex-wrap:wrap;background:#00B0F0;border:2px solid #0070C0;border-radius:10px 10px 0 0;overflow:hidden}
-.bar-blue button{flex:1 1 120px;padding:13px 8px;border:0;border-right:1px solid #0070C0;background:#00B0F0;font-weight:900;font-size:14px;cursor:pointer}
-.bar-blue button.active{background:#0f172a;color:#00B0F0}
-.bar-yellow{display:flex;gap:0;flex-wrap:wrap;background:#FFFF00;border:2px solid #BF8F00;border-top:0;overflow:hidden}
-.bar-yellow button{flex:1 1 90px;padding:11px 6px;border:0;border-right:1px solid #BF8F00;background:#FFFF00;font-weight:900;font-size:11px;cursor:pointer}
-.bar-yellow button.active{background:#0f172a;color:#FFFF00}
-.bar-red{display:flex;gap:0;flex-wrap:wrap;background:#FF0000;border:2px solid #990000;border-top:0;border-radius:0 0 10px 10px;overflow:hidden;margin-bottom:12px}
-.bar-red button{flex:1 1 110px;padding:12px 6px;border:0;border-right:1px solid #990000;background:#FF0000;color:#fff;font-weight:900;font-size:12px;cursor:pointer}
-.bar-red button.active{background:#0f172a;color:#FF0000}
-.filt{display:flex;gap:8px;flex-wrap:wrap;background:#fff;border-radius:10px;padding:10px;margin-bottom:10px}
-.filt input,.filt select{flex:1 1 150px;padding:10px;border-radius:8px;border:2px solid #facc15;font-weight:700;text-align:center;font-size:12px}
-.btn{padding:10px 14px;border:0;border-radius:8px;font-weight:800;cursor:pointer;font-size:12px}
-.card{background:#fff;border-radius:12px;padding:14px;margin-top:12px;overflow-x:auto}.card h2{margin:0;font-size:17px}
-.row{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap}.mini{flex:1 1 140px;background:#f1f5f9;border-radius:10px;padding:10px;text-align:center}.mini b{display:block;font-size:16px}
-table{width:100%;border-collapse:collapse;font-size:12px;margin-top:10px;min-width:1500px}
-th,td{border:1px solid #cbd5e1;padding:8px 6px;text-align:center;white-space:nowrap}th{background:#1F4E78;color:#fff;cursor:pointer}
-.over{background:#fee2e2!important;color:#991b1b!important;font-weight:900}.warn{background:#fef9c3!important;color:#854d0e!important;font-weight:900}.ok{background:#dcfce7!important;color:#166534!important;font-weight:900}
-</style></head><body>
-<div style="background:#fff;border-radius:12px;padding:14px;margin-bottom:10px;display:flex;gap:12px;align-items:center;border-bottom:6px solid #f97316"><div style="font-size:40px">🔧</div><div><h1>MONITORING <span>MAINTENANCE PROGRAM</span></h1><p style="margin:0;color:#64748b;font-size:12px;font-weight:700">HYSTORICAL COMPONENT A2B SUPPORT MHU PROJECT | GID 112216743 | SECTION dari MAINTP AD | PIT dari MAINTP AE / Sheet PIT</p><small id="liveStatus" style="color:#16a34a;font-weight:800">⏳ Menghubungkan...</small> <small id="infoData">-</small></div></div>
-<div class="bar-blue"><button data-pit="ALL" onclick="setPIT('ALL')">ALL PIT</button><button data-pit="BLP" onclick="setPIT('BLP')">BLP</button><button data-pit="STK" onclick="setPIT('STK')">SENTUK</button><button data-pit="HRM" onclick="setPIT('HRM')">HRM</button></div>
-<div class="bar-yellow"><button data-mon="ALL" onclick="setMonth('ALL')">ALL MONTH</button><button data-mon="JANUARI" onclick="setMonth('JANUARI')">JAN</button><button data-mon="FEBRUARI" onclick="setMonth('FEBRUARI')">FEB</button><button data-mon="MARET" onclick="setMonth('MARET')">MAR</button><button data-mon="APRIL" onclick="setMonth('APRIL')">APR</button><button data-mon="MEI" onclick="setMonth('MEI')">MEI</button><button data-mon="JUNI" onclick="setMonth('JUNI')">JUN</button><button data-mon="JULI" onclick="setMonth('JULI')">JUL</button><button data-mon="AGUSTUS" onclick="setMonth('AGUSTUS')">AGU</button><button data-mon="SEPTEMBER" onclick="setMonth('SEPTEMBER')">SEP</button><button data-mon="OKTOBER" onclick="setMonth('OKTOBER')">OKT</button><button data-mon="NOVEMBER" onclick="setMonth('NOVEMBER')">NOV</button><button data-mon="DESEMBER" onclick="setMonth('DESEMBER')">DES</button></div>
-<div class="bar-red"><button data-sec="ALL" onclick="setSection('ALL')">ALL SECTION</button><button data-sec="A2B" onclick="setSection('A2B')">A2B</button><button data-sec="WHELL" onclick="setSection('WHELL')">WHELL</button><button data-sec="DT" onclick="setSection('DT')">DT</button><button data-sec="SUPPORT" onclick="setSection('SUPPORT')">SUPPORT</button></div>
-<div class="filt"><input id="cari" placeholder="🔍 CARI C/N / MODEL / COMPONENT / PART NUMBER..." oninput="render()"><select id="filterAction" onchange="render()"><option value="ALL">SEMUA ACTION</option><option value="REPLACE">REPLACE</option><option value="RESEAL">RESEAL</option><option value="REBEARING">REBEARING</option></select><select id="filterCat" onchange="render()"><option value="ALL">SEMUA CATEGORY</option><option value="MIDLIFE">MIDLIFE</option><option value="PCR MAJOR">PCR MAJOR</option></select><button class="btn" style="background:#0f172a;color:#fff" onclick="resetAll()">🔄 RESET</button><button class="btn" style="background:#bbf7d0" onclick="loadSemua(true)">🔄 SYNC SHEET</button><button class="btn" style="background:#facc15" onclick="exportToExcel()">📗 EXPORT EXCEL</button></div>
-<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px"><span style="background:#fef9c3;padding:7px 12px;border-radius:20px;font-size:12px;font-weight:700" id="pillFilter">PIT: ALL | MONTH: ALL | SECTION: ALL</span><span style="background:#fff;padding:7px 12px;border-radius:20px;font-size:12px" id="infoKOB"></span></div>
-<div style="display:block;background:#000;color:#fff;padding:8px"><input id="pubUrl" value="https://docs.google.com/spreadsheets/d/e/2PACX-1vSzPobcXwlsYr_GvPOd4MlOC_Lqk7hxRvV8I3oNKd4d33RaqtbfM_f2rz8brIveW9m7LJv3cFoBn/pubhtml" style="width:80%"><div id="debugKOB" style="font-size:10px;background:#000;color:#fff;padding:6px;white-space:pre-wrap"></div></div>
-<div id="hasil"></div>
+body{font-family:Arial,sans-serif;background:#f2f2f2;margin:0;padding:10px}
+.header{background:#111;color:#fff;padding:12px;border-radius:8px}
+.header h2{margin:0;font-size:18px}
+.header p{margin:2px 0;font-size:12px;color:#ccc}
+.bar{background:#fff;padding:10px;border-radius:8px;margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.bar select,.bar input{padding:8px;border:1px solid #ccc;border-radius:6px}
+.bar button{padding:8px 14px;border:0;border-radius:6px;background:#111;color:#fff;cursor:pointer}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:10px}
+.card{background:#fff;padding:12px;border-radius:8px;text-align:center}
+.card b{font-size:22px;display:block}
+.card span{font-size:11px;color:#666}
+.card.red b{color:red}.card.orange b{color:orange}.card.green b{color:green}
+table{width:100%;border-collapse:collapse;background:#fff;margin-top:10px;font-size:12px}
+th,td{border:1px solid #ddd;padding:6px;text-align:left}
+th{background:#111;color:#fff}
+.over{background:#ffe0e0}.warn{background:#fff3cd}.aman{background:#e0ffe0}
+#status{font-size:12px;margin-top:8px}
+</style>
+</head>
+<body>
+
+<div class="header">
+<h2>MONITORING - MAINTENANCE PROGRAM</h2>
+<p>TOTAL, PIT ALL | MONTH DESEMBER</p>
+<p id="summaryTop">0 COMPONENT, 0 UNIT</p>
+</div>
+
+<div class="bar">
+<label>PIT <select id="fPIT"><option value="ALL">ALL</option></select></label>
+<label>MONTH <select id="fMonth"><option value="ALL">ALL</option><option value="12" selected>12</option></select></label>
+<label>SECTION <select id="fSection"><option value="ALL">ALL</option></select></label>
+<input id="fSearch" placeholder="Cari component / C/N...">
+<button onclick="syncSheet()">SYNC SHEET</button>
+<button onclick="location.reload()">REFRESH</button>
+</div>
+<div id="status">Klik SYNC SHEET untuk tarik data.</div>
+
+<div class="cards">
+<div class="card"><b id="totalComponent">0</b><span>TOTAL COMPONENT</span></div>
+<div class="card red"><b id="lifetimeOver">0</b><span>LIFETIME &gt;100%</span></div>
+<div class="card orange"><b id="lifetimeWarning">0</b><span>LIFETIME 80-100%</span></div>
+<div class="card green"><b id="lifetimeAman">0</b><span>LIFETIME &lt;80%</span></div>
+</div>
+<div class="cards">
+<div class="card"><b id="totalUnit">0</b><span>UNIT (C/N)</span></div>
+<div class="card"><b id="totalPIT">0</b><span>PIT</span></div>
+<div class="card"><b id="totalSection">0</b><span>SECTION</span></div>
+<div class="card"><b id="totalModel">0</b><span>MODEL</span></div>
+</div>
+
+<table>
+<thead><tr><th>No</th><th>MODEL</th><th>PARTS</th><th>PIT</th><th>C/N</th><th>SECTION</th><th>ORIGINAL</th><th>AFTER OVH</th><th>SMU NOW</th><th>LIFETIME %</th><th>STATUS</th></tr></thead>
+<tbody id="tbody"><tr><td colspan="11" style="text-align:center">Belum ada data. Klik SYNC SHEET.</td></tr></tbody>
+</table>
+
 <script>
-var DATA=[],MAINTP_MAP={},PIT_AKTIF='ALL',MONTH_AKTIF='ALL',SECTION_AKTIF='ALL',CACHE_SHEET={};
-var GID_HIST='112216743',GID_MAINTP='1539168799';
-var BULAN_MAP={'JAN': 'JANUARI','JANUARI':'JANUARI','FEB':'FEBRUARI','FEBRUARI':'FEBRUARI','MAR':'MARET','MARET':'MARET','APR':'APRIL','APRIL':'APRIL','MEI':'MEI','MAY':'MEI','JUN':'JUNI','JUNI':'JUNI','JUL':'JULI','JULI':'JULI','AGU':'AGUSTUS','AGUSTUS':'AGUSTUS','AUG':'AGUSTUS','SEP':'SEPTEMBER','SEPTEMBER':'SEPTEMBER','OKT':'OKTOBER','OKTOBER':'OKTOBER','OCT':'OKTOBER','NOV':'NOVEMBER','NOVEMBER':'NOVEMBER','DES':'DESEMBER','DESEMBER':'DESEMBER','DEC':'DESEMBER'};
-function normSection(s){s=String(s||'').trim().toUpperCase();if(s==='WHEEL'||s==='WHELL')return 'WHELL';if(s==='A2B')return 'A2B';if(s==='DT'||s.includes('DUMP'))return 'DT';if(s.includes('SUPPORT'))return 'SUPPORT';return s;}
-function setPIT(p){PIT_AKTIF=p;document.querySelectorAll('.bar-blue button[data-pit]').forEach(function(b){b.classList.toggle('active',b.dataset.pit===p);});render();}
-function setMonth(m){MONTH_AKTIF=m;document.querySelectorAll('.bar-yellow button[data-mon]').forEach(function(b){b.classList.toggle('active',b.dataset.mon===m);});render();}
-function setSection(s){SECTION_AKTIF=s;document.querySelectorAll('.bar-red button[data-sec]').forEach(function(b){b.classList.toggle('active',b.dataset.sec===s);});render();}
-function resetAll(){PIT_AKTIF='ALL';MONTH_AKTIF='ALL';SECTION_AKTIF='ALL';document.getElementById('cari').value='';document.getElementById('filterAction').value='ALL';document.getElementById('filterCat').value='ALL';document.querySelectorAll('.bar-blue button').forEach(function(b){b.classList.toggle('active',b.dataset.pit==='ALL');});document.querySelectorAll('.bar-yellow button').forEach(function(b){b.classList.toggle('active',b.dataset.mon==='ALL');});document.querySelectorAll('.bar-red button').forEach(function(b){b.classList.toggle('active',b.dataset.sec==='ALL');});render();}
-function toNum(s){if(s==null)return 0;var t=String(s).trim().replace(/%/g,'').replace(/,/g,'.');var n=parseFloat(t);return isNaN(n)?0:n;}
-function fmt(n){return Math.round(Number(n)||0).toLocaleString('id-ID');}
-function parseTSV(t){return t.split(/\r?\n/).filter(function(l){return l.trim()!=='';}).map(function(l){return l.split('\t');});}
-function parseCSV(t){var rows=[],row=[],cur='',inQ=false;for(var i=0;i<t.length;i++){var ch=t[i];if(ch==='"'){if(inQ&&t[i+1]==='"'){cur+='"';i++;}else inQ=!inQ;}else if(ch===','&&!inQ){row.push(cur);cur='';}else if((ch==='\n'||ch==='\r')&&!inQ){if(ch==='\r'&&t[i+1]==='\n')i++;row.push(cur);cur='';rows.push(row);row=[];}else cur+=ch;}if(cur!==''||row.length){row.push(cur);rows.push(row);}return rows;}
-function baseDariPubhtml(u){var m=u.match(/(https:\/\/docs\.google\.com\/spreadsheets\/d\/e\/2PACX-[^\/]+)\//);return m?m[1]+'/':u.replace(/pubhtml.*$/,'');}
-function fetchTimeout(url,ms){ms=ms||8000;var c=new AbortController();var t=setTimeout(function(){c.abort();},ms);return fetch(url,{signal:c.signal}).then(function(r){clearTimeout(t);return r;}).catch(function(e){clearTimeout(t);throw e;});}
-function ambilRowsSheet(base,gid,force){if(!force&&CACHE_SHEET[gid]&&Date.now()-CACHE_SHEET[gid].t<300000)return Promise.resolve(CACHE_SHEET[gid].rows);return fetchTimeout(base+'pub?gid='+gid+'&single=true&output=tsv').then(function(r){return r.text();}).then(function(t){if(t&&t.trim().charAt(0)!=='<'&&t.includes('\t')){var rr=parseTSV(t);CACHE_SHEET[gid]={rows:rr,t:Date.now()};return rr;}return fetchTimeout(base+'pub?gid='+gid+'&single=true&output=csv').then(function(r2){return r2.text();}).then(function(c){if(c&&c.trim().charAt(0)!=='<'){var rr2=parseCSV(c);CACHE_SHEET[gid]={rows:rr2,t:Date.now()};return rr2;}return [];});}).catch(function(){return [];});}
-function simpanMAINTP(rows){MAINTP_MAP={};var cnt=0;var start=1;for(var hr=0;hr<Math.min(10,rows.length);hr++){var h=(rows[hr]||[]).map(function(x){return String(x||'').trim().toUpperCase();});if(h[29]==='SECTION'&&h[30]==='PIT'){start=hr+1;break;}}for(var i=start;i<rows.length;i++){var c=rows[i];if(!c||c.length<31)continue;var secRaw=String(c[29]||'').trim().toUpperCase(),pitRaw=String(c[30]||'').trim().toUpperCase();var sec=normSection(secRaw);var pit=pitRaw;if(pitRaw==='BSSR'||pitRaw.indexOf('BLP')>=0)pit='BLP';else if(pitRaw==='MHU'||pitRaw.indexOf('HRM')>=0)pit='HRM';else if(pitRaw.indexOf('STK')>=0||pitRaw.indexOf('SENTUK')>=0)pit='STK';if(pit!=='STK'&&pit!=='BLP'&&pit!=='HRM')continue;if(!sec)continue;for(var j=0;j<29;j++){var u=String(c[j]||'').trim().toUpperCase();if(/^(X|HT|DT|EX|PC|HD|D|E|MG|M|AC)\d{3,}/.test(u)&&u.length>=4&&u.length<=12){if(!MAINTP_MAP[u]){MAINTP_MAP[u]={pit:pit,section:sec};cnt++;}}}}var dbg=document.getElementById('debugKOB');if(dbg)dbg.textContent+='✅ [MAINTP] '+cnt+' UNIT | SECTION AD | PIT AE\n';}
-function simpanHist(rows){DATA=[];var hRow=-1,idx={};for(var r=0;r<Math.min(15,rows.length);r++){var h=rows[r].map(function(x){return String(x||'').trim().toUpperCase();});if(h.indexOf('PIT')>=0&&h.indexOf('COMPONENT')>=0){hRow=r;idx.pit=h.indexOf('PIT');idx.model=-1;idx.cn=-1;idx.cat1=-1;idx.pn=-1;idx.comp=h.indexOf('COMPONENT');idx.action=h.indexOf('ACTION');idx.orig=-1;idx.after=-1;idx.smu=-1;idx.date=-1;idx.life=-1;idx.month=-1;for(var i=0;i<h.length;i++){if(h[i]==='MODEL'&&idx.model<0)idx.model=i;if((h[i]==='C/N'||h[i]==='C / N'||h[i]==='CN')&&idx.cn<0)idx.cn=i;if(h[i]==='CATEGORY'&&idx.cat1<0)idx.cat1=i;if(h[i]==='PART NUMBER'&&idx.pn<0)idx.pn=i;if(h[i]==='ORIGINAL'&&idx.orig<0)idx.orig=i;if(h[i].indexOf('AFTER OVH')>=0&&idx.after<0)idx.after=i;if(h[i]==='SMU'&&idx.smu<0)idx.smu=i;if(h[i]==='DATE'&&idx.date<0)idx.date=i;if(h[i].indexOf('LIFETIME')>=0&&idx.life<0)idx.life=i;if(h[i]==='MONTH'&&idx.month<0)idx.month=i;}var cats=[];h.forEach(function(x,ii){if(x==='CATEGORY')cats.push(ii);});if(cats.length>=2)idx.cat2=cats[1];break;}}if(hRow===-1){hRow=8;idx={pit:1,model:2,cn:3,cat1:4,pn:5,comp:6,action:7,cat2:8,orig:9,after:10,smu:11,date:12,life:13,month:14};}for(var r2=hRow+1;r2<rows.length;r2++){var c=rows[r2];if(!c||c.length<10)continue;var cn=String(c[idx.cn]||'').trim().toUpperCase();if(!cn||cn==='C/N'||cn==='-')continue;var pitRaw=String(c[idx.pit]||'').trim().toUpperCase();var pit=pitRaw;if(pitRaw==='BSSR')pit='BLP';if(pitRaw==='MHU')pit='HRM';var m=MAINTP_MAP[cn];var section=m?m.section:'';if(!section){var cat=String(c[idx.cat1]||'').toUpperCase();if(cat.indexOf('A2B')>=0)section='A2B';else if(cat.indexOf('SUPPORT')>=0)section='SUPPORT';else if(cat.indexOf('DT')>=0)section='DT';else if(cat.indexOf('WHELL')>=0||cat.indexOf('WHEEL')>=0)section='WHELL';}if(!pit&&m)pit=m.pit;var monthRaw=String(c[idx.month]||'').trim().toUpperCase();var month=BULAN_MAP[monthRaw]||monthRaw;DATA.push({no:String(c[0]||''),pit:pit,model:String(c[idx.model]||'').trim().toUpperCase(),cn:cn,cat1:String(c[idx.cat1]||'').trim().toUpperCase(),pn:String(c[idx.pn]||'').trim(),comp:String(c[idx.comp]||'').trim().toUpperCase(),action:String(c[idx.action]||'').trim().toUpperCase(),cat2:idx.cat2>=0?String(c[idx.cat2]||'').trim().toUpperCase():'',orig:toNum(c[idx.orig]),after:toNum(c[idx.after]),smu:String(c[idx.smu]||'').trim(),date:String(c[idx.date]||'').trim(),life:toNum(c[idx.life]),month:month,section:section});}var dbg2=document.getElementById('debugKOB');if(dbg2)dbg2.textContent+='✅ [HYSTORICAL] '+DATA.length+' COMPONENT | GID 112216743\n';}
-function getFiltered(){var cari=document.getElementById('cari').value.trim().toUpperCase(),fa=document.getElementById('filterAction').value,fc=document.getElementById('filterCat').value;return DATA.filter(function(d){if(PIT_AKTIF!=='ALL'&&d.pit!==PIT_AKTIF)return false;if(MONTH_AKTIF!=='ALL'&&d.month!==MONTH_AKTIF)return false;if(SECTION_AKTIF!=='ALL'){if(!d.section)return false;if(normSection(d.section)!==normSection(SECTION_AKTIF))return false;}if(fa!=='ALL'&&d.action!==fa)return false;if(fc!=='ALL'&&d.cat2!==fc)return false;if(cari){var gab=(d.cn+' '+d.model+' '+d.comp+' '+d.pn+' '+d.cat1).toUpperCase();if(gab.indexOf(cari)<0)return false;}return true;});}
-function render(){try{document.getElementById('pillFilter').textContent='PIT: '+PIT_AKTIF+' | MONTH: '+MONTH_AKTIF+' | SECTION: '+SECTION_AKTIF;var list=getFiltered();var total=list.length;var over=list.filter(function(x){return x.life>100;}).length;var warn=list.filter(function(x){return x.life>=80&&x.life<=100;}).length;var ok=list.filter(function(x){return x.life<80;}).length;var uniq={};list.forEach(function(d){uniq[d.cn]=1;});var h='<div class="card"><h2>TOTAL, PIT '+PIT_AKTIF+' | MONTH '+MONTH_AKTIF+' | SECTION '+SECTION_AKTIF+'</h2><small>'+total+' COMPONENT, '+Object.keys(uniq).length+' UNIT</small><div class="row"><div class="mini" style="background:#dbeafe"><b>'+total+'</b><span>TOTAL COMPONENT</span></div><div class="mini" style="background:#fee2e2"><b>'+over+'</b><span>LIFETIME >100% (OVER)</span></div><div class="mini" style="background:#fef9c3"><b>'+warn+'</b><span>LIFETIME 80-100%</span></div><div class="mini" style="background:#dcfce7"><b>'+ok+'</b><span>LIFETIME <80%</span></div><div class="mini"><b>'+Object.keys(uniq).length+'</b><span>UNIT (C/N)</span></div></div></div>';h+='<div class="card"><h2>📋 HYSTORICAL COMPONENT - '+total+' BARIS</h2><table><tr><th>NO</th><th>PIT</th><th>SECTION</th><th>MODEL</th><th>C/N</th><th>CATEGORY</th><th>PART NUMBER</th><th>COMPONENT</th><th>ACTION</th><th>CATEGORY</th><th>ORIGINAL</th><th>AFTER OVH</th><th>NEXT OVH SMU</th><th>NEXT OVH DATE</th><th>LIFETIME %</th><th>MONTH</th></tr>';list.slice(0,300).forEach(function(d){var cls=d.life>100?'over':(d.life>=80?'warn':'ok');h+='<tr><td>'+d.no+'</td><td><b>'+(d.pit||'-')+'</b></td><td><b>'+(d.section||'-')+'</b></td><td>'+d.model+'</td><td><b>'+d.cn+'</b></td><td style="text-align:left">'+d.cat1+'</td><td>'+d.pn+'</td><td style="text-align:left">'+d.comp+'</td><td><b>'+d.action+'</b></td><td>'+d.cat2+'</td><td>'+d.orig+'</td><td>'+d.after+'</td><td>'+d.smu+'</td><td>'+d.date+'</td><td class="'+cls+'">'+d.life+'%</td><td><b>'+d.month+'</b></td></tr>';});if(list.length===0)h+='<tr><td colspan="16"><b>TIDAK ADA DATA. Coba RESET / SYNC SHEET. Pastikan sheet sudah di Publish (File -> Share -> Publish to web).</b></td></tr>';h+='</table><small>Menampilkan 300 pertama, pakai filter / cari untuk mempersempit. LIFETIME >100% = sudah lewat umur, harus diganti.</small></div>';document.getElementById('hasil').innerHTML=h;}catch(e){document.getElementById('hasil').innerHTML='<div class="card" style="border:2px solid red">❌ ERROR: '+e.message+'</div>';}}
-function loadSemua(force){force=force||false;var base=baseDariPubhtml(document.getElementById('pubUrl').value.trim());document.getElementById('liveStatus').innerHTML='⏳ MEMUAT HYSTORICAL + MAINTP...';DATA=[];MAINTP_MAP={};Promise.all([ambilRowsSheet(base,GID_MAINTP,force),ambilRowsSheet(base,GID_HIST,force)]).then(function(arr){if(arr[0].length)simpanMAINTP(arr[0]);if(arr[1].length)simpanHist(arr[1]);document.getElementById('infoData').innerHTML='✅ '+DATA.length+' COMPONENT';document.getElementById('liveStatus').innerHTML='🟢 LIVE - MONITORING MAINTENANCE PROGRAM';render();}).catch(function(e){console.log(e);});}
-function exportToExcel(){var el=document.getElementById('hasil');if(!el||!el.innerHTML.trim()){alert('BELUM ADA DATA');return;}var html='<html><head><meta charset="UTF-8"><style>table{border-collapse:collapse}th,td{border:1px solid #000;padding:5px;font-size:11px}th{background:#1F4E78;color:#fff}</style></head><body>'+el.innerHTML+'</body></html>';var blob=new Blob([html],{type:'application/vnd.ms-excel'});var url=URL.createObjectURL(blob);var a=document.createElement('a');a.href=url;a.download='MONITORING_MAINTENANCE_'+PIT_AKTIF+'_'+MONTH_AKTIF+'_'+SECTION_AKTIF+'.xls';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);}
-window.addEventListener('load', function(){ loadSemua(); setPIT('ALL'); setMonth('ALL'); setSection('ALL'); });
-</script></body></html>
+// ===== RUMUS FULL - JANGAN UBAH LINK INI, INI SUMBER DATANYA =====
+// Link ini disembunyikan tampilannya, tapi tetap dipakai buat narik data
+const SHEET_CSV = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSzPobcXwlsYr_GvPOd4MIOC_Lqk7hxRvV8l3oNKd4d33RaqbtfM_f2rz8brlveW9m7LJv3cFoBn/pub?output=csv";
+
+let ALL_DATA = [];
+
+function parseCSV(text){
+  let rows = text.split("\n").map(r => r.split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/).map(c => c.replace(/^"|"$/g,"").trim()));
+  let header = rows[0].map(h => h.toUpperCase());
+  return rows.slice(1).filter(r => r.length > 3).map(r => {
+    let o = {}; header.forEach((h,i)=> o[h]=r[i]||""); return o;
+  });
+}
+
+// RUMUS LIFETIME % = (SMU NOW - AFTER OVH) / ORIGINAL * 100
+function hitungLifetime(r){
+  let orig = parseFloat(String(r["ORIGINAL"]||"").replace(/[^0-9.-]/g,"")) || 0;
+  let after = parseFloat(String(r["AFTER OVH"]||r["AFTER OVERHAUL"]||"").replace(/[^0-9.-]/g,"")) || 0;
+  let smu = parseFloat(String(r["SMU NOW"]||r["NEXT OVH SMU"]||r["SMU"]||"").replace(/[^0-9.-]/g,"")) || 0;
+  if(orig===0) return 0;
+  return ((smu - after) / orig) * 100;
+}
+
+function getVal(r, keys){
+  for(let k of keys){ if(r[k]!==undefined && r[k]!=="") return r[k]; }
+  return "";
+}
+
+async function syncSheet(){
+  document.getElementById("status").innerText = "Sedang narik data dari Sheet...";
+  try{
+    let res = await fetch(SHEET_CSV);
+    let text = await res.text();
+    ALL_DATA = parseCSV(text);
+    // isi dropdown PIT & SECTION otomatis
+    let pits = [...new Set(ALL_DATA.map(r=>getVal(r,["PIT"])) )].filter(Boolean);
+    let secs = [...new Set(ALL_DATA.map(r=>getVal(r,["SECTION"])) )].filter(Boolean);
+    document.getElementById("fPIT").innerHTML = '<option value="ALL">ALL</option>' + pits.map(p=>`<option>${p}</option>`).join("");
+    document.getElementById("fSection").innerHTML = '<option value="ALL">ALL</option>' + secs.map(s=>`<option>${s}</option>`).join("");
+    render();
+    document.getElementById("status").innerText = "Berhasil! Data: " + ALL_DATA.length + " baris.";
+  }catch(e){
+    document.getElementById("status").innerText = "Gagal narik. Buka Sheet > File > Share > Publish to web > Publish dulu, baru SYNC lagi. Error: " + e.message;
+  }
+}
+
+function render(){
+  let fPIT = document.getElementById("fPIT").value;
+  let fSec = document.getElementById("fSection").value;
+  let q = document.getElementById("fSearch").value.toUpperCase();
+  let filtered = ALL_DATA.filter(r=>{
+    let pit = getVal(r,["PIT"]);
+    let sec = getVal(r,["SECTION"]);
+    let txt = JSON.stringify(r).toUpperCase();
+    return (fPIT==="ALL"||pit===fPIT) && (fSec==="ALL"||sec===fSec) && txt.includes(q);
+  });
+
+  // RUMUS TOTAL
+  let over = filtered.filter(r=>hitungLifetime(r)>100).length;
+  let warn = filtered.filter(r=>{let v=hitungLifetime(r); return v>=80 && v<=100;}).length;
+  let aman = filtered.filter(r=>hitungLifetime(r)<80).length;
+  let units = new Set(filtered.map(r=>getVal(r,["C/N","UNIT"]))).size;
+
+  document.getElementById("totalComponent").innerText = filtered.length;
+  document.getElementById("lifetimeOver").innerText = over;
+  document.getElementById("lifetimeWarning").innerText = warn;
+  document.getElementById("lifetimeAman").innerText = aman;
+  document.getElementById("totalUnit").innerText = units;
+  document.getElementById("totalPIT").innerText = new Set(filtered.map(r=>getVal(r,["PIT"]))).size;
+  document.getElementById("totalSection").innerText = new Set(filtered.map(r=>getVal(r,["SECTION"]))).size;
+  document.getElementById("totalModel").innerText = new Set(filtered.map(r=>getVal(r,["MODEL"]))).size;
+  document.getElementById("summaryTop").innerText = filtered.length + " COMPONENT, " + units + " UNIT";
+
+  let html = "";
+  filtered.forEach((r,i)=>{
+    let lt = hitungLifetime(r);
+    let st = lt>100 ? "OVER" : lt>=80 ? "WARNING" : "AMAN";
+    let cls = lt>100 ? "over" : lt>=80 ? "warn" : "aman";
+    html += `<tr class="${cls}"><td>${i+1}</td><td>${getVal(r,["MODEL"])}</td><td>${getVal(r,["PARTS","PART"])}</td><td>${getVal(r,["PIT"])}</td><td>${getVal(r,["C/N","UNIT"])}</td><td>${getVal(r,["SECTION"])}</td><td>${getVal(r,["ORIGINAL"])}</td><td>${getVal(r,["AFTER OVH","AFTER OVERHAUL"])}</td><td>${getVal(r,["SMU NOW","NEXT OVH SMU","SMU"])}</td><td>${lt.toFixed(1)}%</td><td>${st}</td></tr>`;
+  });
+  document.getElementById("tbody").innerHTML = html || '<tr><td colspan="11" style="text-align:center">Tidak ada data yang cocok filter.</td></tr>';
+}
+
+document.getElementById("fPIT").onchange = render;
+document.getElementById("fSection").onchange = render;
+document.getElementById("fSearch").oninput = render;
+</script>
+</body>
+</html>
