@@ -43,7 +43,7 @@ td.clickable:hover{background:#e6f2ff}
 <body>
 <div class="header">
 <h1>MONITORING <span>MAINTENANCE PROGRAM</span></h1>
-<p>HYSTORICAL COMPONENT A2B SUPPORT MHU PROJECT | SECTION DARI MASTER AD + PIT DARI AE | CN SAP DARI MAINTP KOLOM X (KUNCI KOLOM U = C/N) | PART NUMBER DARI MASTER PART | KODE MATERIAL + NAMA PART DARI ZMMR01 H-J | MO DARI ZMMR01 Q + PR DARI S + PO DARI V | KLIK COMPONENT UNTUK LIHAT PART</p>
+<p>HYSTORICAL COMPONENT A2B SUPPORT MHU PROJECT | SECTION DARI MASTER AD + PIT DARI AE | CN SAP DARI MAINTP KOLOM X (KUNCI KOLOM U = C/N) | PART NUMBER DARI MASTER PART / PN PCR / PN RNI | KODE MATERIAL + NAMA PART + MO + PR + PO DARI ZMMR01, KUNCI PART NUMBER SAJA | KLIK COMPONENT UNTUK LIHAT PART</p>
 <p><span class="live">● LIVE - MONITORING MAINTENANCE PROGRAM</span> | <b id="topCount">Memuat...</b></p>
 </div>
 <div class="top-yellow">
@@ -84,7 +84,7 @@ td.clickable:hover{background:#e6f2ff}
 </table>
 </div>
 <p id="partTotal" style="font-weight:bold;margin-top:8px"></p>
-<p style="margin-top:4px">KLIK COMPONENT untuk lihat Part. CN SAP dari MAINTP kolom X, kuncinya kolom U (C/N). PART NUMBER dari MASTER PART kolom C. KODE MATERIAL dari ZMMR01 kolom H, NAMA PART dari ZMMR01 kolom J. MO dari ZMMR01 kolom Q, PR dari ZMMR01 kolom S, PO dari ZMMR01 kolom V. Cara cari MO di ZMMR01: pakai CN SAP (kolom N) + COMPONENT (kolom J). SUMBER dari kolom L (PN PCR) / M (PN RNI). PCS dari angka di belakang PART NUMBER di kolom M.</p>
+<p style="margin-top:4px">KLIK COMPONENT untuk lihat Part. CN SAP dari MAINTP kolom X, kuncinya kolom U (C/N). PART NUMBER dari MASTER PART kolom C / PN PCR (L) / PN RNI (M). KODE MATERIAL dari ZMMR01 kolom H, NAMA PART dari ZMMR01 kolom J, MO dari ZMMR01 kolom Q, PR dari ZMMR01 kolom S, PO dari ZMMR01 kolom V. ATURAN: kalau PART NUMBER nya ada, baru link ke ZMMR01 pakai PART NUMBER itu (kolom I). Kalau PART NUMBER nya kosong / "-", KODE MATERIAL + NAMA PART + MO + PR + PO nya kosong aja "-". SUMBER dari kolom L (PN PCR) / M (PN RNI). PCS dari angka di belakang PART NUMBER di kolom M.</p>
 </div>
 </div>
 <script>
@@ -176,66 +176,42 @@ function getMasterPart(model, component){
   for(let t of tries){ if(MASTER_PART_MAP[t]) return MASTER_PART_MAP[t]; }
   return null;
 }
-// ===== INI YANG DIBETULIN BOSKU: MO / PR / PO DARI ZMMR01 =====
-// DULU: MO dari O (14), PR dari P (15), PO dari Q (16) -> salah, jadi MO nya "-"
-// SEKARANG: MO dari Q (16), PR dari S (18), PO dari V (21) -> sesuai foto ZMMR01 bosku
-// Yang lain tetap: H=Material (KODE MATERIAL), I=Part Number, J=Description (NAMA PART), L=Qty Res, N=Equipment (CN SAP)
+// ZMMR01: H=KODE MATERIAL, I=PART NUMBER (kunci), J=NAMA PART, L=Qty Res, N=Equipment, Q=MO, S=PR, V=PO
 function parseZMMR01(text){
   let rows = parseCSV(text); let map = {}; let list = [];
   for(let i=2; i<rows.length; i++){
     let r = rows[i]; if(!r || r.join("").trim()==="") continue;
-    let kode = (r[7]||"").trim(); // H = Material = KODE MATERIAL
-    let partNo = (r[8]||"").toUpperCase().trim(); // I = Part Number
-    let nama = (r[9]||"").trim(); // J = Description = NAMA PART
-    let qty = (r[11]||"").trim(); // L = Qty Res
-    let equip = (r[13]||"").toUpperCase().trim(); // N = Equipment = CN SAP
-    let mo = (r[16]||"").trim(); // Q = MO
-    let pr = (r[18]||"").trim(); // S = PR
-    let po = (r[21]||"").trim(); // V = PO
+    let kode = (r[7]||"").trim();
+    let partNo = (r[8]||"").toUpperCase().trim();
+    let nama = (r[9]||"").trim();
+    let qty = (r[11]||"").trim();
+    let equip = (r[13]||"").toUpperCase().trim();
+    let mo = (r[16]||"").trim();
+    let pr = (r[18]||"").trim();
+    let po = (r[21]||"").trim();
     if(!partNo && !kode && !nama) continue;
     let obj={PART_NO:partNo, KODE:kode, NAMA:nama, QTY:qty, EQUIP:equip, MO:mo, PR:pr, PO:po, GI:""};
     list.push(obj);
     let keys = [];
     if(partNo) keys.push(partNo);
-    if(kode) keys.push(kode.toUpperCase());
     if(partNo) keys.push(partNo.replace(/[^A-Z0-9]/g,""));
-    if(kode) keys.push(kode.toUpperCase().replace(/[^A-Z0-9]/g,""));
+    // KODE MATERIAL TIDAK dipakai sebagai kunci, biar ga ke-tukar. Kuncinya cuma PART NUMBER (I).
     keys.forEach(k=>{ if(k && !map[k]) map[k]=obj; });
   }
   ZMMR01_LIST = list;
   return map;
 }
-function findZMMR01(partNoUtama, cn, cnSap, component){
-  if(partNoUtama && partNoUtama !== "-"){
-    let z = ZMMR01_MAP[partNoUtama.toUpperCase()] || ZMMR01_MAP[partNoUtama.replace(/[^A-Z0-9]/g,"")] || null;
-    if(z && z.KODE) return z;
-  }
-  let comp = (component||"").toUpperCase().trim();
-  let compKey = comp.replace(/\b(LH|RH|FRONT|REAR|LEFT|RIGHT|UPPER|LOWER)\b/g,"").trim().replace(/\s+/g," ");
-  if(!compKey) compKey = comp;
-  let eqList = [];
-  if(cnSap && cnSap !== "-") eqList.push(cnSap.toUpperCase().trim());
-  if(cn) eqList.push(cn.toUpperCase().trim());
-  for(let eq of eqList){
-    let eqClean = eq.replace(/[^A-Z0-9]/g,"");
-    let found = ZMMR01_LIST.find(o=>{
-      let oEq = (o.EQUIP||"").toUpperCase();
-      let oEqClean = oEq.replace(/[^A-Z0-9]/g,"");
-      let eqOk = oEq === eq || oEqClean === eqClean || (oEq && oEq.includes(eq)) || (eq && eq.includes(oEq)) || oEqClean === eqClean;
-      let desc = (o.NAMA||"").toUpperCase();
-      let descOk = desc.includes(compKey) || compKey.includes(desc) || desc.includes(comp);
-      return eqOk && descOk && (o.KODE || o.MO || o.PR || o.PO);
-    });
-    if(found) return found;
-  }
-  if(compKey){
-    let found = ZMMR01_LIST.find(o=>{
-      let desc = (o.NAMA||"").toUpperCase();
-      return (desc.includes(compKey) || compKey.includes(desc)) && (o.KODE || o.MO || o.PR || o.PO);
-    });
-    if(found) return found;
-  }
-  return {};
+// ===== INI YANG DIBETULIN BOSKU, SIMPLE AJA, GA PAKE TEBAK-TEBAKAN LAGI =====
+// Kalau PART NUMBER nya ada -> cari di ZMMR01 pakai PART NUMBER itu aja (kolom I).
+// Kalau PART NUMBER nya kosong / "-" -> langsung balikin kosong {}, jangan cari pakai CN SAP / COMPONENT.
+// Ini yang bikin kemarin CONTROL VALVE / X9346 yang PART NUMBER nya "-" malah ke-isi SELENOID.
+function findZMMR01ByPartNumber(partNo){
+  if(!partNo) return {};
+  let p = String(partNo).toUpperCase().trim();
+  if(p==="" || p==="-" || p==="0") return {};
+  let z = ZMMR01_MAP[p] || ZMMR01_MAP[p.replace(/[^A-Z0-9]/g,"")] || null;
+  if(!z) return {};
+  return z;
 }
 function splitPartCell(cell, sumber){
   if(!cell) return [];
@@ -296,31 +272,35 @@ function openPart(idx){
   let r = ALL_DATA[idx]; if(!r) return;
   let mp = getMasterPart(r.MODEL, r.COMPONENT);
   document.getElementById("partTitle").innerText = "DETAIL PART - " + r.COMPONENT + " | UNIT " + r.CN + " (CN SAP: " + (r.CN_SAP||"-") + ") (" + r.MODEL + ")";
-  document.getElementById("partSub").innerText = "COMPONENT: " + r.COMPONENT + " | UNIT: " + r.CN + " | CN SAP: " + (r.CN_SAP||"-") + " | MODEL: " + r.MODEL + " | PIT: " + r.PIT + " | SECTION: " + r.SECTION + " | MONTH: " + r.MONTH + " | PART NUMBER dari MASTER PART, KODE MATERIAL + NAMA PART dari ZMMR01 H-J, MO dari Q, PR dari S, PO dari V, SUMBER dari L/M";
+  document.getElementById("partSub").innerText = "COMPONENT: " + r.COMPONENT + " | UNIT: " + r.CN + " | CN SAP: " + (r.CN_SAP||"-") + " | MODEL: " + r.MODEL + " | PIT: " + r.PIT + " | SECTION: " + r.SECTION + " | MONTH: " + r.MONTH + " | PART NUMBER dari MASTER PART / PN PCR / PN RNI, KODE MATERIAL + NAMA PART + MO + PR + PO dari ZMMR01 kunci PART NUMBER saja, SUMBER dari L/M";
+  // PART NUMBER utama: dari MASTER PART kalau ada, kalau ga ada kosong "-"
   let partNoUtama = mp ? mp.KODE : "-";
   let namaMP = mp ? mp.NAMA : "-";
-  let zUtama = findZMMR01(partNoUtama, r.CN, r.CN_SAP, r.COMPONENT);
-  let kodeUtama = zUtama.KODE || "-";
-  let namaUtama = zUtama.NAMA || namaMP;
+  // Kalau PART_LIST ada, tiap baris pakai PART NUMBER nya sendiri (dari L/M), bukan pakai MASTER PART semua.
+  // Ini biar KODE MATERIAL nya nyambung per PART NUMBER, bukan per COMPONENT.
   if(!r.PART_LIST || r.PART_LIST.length===0){
-    document.getElementById("partBody").innerHTML = `<tr><td>${r.NO}</td><td><b>${r.CN}</b><br>${r.MODEL}</td><td><span class="badge-sap">${r.CN_SAP||"-"}</span></td><td class="left"><b>${r.COMPONENT}</b></td><td style="font-weight:bold">${partNoUtama}</td><td>-</td><td>1 PCS</td><td style="font-weight:bold">${kodeUtama}</td><td class="left">${namaUtama}</td><td>${zUtama.MO || "-"}</td><td>${zUtama.PR || "-"}</td><td>${zUtama.PO || "-"}</td><td>${zUtama.QTY || "-"}</td></tr>`;
-    document.getElementById("partTotal").innerText = "CN SAP (MAINTP X): " + (r.CN_SAP||"-") + " | PART NUMBER (MASTER PART): " + partNoUtama + " | KODE MATERIAL (ZMMR01-H): " + kodeUtama + " | NAMA PART (ZMMR01-J): " + namaUtama;
+    // 1 baris aja: pakai PART NUMBER utama
+    let z = findZMMR01ByPartNumber(partNoUtama);
+    let kode = z.KODE || "-";
+    let nama = z.NAMA || "-"; // Kalau PART NUMBER ga ada, NAMA PART juga kosong "-", jangan pakai nama MASTER PART
+    // Kalau PART NUMBER nya "-", semua kosong. Kalau PART NUMBER nya ada tapi ga ketemu di ZMMR01, juga kosong.
+    if(partNoUtama === "-"){ kode = "-"; nama = "-"; }
+    document.getElementById("partBody").innerHTML = `<tr><td>${r.NO}</td><td><b>${r.CN}</b><br>${r.MODEL}</td><td><span class="badge-sap">${r.CN_SAP||"-"}</span></td><td class="left"><b>${r.COMPONENT}</b></td><td style="font-weight:bold">${partNoUtama}</td><td>-</td><td>1 PCS</td><td style="font-weight:bold">${kode}</td><td class="left">${nama}</td><td>${z.MO || "-"}</td><td>${z.PR || "-"}</td><td>${z.PO || "-"}</td><td>${z.QTY || "-"}</td></tr>`;
+    document.getElementById("partTotal").innerText = "CN SAP (MAINTP X): " + (r.CN_SAP||"-") + " | PART NUMBER: " + partNoUtama + " | KODE MATERIAL (ZMMR01-H, kunci PART NUMBER): " + kode + " | NAMA PART (ZMMR01-J): " + nama;
   } else {
     let html=""; let totalPcs=0; let totalItem=r.PART_LIST.length;
     r.PART_LIST.forEach(p=>{
-      let z = zUtama;
-      if(!z.KODE && !z.MO){
-        let z2 = findZMMR01(p.PART_NO, r.CN, r.CN_SAP, r.COMPONENT);
-        if(z2.KODE || z2.MO) z = z2;
-      }
+      // Tiap baris: PART NUMBER = PART NUMBER baris itu sendiri (dari L/M)
+      let partNoBaris = p.PART_NO || "-";
+      let z = findZMMR01ByPartNumber(partNoBaris);
       let kode = z.KODE || "-";
-      let nama = z.NAMA || namaMP;
+      let nama = z.NAMA || "-";
       let badge = p.SUMBER==="PN PCR" ? '<span class="badge-pcr">PN PCR</span>' : '<span class="badge-rni">PN RNI</span>';
       totalPcs += parseInt(p.PCS||"1") || 1;
-      html += `<tr><td>${r.NO}</td><td><b>${r.CN}</b><br>${r.MODEL}</td><td><span class="badge-sap">${r.CN_SAP||"-"}</span></td><td class="left"><b>${r.COMPONENT}</b></td><td style="font-weight:bold">${partNoUtama}</td><td>${badge}</td><td style="font-weight:bold;background:#ffe600">${p.PCS} PCS</td><td style="font-weight:bold">${kode}</td><td class="left">${nama}</td><td>${z.MO || "-"}</td><td>${z.PR || "-"}</td><td>${z.PO || "-"}</td><td>${z.QTY || "-"}</td></tr>`;
+      html += `<tr><td>${r.NO}</td><td><b>${r.CN}</b><br>${r.MODEL}</td><td><span class="badge-sap">${r.CN_SAP||"-"}</span></td><td class="left"><b>${r.COMPONENT}</b></td><td style="font-weight:bold">${partNoBaris}</td><td>${badge}</td><td style="font-weight:bold;background:#ffe600">${p.PCS} PCS</td><td style="font-weight:bold">${kode}</td><td class="left">${nama}</td><td>${z.MO || "-"}</td><td>${z.PR || "-"}</td><td>${z.PO || "-"}</td><td>${z.QTY || "-"}</td></tr>`;
     });
     document.getElementById("partBody").innerHTML = html;
-    document.getElementById("partTotal").innerText = "TOTAL: " + totalItem + " ITEM PART | " + totalPcs + " PCS | CN SAP (MAINTP X): " + (r.CN_SAP||"-") + " | PART NUMBER (MASTER PART): " + partNoUtama + " | KODE MATERIAL (ZMMR01-H): " + kodeUtama + " | NAMA PART (ZMMR01-J): " + namaUtama;
+    document.getElementById("partTotal").innerText = "TOTAL: " + totalItem + " ITEM PART | " + totalPcs + " PCS | CN SAP (MAINTP X): " + (r.CN_SAP||"-") + " | KODE MATERIAL + NAMA PART + MO + PR + PO dari ZMMR01, kunci PART NUMBER per baris";
   }
   document.getElementById("partModal").style.display="block";
 }
@@ -375,7 +355,7 @@ function render(){
   let html="";
   filtered.forEach((r)=>{
     let idx = ALL_DATA.indexOf(r);
-    html += `<tr><td>${r.NO}</td><td>${r.PIT}</td><td>${r.MODEL}</td><td>${r.CN}</td><td><span class="badge-sap">${r.CN_SAP||"-"}</span></td><td class="left">${r.CAT1}</td><td class="left clickable" onclick="openPart(${idx})" title="Klik untuk lihat PART NUMBER dari MASTER PART + MO dari ZMMR01 Q + PR dari S + PO dari V">${r.COMPONENT} 🔍</td><td>${r.ACTION}</td><td>${r.CAT2}</td><td>${r.ORIGINAL}</td><td>${r.AFTEROVH}</td><td>${r.NEXTSMU}</td><td>${r.NEXTDATE}</td><td style="background:#ffe600;font-weight:bold">${hitungLifetime(r)}</td><td style="color:red;font-weight:bold">${r.MONTH}</td><td>${r.SITE}</td><td style="font-weight:bold">${r.SECTION}</td><td>${r.PLANNEDBY}</td><td class="left">${r.REMARKS}</td></tr>`;
+    html += `<tr><td>${r.NO}</td><td>${r.PIT}</td><td>${r.MODEL}</td><td>${r.CN}</td><td><span class="badge-sap">${r.CN_SAP||"-"}</span></td><td class="left">${r.CAT1}</td><td class="left clickable" onclick="openPart(${idx})" title="Klik untuk lihat PART NUMBER + KODE MATERIAL dari ZMMR01 kunci PART NUMBER">${r.COMPONENT} 🔍</td><td>${r.ACTION}</td><td>${r.CAT2}</td><td>${r.ORIGINAL}</td><td>${r.AFTEROVH}</td><td>${r.NEXTSMU}</td><td>${r.NEXTDATE}</td><td style="background:#ffe600;font-weight:bold">${hitungLifetime(r)}</td><td style="color:red;font-weight:bold">${r.MONTH}</td><td>${r.SITE}</td><td style="font-weight:bold">${r.SECTION}</td><td>${r.PLANNEDBY}</td><td class="left">${r.REMARKS}</td></tr>`;
   });
   document.getElementById("tbody").innerHTML = html || '<tr><td colspan="19" style="text-align:center">Tidak ada data yang cocok filter. Klik RESET.</td></tr>';
 }
