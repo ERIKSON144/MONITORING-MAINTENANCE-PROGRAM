@@ -33,10 +33,10 @@ td.left{text-align:left}
 <p><span class="live">● LIVE - MONITORING MAINTENANCE PROGRAM</span> | <b id="topCount">Memuat...</b></p>
 </div>
 <div class="bar pit" id="pitBar">
-<button class="active" onclick="setPIT('ALL',this)">ALL PIT</button><button onclick="setPIT('BLP',this)">BLP</button><button onclick="setPIT('SENTUK',this)">SENTUK</button><button onclick="setPIT('HRM',this)">HRM</button>
+<button class="active" onclick="setPIT('ALL',this)">ALL PIT</button><button onclick="setPIT('BLP',this)">BLP</button><button onclick="setPIT('STK',this)">STK</button><button onclick="setPIT('SENTUK',this)">SENTUK</button><button onclick="setPIT('HRM',this)">HRM</button>
 </div>
 <div class="bar month" id="monthBar">
-<button class="active" onclick="setMonth('ALL',this)">ALL MONTH</button><button onclick="setMonth('JAN',this)">JAN</button><button onclick="setMonth('FEB',this)">FEB</button><button onclick="setMonth('MAR',this)">MAR</button><button onclick="setMonth('APR',this)">APR</button><button onclick="setMonth('MEI',this)">MEI</button><button onclick="setMonth('JUN',this)">JUN</button><button onclick="setMonth('JUL',this)">JUL</button><button onclick="setMonth('AGU',this)">AGU</button><button onclick="setMonth('SEP',this)">SEP</button><button onclick="setMonth('OKT',this)">OKT</button><button onclick="setMonth('NOV',this)">NOV</button><button onclick="setMonth('DES',this)">DES</button>
+<button class="active" onclick="setMonth('ALL',this)">ALL MONTH</button><button onclick="setMonth('JANUARI',this)">JAN</button><button onclick="setMonth('FEBRUARI',this)">FEB</button><button onclick="setMonth('MARET',this)">MAR</button><button onclick="setMonth('APRIL',this)">APR</button><button onclick="setMonth('MEI',this)">MEI</button><button onclick="setMonth('JUNI',this)">JUN</button><button onclick="setMonth('JULI',this)">JUL</button><button onclick="setMonth('AGUSTUS',this)">AGU</button><button onclick="setMonth('SEPTEMBER',this)">SEP</button><button onclick="setMonth('OKTOBER',this)">OKT</button><button onclick="setMonth('NOVEMBER',this)">NOV</button><button onclick="setMonth('DESEMBER',this)">DES</button>
 </div>
 <div class="bar sec" id="secBar">
 <button class="active" onclick="setSec('ALL',this)">ALL SECTION</button><button onclick="setSec('A2B',this)">A2B</button><button onclick="setSec('WHELL',this)">WHELL</button><button onclick="setSec('DT',this)">DT</button><button onclick="setSec('SUPPORT',this)">SUPPORT</button>
@@ -53,10 +53,10 @@ td.left{text-align:left}
 <div class="wrap">
 <table>
 <thead>
-<tr><th colspan="4">EQUIPMENT</th><th rowspan="2">COMPONENT</th><th rowspan="2">ACTION</th><th rowspan="2">CATEGORY</th><th rowspan="2">ORIGINAL</th><th rowspan="2">AFTER OVH</th><th colspan="2">NEXT OVH</th><th rowspan="2" class="yellow">LIFETIME %</th><th rowspan="2">MONTH</th><th rowspan="2">SITE</th><th rowspan="2">PLANNED BY</th><th rowspan="2">REMARKS</th></tr>
+<tr><th rowspan="2">NO</th><th colspan="4">EQUIPMENT</th><th rowspan="2">COMPONENT</th><th rowspan="2">ACTION</th><th rowspan="2">CATEGORY</th><th rowspan="2">ORIGINAL</th><th rowspan="2">AFTER OVH</th><th colspan="2">NEXT OVH</th><th rowspan="2" class="yellow">LIFETIME %</th><th rowspan="2">MONTH</th><th rowspan="2">SITE</th><th rowspan="2">PLANNED BY</th><th rowspan="2">REMARKS</th></tr>
 <tr><th>PIT</th><th>MODEL</th><th>C/N</th><th>CATEGORY</th><th>SMU</th><th>DATE</th></tr>
 </thead>
-<tbody id="tbody"><tr><td colspan="16" style="text-align:center">Memuat planning...</td></tr></tbody>
+<tbody id="tbody"><tr><td colspan="17" style="text-align:center">Memuat planning...</td></tr></tbody>
 </table>
 </div>
 <script>
@@ -64,6 +64,8 @@ const SHEET_CSV = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSzPobcXwlsYr
 let ALL_DATA = [];
 let curPIT="ALL", curMonth="ALL", curSec="ALL";
 
+// ===== BETULIN KOLOM: ADA NO DI PALING KIRI, JADI GESER 1 =====
+// A=0 NO, B=1 PIT, C=2 MODEL, D=3 C/N, E=4 CATEGORY, F=5 COMPONENT, G=6 ACTION, H=7 CATEGORY, I=8 ORIGINAL, J=9 AFTER OVH, K=10 NEXT SMU, L=11 NEXT DATE, M=12 LIFETIME %, N=13 MONTH, O=14 SITE, P=15 PLANNED BY, Q=16 REMARKS
 function parseCSV(text){
   if(text.includes("Maaf") || text.includes("<html")) throw new Error("BELUM PUBLISH");
   let rows = text.split("\n").map(r => r.split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/).map(c => c.replace(/^"|"$/g,"").trim()));
@@ -72,9 +74,9 @@ function parseCSV(text){
     let r = rows[i];
     if(!r || r.join("").trim()==="") continue;
     if(r.join(" ").toUpperCase().includes("HYSTORICAL")) continue;
-    // COMPONENT harus ada dan minimal 3 huruf, biar baris kosong ga kehitung 10869
-    if(!r[4] || r[4].length < 3 || r[4].toUpperCase()==="COMPONENT") continue;
-    data.push({ PIT:r[0]||"", MODEL:r[1]||"", CN:r[2]||"", CAT1:r[3]||"", COMPONENT:r[4]||"", ACTION:r[5]||"", CAT2:r[6]||"", ORIGINAL:r[7]||"", AFTEROVH:r[8]||"", NEXTSMU:r[9]||"", NEXTDATE:r[10]||"", LIFETIME:r[11]||"", MONTH:r[12]||"", SITE:r[13]||"", PLANNEDBY:r[14]||"", REMARKS:r[15]||"" });
+    // COMPONENT sekarang di kolom F = index 5
+    if(!r[5] || r[5].length < 3 || r[5].toUpperCase()==="COMPONENT") continue;
+    data.push({ NO:r[0]||"", PIT:r[1]||"", MODEL:r[2]||"", CN:r[3]||"", CAT1:r[4]||"", COMPONENT:r[5]||"", ACTION:r[6]||"", CAT2:r[7]||"", ORIGINAL:r[8]||"", AFTEROVH:r[9]||"", NEXTSMU:r[10]||"", NEXTDATE:r[11]||"", LIFETIME:r[12]||"", MONTH:r[13]||"", SITE:r[14]||"", PLANNEDBY:r[15]||"", REMARKS:r[16]||"" });
   }
   return data;
 }
@@ -90,7 +92,6 @@ function setPIT(v,el){ curPIT=v; document.querySelectorAll("#pitBar button").for
 function setMonth(v,el){ curMonth=v; document.querySelectorAll("#monthBar button").forEach(b=>b.classList.remove("active")); el.classList.add("active"); render(); }
 function setSec(v,el){ curSec=v; document.querySelectorAll("#secBar button").forEach(b=>b.classList.remove("active")); el.classList.add("active"); render(); }
 function resetFilter(){ curPIT="ALL"; curMonth="ALL"; curSec="ALL"; document.getElementById("fSearch").value=""; document.getElementById("fAction").value="ALL"; document.getElementById("fCategory").value="ALL"; document.querySelectorAll(".bar button").forEach(b=>b.classList.remove("active")); document.querySelectorAll("#pitBar button")[0].classList.add("active"); document.querySelectorAll("#monthBar button")[0].classList.add("active"); document.querySelectorAll("#secBar button")[0].classList.add("active"); render(); }
-
 async function syncSheet(){
   document.getElementById("status").innerText = "Sedang narik data...";
   try{
@@ -98,43 +99,37 @@ async function syncSheet(){
     let text = await res.text();
     ALL_DATA = parseCSV(text);
     render();
-    document.getElementById("status").innerText = "Berhasil! Total planning: " + ALL_DATA.length + " baris. Pas dibuka langsung tampil semua.";
+    document.getElementById("status").innerText = "Berhasil! Total planning: " + ALL_DATA.length + " baris.";
   }catch(e){ document.getElementById("status").innerText = "Gagal. Klik SYNC SHEET lagi."; }
 }
 
-// ===== INI YANG DIBETULIN BOSKU: FILTER LONGGAR, PAKAI MENGANDUNG =====
+// ===== INI YANG BIKIN JAN GA KECAMPUR DESEMBER LAGI =====
+// PIT cuma cek kolom PIT aja, MONTH cuma cek kolom MONTH aja, SECTION cuma cek kolom CATEGORY aja
+// JAN sekarang kirimnya "JANUARI" full, bukan "JAN" / "01" lagi
 function render(){
   let q = document.getElementById("fSearch").value.toUpperCase().trim();
   let fAct = document.getElementById("fAction").value;
   let fCat = document.getElementById("fCategory").value;
-  // Map bulan pendek ke panjang: JAN->JANUARI, DES->DESEMBER, dll
-  let monthMap = {JAN:["JAN","JANUARI","01"],FEB:["FEB","FEBRUARI","02"],MAR:["MAR","MARET","03"],APR:["APR","APRIL","04"],MEI:["MEI","MEI","05"],JUN:["JUN","JUNI","06"],JUL:["JUL","JULI","07"],AGU:["AGU","AGUSTUS","08"],SEP:["SEP","SEPTEMBER","09"],OKT:["OKT","OKTOBER","10"],NOV:["NOV","NOVEMBER","11"],DES:["DES","DESEMBER","12"]};
   let filtered = ALL_DATA.filter(r=>{
-    let allTxt = (r.PIT+" "+r.MODEL+" "+r.CN+" "+r.CAT1+" "+r.COMPONENT+" "+r.ACTION+" "+r.CAT2+" "+r.MONTH+" "+r.SITE+" "+r.NEXTDATE+" "+r.REMARKS).toUpperCase();
-    // PIT: cukup mengandung BLP / SENTUK / HRM, bukan harus sama persis
-    let pitOk = curPIT==="ALL" || allTxt.includes(curPIT);
-    // SECTION: cukup mengandung A2B / WHELL / DT / SUPPORT
-    let secOk = curSec==="ALL" || allTxt.includes(curSec);
-    // MONTH: cek di semua teks, biar kalau MONTH nya di kolom DATE juga ketemu
-    let monOk = true;
-    if(curMonth!=="ALL"){
-      let keys = monthMap[curMonth] || [curMonth];
-      monOk = keys.some(k => allTxt.includes(k));
-    }
+    let pitOk = curPIT==="ALL" || r.PIT.toUpperCase()===curPIT;
+    let monOk = curMonth==="ALL" || r.MONTH.toUpperCase()===curMonth;
+    // SECTION: A2B dll adanya di CATEGORY equipment (MINING - LOADING OB dll) + di COMPONENT, jadi cek 2 kolom itu aja
+    let secOk = curSec==="ALL" || (r.CAT1+" "+r.COMPONENT).toUpperCase().includes(curSec);
     let actOk = fAct==="ALL" || r.ACTION.toUpperCase().includes(fAct);
     let catOk = fCat==="ALL" || (r.CAT2+" "+r.CAT1).toUpperCase().includes(fCat);
+    let allTxt = (r.PIT+" "+r.MODEL+" "+r.CN+" "+r.CAT1+" "+r.COMPONENT+" "+r.ACTION+" "+r.CAT2+" "+r.MONTH+" "+r.SITE).toUpperCase();
     let qOk = q==="" || allTxt.includes(q);
-    return pitOk && secOk && monOk && actOk && catOk && qOk;
+    return pitOk && monOk && secOk && actOk && catOk && qOk;
   });
   document.getElementById("topCount").innerText = filtered.length + " COMPONENT";
   let html="";
   filtered.forEach((r)=>{
-    html += `<tr><td>${r.PIT}</td><td>${r.MODEL}</td><td>${r.CN}</td><td class="left">${r.CAT1}</td><td class="left"><b>${r.COMPONENT}</b></td><td>${r.ACTION}</td><td>${r.CAT2}</td><td>${r.ORIGINAL}</td><td>${r.AFTEROVH}</td><td>${r.NEXTSMU}</td><td>${r.NEXTDATE}</td><td style="background:#ffe600;font-weight:bold">${hitungLifetime(r)}</td><td style="color:red;font-weight:bold">${r.MONTH}</td><td>${r.SITE}</td><td>${r.PLANNEDBY}</td><td class="left">${r.REMARKS}</td></tr>`;
+    html += `<tr><td>${r.NO}</td><td>${r.PIT}</td><td>${r.MODEL}</td><td>${r.CN}</td><td class="left">${r.CAT1}</td><td class="left"><b>${r.COMPONENT}</b></td><td>${r.ACTION}</td><td>${r.CAT2}</td><td>${r.ORIGINAL}</td><td>${r.AFTEROVH}</td><td>${r.NEXTSMU}</td><td>${r.NEXTDATE}</td><td style="background:#ffe600;font-weight:bold">${hitungLifetime(r)}</td><td style="color:red;font-weight:bold">${r.MONTH}</td><td>${r.SITE}</td><td>${r.PLANNEDBY}</td><td class="left">${r.REMARKS}</td></tr>`;
   });
-  document.getElementById("tbody").innerHTML = html || '<tr><td colspan="16" style="text-align:center">Tidak ada data yang cocok filter. Klik RESET.</td></tr>';
+  document.getElementById("tbody").innerHTML = html || '<tr><td colspan="17" style="text-align:center">Tidak ada data yang cocok filter. Klik RESET.</td></tr>';
 }
 function exportExcel(){
-  let csv="PIT,MODEL,C/N,CATEGORY,COMPONENT,ACTION,CATEGORY,ORIGINAL,AFTER OVH,NEXT OVH SMU,NEXT OVH DATE,LIFETIME %,MONTH,SITE,PLANNED BY,REMARKS\n";
+  let csv="NO,PIT,MODEL,C/N,CATEGORY,COMPONENT,ACTION,CATEGORY,ORIGINAL,AFTER OVH,NEXT OVH SMU,NEXT OVH DATE,LIFETIME %,MONTH,SITE,PLANNED BY,REMARKS\n";
   document.querySelectorAll("#tbody tr").forEach(tr=>{ let tds=[...tr.querySelectorAll("td")].map(td=>td.innerText); if(tds.length>1) csv+=tds.join(",")+"\n"; });
   let a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"})); a.download="maintenance-program.csv"; a.click();
 }
