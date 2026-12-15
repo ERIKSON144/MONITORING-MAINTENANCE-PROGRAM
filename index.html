@@ -21,8 +21,7 @@ body{font-family:Arial,sans-serif;background:#f2f2f2;margin:0;padding:8px}
 .wrap{overflow-x:auto;background:#fff;margin-top:10px;border-radius:8px}
 table{width:100%;border-collapse:collapse;font-size:12px;white-space:nowrap}
 th,td{border:1px solid #999;padding:6px;text-align:center}
-th{background:#a13d00;color:#fff}
-th.yellow{background:#ffe600;color:#000}
+th{background:#a13d00;color:#fff} th.yellow{background:#ffe600;color:#000}
 td.left{text-align:left}
 #status{font-size:12px;margin-top:6px}
 </style>
@@ -51,8 +50,6 @@ td.left{text-align:left}
 <button class="btn btn-yellow" onclick="exportExcel()">📥 EXPORT EXCEL</button>
 </div>
 <div id="status">Memuat data otomatis...</div>
-
-<!-- TABEL PERSIS KAYAK SHEET -->
 <div class="wrap">
 <table>
 <thead>
@@ -62,39 +59,38 @@ td.left{text-align:left}
 <tbody id="tbody"><tr><td colspan="16" style="text-align:center">Memuat planning...</td></tr></tbody>
 </table>
 </div>
-
 <script>
 const SHEET_CSV = "https://docs.google.com/spreadsheets/d/1aUekVMemkC3CRXgxFlXzxnw8hRrSnvo16tO3WgsmXz4/export?format=csv&gid=112216743";
 let ALL_DATA = [];
 let curPIT="ALL", curMonth="ALL", curSec="ALL";
 
+// ===== INI YANG DIBETULIN BOSKU: BACA PAKAI POSISI KOLOM, BUKAN NAMA HEADER =====
+// A=0 PIT, B=1 MODEL, C=2 C/N, D=3 CATEGORY, E=4 COMPONENT, F=5 ACTION, G=6 CATEGORY, H=7 ORIGINAL, I=8 AFTER OVH, J=9 NEXT SMU, K=10 NEXT DATE, L=11 LIFETIME %, M=12 MONTH, N=13 SITE, O=14 PLANNED BY, P=15 REMARKS
+// Data mulai baris 10 = index 9, jadi skip 9 baris pertama (judul + header)
 function parseCSV(text){
   let rows = text.split("\n").map(r => r.split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/).map(c => c.replace(/^"|"$/g,"").trim()));
-  // Cari baris header yang ada PIT + COMPONENT (baris 7-8 di Sheet)
-  let hIdx = rows.findIndex(r => r.join(" ").toUpperCase().includes("PIT") && r.join(" ").toUpperCase().includes("COMPONENT"));
-  if(hIdx===-1) hIdx=7;
-  // Header di Sheet ada 2 baris (7 dan 8), gabung jadi 1: baris 8 yang dipakai
-  let header = rows[hIdx+1] ? rows[hIdx+1].map(h=>h.toUpperCase().trim()) : rows[hIdx].map(h=>h.toUpperCase().trim());
-  // Kalau header baris 8 kosong, pakai baris 7
-  if(header.join("").length < 10) header = rows[hIdx].map(h=>h.toUpperCase().trim());
-  // Bikin nama kolom unik biar CATEGORY yang 2x ga ketuker: CATEGORY_1 = EQUIPMENT, CATEGORY_2 = ACTION
-  let seen = {};
-  header = header.map(h=>{
-    if(!h) return "";
-    if(h==="CATEGORY"){ seen[h]=(seen[h]||0)+1; return h+"_"+seen[h]; }
-    if(h==="NEXT OVH") return "NEXT OVH SMU";
-    return h;
-  });
-  return rows.slice(hIdx+2).filter(r=>r.join("").trim()!=="").map(r=>{
-    let o={}; header.forEach((h,i)=>{ if(h) o[h]=r[i]||""; }); return o;
-  });
+  let data = [];
+  for(let i=9; i<rows.length; i++){
+    let r = rows[i];
+    if(!r || r.join("").trim()==="") continue;
+    // Kalau barisnya masih header (ada kata COMPONENT / PIT), skip aja
+    if(r.join(" ").toUpperCase().includes("HYSTORICAL") || (r[4] && r[4].toUpperCase()==="COMPONENT")) continue;
+    // Kalau COMPONENT kosong, bukan data, skip
+    if(!r[4] || r[4]==="") continue;
+    data.push({
+      PIT: r[0]||"", MODEL: r[1]||"", CN: r[2]||"", CAT1: r[3]||"",
+      COMPONENT: r[4]||"", ACTION: r[5]||"", CAT2: r[6]||"",
+      ORIGINAL: r[7]||"", AFTEROVH: r[8]||"", NEXTSMU: r[9]||"", NEXTDATE: r[10]||"",
+      LIFETIME: r[11]||"", MONTH: r[12]||"", SITE: r[13]||"", PLANNEDBY: r[14]||"", REMARKS: r[15]||""
+    });
+  }
+  return data;
 }
-function getVal(r, keys){ for(let k of keys){ if(r[k]!==undefined && r[k]!=="") return r[k]; } return ""; }
 function hitungLifetime(r){
-  let lt = parseFloat(String(getVal(r,["LIFETIME %","LIFETIME"])).replace(/[^0-9.-]/g,""));
+  let lt = parseFloat(String(r.LIFETIME||"").replace(/[^0-9.-]/g,""));
   if(!isNaN(lt) && lt!==0) return lt.toFixed(1)+"%";
-  let orig = parseFloat(String(getVal(r,["ORIGINAL"])).replace(/[^0-9.-]/g,""))||0;
-  let after = parseFloat(String(getVal(r,["AFTER OVH"])).replace(/[^0-9.-]/g,""))||0;
+  let orig = parseFloat(String(r.ORIGINAL||"").replace(/[^0-9.-]/g,""))||0;
+  let after = parseFloat(String(r.AFTEROVH||"").replace(/[^0-9.-]/g,""))||0;
   if(orig===0) return "-";
   return ((after/orig)*100).toFixed(1)+"%";
 }
@@ -117,18 +113,13 @@ function render(){
   let fAct = document.getElementById("fAction").value;
   let fCat = document.getElementById("fCategory").value;
   let filtered = ALL_DATA.filter(r=>{
-    let txt = JSON.stringify(r).toUpperCase();
-    let pit = getVal(r,["PIT"]).toUpperCase();
-    let mon = getVal(r,["MONTH"]).toUpperCase();
-    let act = getVal(r,["ACTION"]).toUpperCase();
-    let cat = getVal(r,["CATEGORY_2","CATEGORY"]).toUpperCase();
-    let sec = getVal(r,["CATEGORY_1","CATEGORY"]).toUpperCase();
-    return (curPIT==="ALL"||pit===curPIT) && (curSec==="ALL"||sec.includes(curSec)||txt.includes(curSec)) && (curMonth==="ALL"||mon.includes(curMonth)||mon.includes(curMonth.substring(0,3))) && (fAct==="ALL"||act.includes(fAct)) && (fCat==="ALL"||cat.includes(fCat)) && txt.includes(q);
+    let txt = (r.PIT+" "+r.MODEL+" "+r.CN+" "+r.CAT1+" "+r.COMPONENT+" "+r.ACTION+" "+r.CAT2+" "+r.MONTH+" "+r.SITE).toUpperCase();
+    return (curPIT==="ALL"||r.PIT.toUpperCase()===curPIT) && (curSec==="ALL"||txt.includes(curSec)) && (curMonth==="ALL"||r.MONTH.toUpperCase().includes(curMonth)||r.MONTH.toUpperCase().includes(curMonth.substring(0,3))) && (fAct==="ALL"||r.ACTION.toUpperCase().includes(fAct)) && (fCat==="ALL"||r.CAT2.toUpperCase().includes(fCat)) && txt.includes(q);
   });
   document.getElementById("topCount").innerText = filtered.length + " COMPONENT";
   let html="";
-  filtered.forEach((r,i)=>{
-    html += `<tr><td>${getVal(r,["PIT"])}</td><td>${getVal(r,["MODEL"])}</td><td>${getVal(r,["C/N"])}</td><td class="left">${getVal(r,["CATEGORY_1","CATEGORY"])}</td><td class="left"><b>${getVal(r,["COMPONENT"])}</b></td><td>${getVal(r,["ACTION"])}</td><td>${getVal(r,["CATEGORY_2","CATEGORY"])}</td><td>${getVal(r,["ORIGINAL"])}</td><td>${getVal(r,["AFTER OVH"])}</td><td>${getVal(r,["NEXT OVH SMU","SMU"])}</td><td>${getVal(r,["NEXT OVH DATE","DATE"])}</td><td style="background:#ffe600;font-weight:bold">${hitungLifetime(r)}</td><td style="color:red;font-weight:bold">${getVal(r,["MONTH"])}</td><td>${getVal(r,["SITE"])}</td><td>${getVal(r,["PLANNED BY"])}</td><td class="left">${getVal(r,["REMARKS"])}</td></tr>`;
+  filtered.forEach((r)=>{
+    html += `<tr><td>${r.PIT}</td><td>${r.MODEL}</td><td>${r.CN}</td><td class="left">${r.CAT1}</td><td class="left"><b>${r.COMPONENT}</b></td><td>${r.ACTION}</td><td>${r.CAT2}</td><td>${r.ORIGINAL}</td><td>${r.AFTEROVH}</td><td>${r.NEXTSMU}</td><td>${r.NEXTDATE}</td><td style="background:#ffe600;font-weight:bold">${hitungLifetime(r)}</td><td style="color:red;font-weight:bold">${r.MONTH}</td><td>${r.SITE}</td><td>${r.PLANNEDBY}</td><td class="left">${r.REMARKS}</td></tr>`;
   });
   document.getElementById("tbody").innerHTML = html || '<tr><td colspan="16" style="text-align:center">Tidak ada data yang cocok filter. Klik RESET.</td></tr>';
 }
