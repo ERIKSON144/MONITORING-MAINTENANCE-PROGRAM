@@ -97,8 +97,8 @@ td.clickable:hover{background:#e6f2ff}
 <th rowspan="2">PIT</th><th rowspan="2">SECTION</th><th rowspan="2">NO</th>
 <th colspan="2">EQUIPMENT</th><th rowspan="2">CATEGORY</th>
 <th colspan="2">HM UPDATE</th><th rowspan="2">COMPONENT</th>
-<th rowspan="2">PN MODULE</th><th rowspan="2">PN RNI</th>
-<th rowspan="2">ORIGINAL</th><th rowspan="2">AFTER OVH</th>
+<th rowspan="2">ORIGINAL</th>
+<th rowspan="2">AFTER OVH</th>
 <th rowspan="2">CATEGORI</th><th rowspan="2">PROGRESS</th>
 <th colspan="2" class="blue">LAST REPLACE</th>
 <th rowspan="2" class="blue">LIFETIME<br>ON GOING</th>
@@ -111,7 +111,7 @@ td.clickable:hover{background:#e6f2ff}
 <th class="blue">SMU</th><th class="blue">DATE</th>
 </tr>
 </thead>
-<tbody id="histBody"><tr><td colspan="21" style="text-align:center">Klik HISTORICAL UNIT untuk memuat data...</td></tr></tbody>
+<tbody id="histBody"><tr><td colspan="19" style="text-align:center">Klik HISTORICAL UNIT untuk memuat data...</td></tr></tbody>
 </table>
 </div>
 
@@ -136,7 +136,7 @@ const HIST_A2B_CSV=csvUrl("697609223");
 const GR_COL=22, GI_COL=24;
 let ALL_DATA=[],MASTER_MAP={},ZMMR01_MAP={},ZMMR01_LIST=[],MASTER_PART_MAP={},MAINTP_MAP={};
 let curPIT="ALL",curMonth="ALL",curSec="ALL",filterPartPcrOnly=false,mode="PLAN";
-let HIST_ROWS=[],HIST_HEAD=[],HIST_HEAD_FULL=[],histLoaded=false,histDebug="belum dicoba";
+let HIST_ROWS=[],HIST_HEAD=[],HIST_HEAD_FULL=[],histLoaded=false,histDebug="belum dicoba",histRenderToken=0;
 
 function parseCSV(text){
  if(!text||text.includes("Maaf")||text.includes("<html"))throw new Error("BELUM PUBLISH");
@@ -322,30 +322,23 @@ function render(){if(mode==="HIST")return;
   <td class="left">${r.REMARKS}</td></tr>`}).join("")||
   '<tr><td colspan="19" style="text-align:center">Tidak ada data. Klik RESET.</td></tr>'}
 
-/* ===== HISTORICAL UNIT - BENTUK SEPERTI FOTO ===== */
+/* ===== HISTORICAL UNIT - FAST & TANPA PN MODULE / PN RNI ===== */
 async function cariGidHistorical(){
- let txt=await(await fetch("https://docs.google.com/spreadsheets/d/e/"+PUB_ID+"/pubhtml")).text();
- let kandidat=["697609223"],m;
- let re1=/gid[=:"']+(\d+)[\s\S]{0,300}?(HYSTORICAL|HISTORICAL|HISTORY|HISTO\s*A2B)/gi;
- while((m=re1.exec(txt))!==null)kandidat.push(m[1]);
- let re2=/(HYSTORICAL|HISTORICAL|HISTORY|HISTO\s*A2B)[\s\S]{0,300}?gid[=:"']+(\d+)/gi;
- while((m=re2.exec(txt))!==null)kandidat.push(m[2]);
- let semua=[...txt.matchAll(/gid=(\d+)/g)].map(x=>x[1]);
- return [...new Set([...kandidat,...semua])]}
+ return ["697609223","0","112216743","1539168799","368450059","1067771967"];
+}
 function normHead(s){return String(s||"").toUpperCase().replace(/\s+/g," ").trim()}
 function deteksiHistorical(rows){
  for(let i=0;i<Math.min(rows.length,40);i++){
   let g=((rows[i]||[]).join(" ")+" "+(rows[i+1]||[]).join(" ")+" "+(rows[i+2]||[]).join(" "))
         .toUpperCase().replace(/\s+/g," ");
-  if(g.includes("COMPONENT")&&(g.includes("PN MODULE")||g.includes("HM UPDATE")||g.includes("LAST REPLACE")||g.includes("OVERDUE")))
+  if(g.includes("COMPONENT")&&(g.includes("HM UPDATE")||g.includes("LAST REPLACE")||g.includes("OVERDUE")||g.includes("LIFETIME")))
    return i}
  return -1}
 async function loadHistorical(){
  if(histLoaded)return true;
  document.getElementById("histBody").innerHTML=
-  '<tr><td colspan="21" style="text-align:center">Memuat Historical Unit...</td></tr>';
- let gids=[];try{gids=await cariGidHistorical()}catch(e){}
- gids=[...new Set(["697609223",...gids,"0","112216743","1539168799","368450059","1067771967"])];
+  '<tr><td colspan="19" style="text-align:center">Memuat Historical Unit...</td></tr>';
+ let gids=await cariGidHistorical();
  let catatan=[];
  for(let gid of gids){try{
   let res=await fetch(csvUrl(gid));
@@ -393,6 +386,7 @@ function kolomHist(...nama){
  for(let n of nama){let i=HIST_HEAD_FULL.findIndex(x=>x.includes(n));if(i>=0)return i}
  return -1}
 function renderHistorical(){
+ let token=++histRenderToken;
  let q=document.getElementById("fSearch").value.toUpperCase().trim();
  let idxModel=kolomHist("MODEL");
  let idxCn=kolomHist("C/N");
@@ -408,28 +402,42 @@ function renderHistorical(){
  let kolom=[kolomHist("PIT"),kolomHist("SECTION"),kolomHist("NO"),
   idxModel,idxCn,kolomHist("CATEGORY"),
   idxHmSmu,idxHmDate,kolomHist("COMPONENT"),
-  kolomHist("PN MODULE"),kolomHist("PN RNI"),kolomHist("ORIGINAL"),
-  kolomHist("AFTER OVH"),kolomHist("CATEGORI"),kolomHist("PROGRESS"),
-  -1,-1,kolomHist("LIFETIME ON GOING","LIFETIME"),
+  kolomHist("ORIGINAL"),kolomHist("AFTER OVH"),kolomHist("CATEGORI"),
+  kolomHist("PROGRESS"),-1,-1,kolomHist("LIFETIME ON GOING","LIFETIME"),
   kolomHist("%LIFETIME","% LIFETIME"),kolomHist("OVERDUE"),
   kolomHist("RESULT PAP","RESULT")];
- if(kolom[17]>=2){kolom[15]=kolom[17]-2;kolom[16]=kolom[17]-1}
+ if(kolom[15]>=2){kolom[13]=kolom[15]-2;kolom[14]=kolom[15]-1}
  let data=HIST_ROWS.filter(r=>!q||r.join(" ").toUpperCase().includes(q));
- document.getElementById("histBody").innerHTML=data.map(r=>"<tr>"+
-  kolom.map((idx,ke)=>{let v=idx>=0?(r[idx]||""):"";
-   if(ke===19&&String(v).toUpperCase().includes("OVERDUE"))
-    return `<td class="overdue">${v}</td>`;
-   if(ke===18)return `<td class="pct">${v}</td>`;
-   if(ke===5||ke===8)return `<td class="left">${v}</td>`;
-   return `<td>${v}</td>`}).join("")+"</tr>").join("")||
-  '<tr><td colspan="21" style="text-align:center">Data Historical tidak ditemukan.</td></tr>';
- document.getElementById("topCount").innerText=data.length+" HISTORICAL COMPONENT"}
+ document.getElementById("topCount").innerText=data.length+" HISTORICAL COMPONENT";
+ let tbody=document.getElementById("histBody");
+ if(!data.length){
+  tbody.innerHTML='<tr><td colspan="19" style="text-align:center">Data Historical tidak ditemukan.</td></tr>';
+  return;
+ }
+ tbody.innerHTML="";
+ let pos=0,batchSize=300;
+ function appendBatch(){
+  if(token!==histRenderToken||mode!=="HIST")return;
+  let slice=data.slice(pos,pos+batchSize);
+  let html=slice.map(r=>"<tr>"+
+   kolom.map((idx,ke)=>{let v=idx>=0?(r[idx]||""):"";
+    if(ke===17&&String(v).toUpperCase().includes("OVERDUE"))
+     return `<td class="overdue">${v}</td>`;
+    if(ke===16)return `<td class="pct">${v}</td>`;
+    if(ke===5||ke===8)return `<td class="left">${v}</td>`;
+    return `<td>${v}</td>`}).join("")+"</tr>").join("");
+  tbody.insertAdjacentHTML("beforeend",html);
+  pos+=batchSize;
+  if(pos<data.length)requestAnimationFrame(appendBatch);
+ }
+ appendBatch();
+}
 async function showHistorical(){mode="HIST";filterPartPcrOnly=false;setActive("boxHist");
  document.getElementById("wrapPlan").style.display="none";
  document.getElementById("wrapHist").style.display="block";
  if(await loadHistorical())renderHistorical();
  else document.getElementById("histBody").innerHTML=
-  '<tr><td colspan="21" style="text-align:center">Tab Historical belum ketemu. Pastikan Publish to web pilih Entire Document. ('+histDebug+')</td></tr>'}
+  '<tr><td colspan="19" style="text-align:center">Tab Historical belum ketemu. Pastikan Publish to web pilih Entire Document. ('+histDebug+')</td></tr>'}
 
 async function syncSheet(){
  document.getElementById("status").innerText="Sedang narik Planning + Master...";
@@ -444,11 +452,12 @@ async function syncSheet(){
   document.getElementById("status").innerText=
    "Berhasil! Planning: "+ALL_DATA.length+" baris. Master: "+
    Object.keys(MASTER_MAP).length+" unit. MAINTP: "+Object.keys(MAINTP_MAP).length+" unit.";
-  try{MASTER_PART_MAP=parseMasterPart(await(await fetch(MASTER_PART_CSV)).text());render();
+  try{MASTER_PART_MAP=parseMasterPart(await(await fetch(MASTER_PART_CSV)).text());
    document.getElementById("status").innerText+=" MASTER PART: "+
     Object.keys(MASTER_PART_MAP).length+" part."}catch(e){}
-  try{ZMMR01_MAP=parseZMMR01(await(await fetch(ZMMR01_CSV)).text());render();
+  try{ZMMR01_MAP=parseZMMR01(await(await fetch(ZMMR01_CSV)).text());
    document.getElementById("status").innerText+=" ZMMR01: "+ZMMR01_LIST.length+" baris."}catch(e){}
+  render();
  }catch(e){document.getElementById("status").innerText=
   "Gagal narik Planning. Pastikan Publish Entire Document. Error: "+e.message}}
 function exportExcel(){
@@ -462,4 +471,3 @@ window.addEventListener("load",syncSheet);
 </script>
 </body>
 </html>
-```[cite: 4]
