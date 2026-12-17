@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MONITORING - MAINTENANCE PROGRAM - HISTORICAL V3</title>
+<title>MONITORING - MAINTENANCE PROGRAM - HISTORICAL V4</title>
 <style>
 body{font-family:Arial,sans-serif;background:#f2f2f2;margin:0;padding:8px}
 .header{background:#fff;border:2px solid #ff8c00;border-radius:10px;padding:10px 12px}
@@ -45,9 +45,9 @@ td.clickable:hover{background:#e6f2ff}
 </head>
 <body>
 <div class="header">
-<h1>MONITORING <span>MAINTENANCE PROGRAM - HISTORICAL V3</span></h1>
+<h1>MONITORING <span>MAINTENANCE PROGRAM - HISTORICAL V4</span></h1>
 <p>HYSTORICAL COMPONENT A2B SUPPORT MHU PROJECT | SECTION DARI MASTER AD + PIT DARI AE | CN SAP DARI MAINTP KOLOM X (KUNCI KOLOM U = C/N) | PART NUMBER DARI MASTER PART: C = PN PCR, D = PN RNI (2 BARIS) | KODE MATERIAL + NAMA PART + MO + PR + PO + GR + GI DARI ZMMR01, KUNCI PART NUMBER SAJA | KLIK PLAN PCR 5 BULAN = DATA AWAL | KLIK HISTORICAL UNIT = DATA HISTORICAL | KLIK PART PCR = SUDAH LENGKAP MO</p>
-<p><span class="live">● LIVE - MONITORING MAINTENANCE PROGRAM - V3</span> | <b id="topCount">Memuat...</b></p>
+<p><span class="live">● LIVE - MONITORING MAINTENANCE PROGRAM - V4</span> | <b id="topCount">Memuat...</b></p>
 </div>
 
 <div class="top-yellow">
@@ -111,8 +111,9 @@ const ZMMR01_CSV=csvUrl("368450059"), MASTER_PART_CSV=csvUrl("1067771967");
 const GR_COL=22, GI_COL=24;
 let ALL_DATA=[],MASTER_MAP={},ZMMR01_MAP={},ZMMR01_LIST=[],MASTER_PART_MAP={},MAINTP_MAP={};
 let curPIT="ALL",curMonth="ALL",curSec="ALL",filterPartPcrOnly=false,mode="PLAN";
-let HIST_ROWS=[],HIST_HEAD=[],histLoaded=false;
+let HIST_ROWS=[],HIST_HEAD=[],histLoaded=false,HIST_DEBUG="";
 
+function bersih(s){return String(s||"").replace(/\s+/g," ").trim().toUpperCase()}
 function parseCSV(text){
  if(!text||text.includes("Maaf")||text.includes("<html"))throw new Error("BELUM PUBLISH");
  let rows=[],row=[],cur="",inQ=false;
@@ -297,48 +298,49 @@ function render(){if(mode==="HIST")return;
   <td class="left">${r.REMARKS}</td></tr>`}).join("")||
   '<tr><td colspan="19" style="text-align:center">Tidak ada data. Klik RESET.</td></tr>'}
 
-/* ===== HISTORICAL UNIT ===== */
+/* ===== HISTORICAL UNIT V4 ===== */
 async function cariGidHistorical(){
- let txt=await(await fetch("https://docs.google.com/spreadsheets/d/e/"+PUB_ID+"/pubhtml")).text();
- let kandidat=[],m;
- let re1=/gid[=:"']+(\d+)[\s\S]{0,300}?(HYSTORICAL|HISTORICAL|HISTORY)/gi;
- while((m=re1.exec(txt))!==null)kandidat.push(m[1]);
- let re2=/(HYSTORICAL|HISTORICAL|HISTORY)[\s\S]{0,300}?gid[=:"']+(\d+)/gi;
- while((m=re2.exec(txt))!==null)kandidat.push(m[2]);
- let semua=[...txt.matchAll(/gid=(\d+)/g)].map(x=>x[1]);
- return [...new Set([...kandidat,...semua,"0"])]}
+ let gids=["0","112216743","1539168799","368450059","1067771967"];
+ try{
+  let txt=await(await fetch("https://docs.google.com/spreadsheets/d/e/"+PUB_ID+"/pubhtml")).text();
+  let dariPublish=[...txt.matchAll(/gid[=:"']+(\d+)/g)].map(x=>x[1]);
+  gids=[...dariPublish,...gids];
+ }catch(e){}
+ return [...new Set(gids)]}
 function deteksiHistorical(rows){
- for(let i=0;i<Math.min(rows.length,30);i++){
-  let g=(rows[i]||[]).join(" ").toUpperCase();
-  if(g.includes("PN MODULE")&&g.includes("COMPONENT")&&
-    (g.includes("HM UPDATE")||g.includes("LAST REPLACE")))return i}
+ for(let i=0;i<Math.min(rows.length,100);i++){
+  let g=(rows[i]||[]).map(bersih).join(" | ");
+  let skor=0;
+  ["COMPONENT","PN MODULE","PN RNI","HM UPDATE","LAST REPLACE","LIFETIME","OVERDUE","EWH","PROGRESS"]
+   .forEach(k=>{if(g.includes(k))skor++});
+  if(g.includes("COMPONENT")&&skor>=3)return i}
  return -1}
 async function loadHistorical(){
  if(histLoaded)return true;
  document.getElementById("histBody").innerHTML=
-  '<tr><td style="text-align:center">Memuat Historical Unit...</td></tr>';
- let gids=[];try{gids=await cariGidHistorical()}catch(e){gids=["0"]}
+  '<tr><td style="text-align:center">Memuat Historical Unit, mencoba semua tab...</td></tr>';
+ let gids=await cariGidHistorical();HIST_DEBUG="GID dicoba: "+gids.join(", ");
  for(let gid of gids){try{
   let txt=await(await fetch(csvUrl(gid))).text();
   if(!txt||txt.includes("<html"))continue;
   let rows=parseCSV(txt),h=deteksiHistorical(rows);if(h<0)continue;
-  HIST_HEAD=rows[h];
+  HIST_HEAD=rows[h].map(x=>bersih(x));
   HIST_ROWS=rows.slice(h+1).filter(r=>r.join("").trim()!=="");
   histLoaded=true;
-  let idx=HIST_HEAD.findIndex(x=>String(x).toUpperCase().trim()==="C/N");
+  let idx=HIST_HEAD.findIndex(x=>x==="C/N");
   if(idx>=0)document.getElementById("cHist").innerText=
    new Set(HIST_ROWS.map(r=>r[idx]).filter(Boolean)).size;
   return true}catch(e){}}
  return false}
 function renderHistorical(){
  let q=document.getElementById("fSearch").value.toUpperCase().trim();
- let kolom=HIST_HEAD.map((h,i)=>({h:String(h||"").trim(),i})).filter(x=>x.h);
+ let kolom=HIST_HEAD.map((h,i)=>({h,i})).filter(x=>x.h);
  document.getElementById("histHead").innerHTML=
   "<tr>"+kolom.map(x=>`<th>${x.h}</th>`).join("")+"</tr>";
  let data=HIST_ROWS.filter(r=>!q||
   kolom.map(x=>r[x.i]||"").join(" ").toUpperCase().includes(q));
  document.getElementById("histBody").innerHTML=data.map(r=>"<tr>"+
-  kolom.map(x=>`<td${/MODEL|CATEGORY|COMPONENT|PROGRESS/.test(x.h.toUpperCase())?' class="left"':""}>${r[x.i]||"-"}</td>`).join("")+
+  kolom.map(x=>`<td${/MODEL|CATEGORY|COMPONENT|PROGRESS/.test(x.h)?' class="left"':""}>${bersih(r[x.i])||"-"}</td>`).join("")+
   "</tr>").join("")||
   `<tr><td colspan="${kolom.length}" style="text-align:center">Data Historical tidak ditemukan.</td></tr>`;
  document.getElementById("topCount").innerText=data.length+" HISTORICAL COMPONENT"}
@@ -347,7 +349,8 @@ async function showHistorical(){mode="HIST";filterPartPcrOnly=false;setActive("b
  document.getElementById("wrapHist").style.display="block";
  if(await loadHistorical())renderHistorical();
  else document.getElementById("histBody").innerHTML=
-  '<tr><td style="text-align:center">Tab Historical belum ketemu. Pastikan Publish to web pilih Entire Document.</td></tr>'}
+  '<tr><td style="text-align:left">Tab Historical belum ketemu.<br>'+HIST_DEBUG+
+  '<br>Pastikan Publish to web pilih Entire Document, bukan satu sheet saja.</td></tr>'}
 
 async function syncSheet(){
  document.getElementById("status").innerText="Sedang narik Planning + Master...";
