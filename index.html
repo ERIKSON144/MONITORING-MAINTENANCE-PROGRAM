@@ -61,7 +61,7 @@ td.clickable:hover{background:#e6f2ff}
 <div class="clickable-box" id="boxHist" onclick="showHistorical()"><span class="big" id="cHist">-</span>HISTORICAL UNIT<span class="small"><br>KLIK UNTUK LIHAT<br>DATA HISTORICAL</span></div>
 <div><span class="big" id="cBacklog">-</span>BACKLOG READY<span class="small"><br>SEMUA BACKLOG</span></div>
 <div class="clickable-box" id="boxPartPcr" onclick="togglePartPcr()"><span class="big" id="cPartPcr">-</span>PART PCR<span class="small"><br>KLIK UNTUK FILTER<br>YANG SUDAH LENGKAP MO NYA</span></div>
-<div><span class="big" id="cLife">-</span>LIFETIME UNIT DI ATAS 80%<span class="small"><br>SEMUA UNIT</span></div>
+<div class="clickable-box" id="boxLife80" onclick="showLife80()"><span class="big" id="cLife">-</span>LIFETIME UNIT DI ATAS 80%<span class="small"><br>HISTORICAL 80% UP</span></div>
 </div>
 
 <div class="filter-green">
@@ -135,7 +135,7 @@ const ZMMR01_CSV=csvUrl("368450059"), MASTER_PART_CSV=csvUrl("1067771967");
 const HIST_A2B_CSV=csvUrl("697609223");
 const GR_COL=22, GI_COL=24;
 let ALL_DATA=[],MASTER_MAP={},ZMMR01_MAP={},ZMMR01_LIST=[],MASTER_PART_MAP={},MAINTP_MAP={};
-let curPIT="ALL",curMonth="ALL",curSec="ALL",filterPartPcrOnly=false,mode="PLAN";
+let curPIT="ALL",curMonth="ALL",curSec="ALL",filterPartPcrOnly=false,filterLife80Only=false,mode="PLAN";
 let HIST_ROWS=[],HIST_HEAD=[],HIST_HEAD_FULL=[],histLoaded=false,histDebug="belum dicoba",histRenderToken=0;
 
 function parseCSV(text){
@@ -223,6 +223,16 @@ function isPartPcrLengkap(r){let mp=getMasterPart(r.MODEL,r.COMPONENT),pn=mp?mp.
  if(!pn){let f=(r.PART_LIST||[]).find(p=>p.SUMBER==="PN PCR");if(f)pn=f.PART_NO}
  if(!pn||pn==="-")return false;let z=findZMMR01ByPartNumber(pn);
  return !!(z.MO&&z.MO!=="-")}
+function parsePctValue(val){
+ let n=parseFloat(String(val||"").replace(/[^0-9.-]/g,""));
+ return isNaN(n)?null:n;
+}
+function isHist80Up(r){
+ let idxPct=kolomHist("%LIFETIME","% LIFETIME");
+ if(idxPct<0)return false;
+ let n=parsePctValue(r[idxPct]);
+ return n!==null&&n>=80;
+}
 function updateTopCounts(){
  document.getElementById("cPlan").innerText=ALL_DATA.length;
  if(!histLoaded)document.getElementById("cHist").innerText=
@@ -230,25 +240,41 @@ function updateTopCounts(){
  document.getElementById("cBacklog").innerText=ALL_DATA.filter(r=>
   (r.CAT2||"").toUpperCase().includes("PCR")||(r.ACTION||"").toUpperCase().includes("REPLACE")).length;
  document.getElementById("cPartPcr").innerText=ALL_DATA.filter(isPartPcrLengkap).length;
- document.getElementById("cLife").innerText=ALL_DATA.filter(r=>{
-  let lt=parseFloat(String(r.LIFETIME||"").replace(/[^0-9.-]/g,""));
-  if(!isNaN(lt))return lt>=80;
-  let o=parseFloat(String(r.ORIGINAL||"").replace(/[^0-9.-]/g,""))||0,
-      a=parseFloat(String(r.AFTEROVH||"").replace(/[^0-9.-]/g,""))||0;
-  return o>0&&(a/o*100)>=80}).length}
-function setActive(id){["boxPlan","boxHist","boxPartPcr"].forEach(x=>
- document.getElementById(x).classList.toggle("active",x===id))}
-function showPlan(){mode="PLAN";filterPartPcrOnly=false;setActive("boxPlan");
+ if(histLoaded&&HIST_ROWS.length){
+  document.getElementById("cLife").innerText=HIST_ROWS.filter(isHist80Up).length;
+ }else{
+  document.getElementById("cLife").innerText=ALL_DATA.filter(r=>{
+   let lt=parseFloat(String(r.LIFETIME||"").replace(/[^0-9.-]/g,""));
+   if(!isNaN(lt))return lt>=80;
+   let o=parseFloat(String(r.ORIGINAL||"").replace(/[^0-9.-]/g,""))||0,
+       a=parseFloat(String(r.AFTEROVH||"").replace(/[^0-9.-]/g,""))||0;
+   return o>0&&(a/o*100)>=80}).length;
+ }
+}
+function setActive(id){["boxPlan","boxHist","boxPartPcr","boxLife80"].forEach(x=>{
+ let el=document.getElementById(x);
+ if(el)el.classList.toggle("active",x===id)})}
+function showPlan(){mode="PLAN";filterPartPcrOnly=false;filterLife80Only=false;setActive("boxPlan");
  document.getElementById("wrapPlan").style.display="block";
  document.getElementById("wrapHist").style.display="none";render()}
-function togglePartPcr(){mode="PLAN";filterPartPcrOnly=!filterPartPcrOnly;
+function togglePartPcr(){mode="PLAN";filterPartPcrOnly=!filterPartPcrOnly;filterLife80Only=false;
  setActive(filterPartPcrOnly?"boxPartPcr":"boxPlan");
  document.getElementById("wrapPlan").style.display="block";
  document.getElementById("wrapHist").style.display="none";render()}
-function setPIT(v){curPIT=v;render()} function setMonth(v){curMonth=v;render()}
-function setSec(v){curSec=v;render()}
+async function showLife80(){
+ mode="HIST";filterPartPcrOnly=false;filterLife80Only=!filterLife80Only;
+ setActive(filterLife80Only?"boxLife80":"boxHist");
+ document.getElementById("wrapPlan").style.display="none";
+ document.getElementById("wrapHist").style.display="block";
+ if(await loadHistorical())renderHistorical();
+ else document.getElementById("histBody").innerHTML=
+  '<tr><td colspan="19" style="text-align:center">Tab Historical belum ketemu. Pastikan Publish to web pilih Entire Document. ('+histDebug+')</td></tr>';
+}
+function setPIT(v){curPIT=v;if(mode==="HIST"&&histLoaded)renderHistorical();else render()}
+function setMonth(v){curMonth=v;render()}
+function setSec(v){curSec=v;if(mode==="HIST"&&histLoaded)renderHistorical();else render()}
 function onSearch(){if(mode==="HIST"&&histLoaded)renderHistorical();else render()}
-function resetFilter(){curPIT=curMonth=curSec="ALL";
+function resetFilter(){curPIT=curMonth=curSec="ALL";filterLife80Only=false;
  document.getElementById("pitSelect").value="ALL";
  document.getElementById("monthSelect").value="ALL";
  document.getElementById("secSelect").value="ALL";
@@ -376,6 +402,7 @@ async function loadHistorical(){
   let idx=HIST_HEAD.findIndex(x=>x==="C/N"||x.includes("C/N"));
   if(idx>=0)document.getElementById("cHist").innerText=
    new Set(HIST_ROWS.map(r=>r[idx]).filter(Boolean)).size;
+  updateTopCounts();
   return true}catch(e){catatan.push(gid+":"+e.message)}}
  histDebug=catatan.slice(0,4).join(" | ")||"gagal fetch";
  return false}
@@ -407,8 +434,12 @@ function renderHistorical(){
   kolomHist("%LIFETIME","% LIFETIME"),kolomHist("OVERDUE"),
   kolomHist("RESULT PAP","RESULT")];
  if(kolom[15]>=2){kolom[13]=kolom[15]-2;kolom[14]=kolom[15]-1}
- let data=HIST_ROWS.filter(r=>!q||r.join(" ").toUpperCase().includes(q));
- document.getElementById("topCount").innerText=data.length+" HISTORICAL COMPONENT";
+ let data=HIST_ROWS.filter(r=>{
+  if(filterLife80Only&&!isHist80Up(r))return false;
+  return !q||r.join(" ").toUpperCase().includes(q);
+ });
+ document.getElementById("topCount").innerText=data.length+" HISTORICAL COMPONENT"+
+  (filterLife80Only?" (FILTER: LIFETIME >= 80%)":"");
  let tbody=document.getElementById("histBody");
  if(!data.length){
   tbody.innerHTML='<tr><td colspan="19" style="text-align:center">Data Historical tidak ditemukan.</td></tr>';
@@ -432,7 +463,7 @@ function renderHistorical(){
  }
  appendBatch();
 }
-async function showHistorical(){mode="HIST";filterPartPcrOnly=false;setActive("boxHist");
+async function showHistorical(){mode="HIST";filterPartPcrOnly=false;filterLife80Only=false;setActive("boxHist");
  document.getElementById("wrapPlan").style.display="none";
  document.getElementById("wrapHist").style.display="block";
  if(await loadHistorical())renderHistorical();
