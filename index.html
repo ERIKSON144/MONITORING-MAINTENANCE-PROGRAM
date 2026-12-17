@@ -136,7 +136,7 @@ const HIST_A2B_CSV=csvUrl("697609223");
 const GR_COL=22, GI_COL=24;
 let ALL_DATA=[],MASTER_MAP={},ZMMR01_MAP={},ZMMR01_LIST=[],MASTER_PART_MAP={},MAINTP_MAP={};
 let curPIT="ALL",curMonth="ALL",curSec="ALL",filterPartPcrOnly=false,mode="PLAN";
-let HIST_ROWS=[],HIST_HEAD=[],histLoaded=false,histDebug="belum dicoba";
+let HIST_ROWS=[],HIST_HEAD=[],HIST_HEAD2=[],histLoaded=false,histDebug="belum dicoba";
 
 function parseCSV(text){
  if(!text||text.includes("Maaf")||text.includes("<html"))throw new Error("BELUM PUBLISH");
@@ -324,17 +324,14 @@ function render(){if(mode==="HIST")return;
 
 /* ===== HISTORICAL UNIT - BENTUK SEPERTI FOTO ===== */
 async function cariGidHistorical(){
- let kandidat=["697609223"];
- try{
-  let txt=await(await fetch("https://docs.google.com/spreadsheets/d/e/"+PUB_ID+"/pubhtml")).text();
-  let m,re1=/gid[=:"']+(\d+)[\s\S]{0,300}?(HYSTORICAL|HISTORICAL|HISTORY|HISTO\s*A2B)/gi;
-  while((m=re1.exec(txt))!==null)kandidat.push(m[1]);
-  let re2=/(HYSTORICAL|HISTORICAL|HISTORY|HISTO\s*A2B)[\s\S]{0,300}?gid[=:"']+(\d+)/gi;
-  while((m=re2.exec(txt))!==null)kandidat.push(m[2]);
-  let semua=[...txt.matchAll(/gid=(\d+)/g)].map(x=>x[1]);
-  kandidat.push(...semua);
- }catch(e){}
- return [...new Set(kandidat)]}
+ let txt=await(await fetch("https://docs.google.com/spreadsheets/d/e/"+PUB_ID+"/pubhtml")).text();
+ let kandidat=["697609223"],m;
+ let re1=/gid[=:"']+(\d+)[\s\S]{0,300}?(HYSTORICAL|HISTORICAL|HISTORY|HISTO\s*A2B)/gi;
+ while((m=re1.exec(txt))!==null)kandidat.push(m[1]);
+ let re2=/(HYSTORICAL|HISTORICAL|HISTORY|HISTO\s*A2B)[\s\S]{0,300}?gid[=:"']+(\d+)/gi;
+ while((m=re2.exec(txt))!==null)kandidat.push(m[2]);
+ let semua=[...txt.matchAll(/gid=(\d+)/g)].map(x=>x[1]);
+ return [...new Set([...kandidat,...semua])]}
 function normHead(s){return String(s||"").toUpperCase().replace(/\s+/g," ").trim()}
 function deteksiHistorical(rows){
  for(let i=0;i<Math.min(rows.length,40);i++){
@@ -360,9 +357,15 @@ async function loadHistorical(){
   let head1=rows[h]||[],head2=rows[h+1]||[];
   let adaSub=head2.join(" ").toUpperCase().replace(/\s+/g," ").includes("PN MODULE")||
              head2.join(" ").toUpperCase().replace(/\s+/g," ").includes("C/N")||
-             head2.join(" ").toUpperCase().replace(/\s+/g," ").includes("SMU");
-  let lebar=Math.max(head1.length,head2.length);HIST_HEAD=[];
-  for(let i=0;i<lebar;i++)HIST_HEAD[i]=normHead(head1[i])||normHead(head2[i]);
+             head2.join(" ").toUpperCase().replace(/\s+/g," ").includes("SMU")||
+             head2.join(" ").toUpperCase().replace(/\s+/g," ").includes("MODEL");
+  let lebar=Math.max(head1.length,head2.length);
+  HIST_HEAD=[];HIST_HEAD2=[];
+  for(let i=0;i<lebar;i++){
+   let h1=normHead(head1[i]),h2=normHead(head2[i]);
+   HIST_HEAD[i]=h2||h1;
+   HIST_HEAD2[i]=normHead((h1+" "+h2).trim());
+  }
   HIST_ROWS=rows.slice(h+(adaSub?2:1)).filter(r=>r.join("").trim()!=="");
   histLoaded=true;histDebug="GID "+gid+" ("+HIST_ROWS.length+" baris)";
   let idx=HIST_HEAD.findIndex(x=>x==="C/N"||x.includes("C/N"));
@@ -373,13 +376,26 @@ async function loadHistorical(){
  return false}
 function kolomHist(...nama){
  for(let n of nama){let i=HIST_HEAD.findIndex(x=>x===n);if(i>=0)return i}
+ for(let n of nama){let i=HIST_HEAD2.findIndex(x=>x===n);if(i>=0)return i}
  for(let n of nama){let i=HIST_HEAD.findIndex(x=>x.includes(n));if(i>=0)return i}
+ for(let n of nama){let i=HIST_HEAD2.findIndex(x=>x.includes(n));if(i>=0)return i}
  return -1}
 function renderHistorical(){
  let q=document.getElementById("fSearch").value.toUpperCase().trim();
+ let idxModel=kolomHist("MODEL");
+ let idxCn=kolomHist("C/N");
+ if(idxModel<0&&idxCn>0)idxModel=idxCn-1;
+ let idxHmSmu=kolomHist("HM UPDATE SMU");
+ if(idxHmSmu<0){
+  let idxComp=kolomHist("COMPONENT");
+  if(idxComp>=2)idxHmSmu=idxComp-2;
+  else idxHmSmu=kolomHist("SMU");
+ }
+ let idxHmDate=kolomHist("HM UPDATE DATE");
+ if(idxHmDate<0&&idxHmSmu>=0)idxHmDate=idxHmSmu+1;
  let kolom=[kolomHist("PIT"),kolomHist("SECTION"),kolomHist("NO"),
-  kolomHist("MODEL"),kolomHist("C/N"),kolomHist("CATEGORY"),
-  kolomHist("SMU"),kolomHist("DATE"),kolomHist("COMPONENT"),
+  idxModel,idxCn,kolomHist("CATEGORY"),
+  idxHmSmu,idxHmDate,kolomHist("COMPONENT"),
   kolomHist("PN MODULE"),kolomHist("PN RNI"),kolomHist("ORIGINAL"),
   kolomHist("AFTER OVH"),kolomHist("CATEGORI"),kolomHist("PROGRESS"),
   -1,-1,kolomHist("LIFETIME ON GOING","LIFETIME"),
