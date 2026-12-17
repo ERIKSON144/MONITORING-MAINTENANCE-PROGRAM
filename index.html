@@ -96,7 +96,7 @@ td.clickable:hover{background:#e6f2ff}
 <tr>
 <th rowspan="2">PIT</th><th rowspan="2">SECTION</th><th rowspan="2">NO</th>
 <th colspan="2">EQUIPMENT</th><th rowspan="2">CATEGORY</th>
-<th colspan="2">HM UPDATE</th><th rowspan="2">COMPONENT</th>
+<th colspan="2">HM UPDATE</th><th rowspan="2">COMPONENT - KLIK UNTUK LIHAT PART</th>
 <th rowspan="2">ORIGINAL</th>
 <th rowspan="2">AFTER OVH</th>
 <th rowspan="2">CATEGORI</th><th rowspan="2">PROGRESS</th>
@@ -286,36 +286,63 @@ function fillModelFilter(){let sel=document.getElementById("fModel"),cur=sel.val
  sel.innerHTML='<option value="ALL">SEMUA MODEL</option>'+
   models.map(m=>`<option value="${m}">${m}</option>`).join("");
  sel.value=models.includes(cur)?cur:"ALL"}
-function openPart(idx){let r=ALL_DATA[idx];if(!r)return;
- let mp=getMasterPart(r.MODEL,r.COMPONENT);
+function renderPartModalContent(meta){
+ let mp=getMasterPart(meta.MODEL,meta.COMPONENT);
+ let cnSap=getCnSap(meta.CN);
  document.getElementById("partTitle").innerText=
-  "DETAIL PART - "+r.COMPONENT+" | UNIT "+r.CN+" (CN SAP: "+r.CN_SAP+") ("+r.MODEL+")";
+  "DETAIL PART - "+meta.COMPONENT+" | UNIT "+meta.CN+" (CN SAP: "+cnSap+") ("+meta.MODEL+")";
  document.getElementById("partSub").innerText=
-  "COMPONENT: "+r.COMPONENT+" | UNIT: "+r.CN+" | CN SAP: "+r.CN_SAP+
-  " | MODEL: "+r.MODEL+" | PIT: "+r.PIT+" | SECTION: "+r.SECTION+" | MONTH: "+r.MONTH;
+  "COMPONENT: "+meta.COMPONENT+" | UNIT: "+meta.CN+" | CN SAP: "+cnSap+
+  " | MODEL: "+meta.MODEL+" | PIT: "+meta.PIT+" | SECTION: "+meta.SECTION+" | MONTH: "+meta.MONTH;
  let rows=[];
  if(mp){if(mp.PN_PCR)rows.push({PART_NO:mp.PN_PCR,SUMBER:"PN PCR",PCS:"1"});
         if(mp.PN_RNI)rows.push({PART_NO:mp.PN_RNI,SUMBER:"PN RNI",PCS:"1"})}
- if(!rows.length&&r.PART_LIST.length)rows=r.PART_LIST;
+ if(!rows.length&&meta.PART_LIST&&meta.PART_LIST.length)rows=meta.PART_LIST;
  if(!rows.length)rows=[{PART_NO:"-",SUMBER:"-",PCS:"1"}];
- rows.forEach(row=>{let f=(r.PART_LIST||[]).find(p=>
+ rows.forEach(row=>{let f=(meta.PART_LIST||[]).find(p=>
   p.PART_NO.toUpperCase()===row.PART_NO.toUpperCase());if(f)row.PCS=f.PCS});
  let total=0;
  document.getElementById("partBody").innerHTML=rows.map(p=>{
   let z=findZMMR01ByPartNumber(p.PART_NO);total+=parseInt(p.PCS)||1;
   let badge=p.SUMBER==="PN PCR"?'<span class="badge-pcr">PN PCR</span>':
             p.SUMBER==="PN RNI"?'<span class="badge-rni">PN RNI</span>':"-";
-  return `<tr><td>${r.NO}</td><td><b>${r.CN}</b><br>${r.MODEL}</td>
-  <td><span class="badge-sap">${r.CN_SAP}</span></td>
-  <td class="left"><b>${r.COMPONENT}</b></td><td><b>${p.PART_NO}</b></td><td>${badge}</td>
+  return `<tr><td>${meta.NO}</td><td><b>${meta.CN}</b><br>${meta.MODEL}</td>
+  <td><span class="badge-sap">${cnSap}</span></td>
+  <td class="left"><b>${meta.COMPONENT}</b></td><td><b>${p.PART_NO}</b></td><td>${badge}</td>
   <td style="font-weight:bold;background:#ffe600">${p.PCS} PCS</td>
   <td><b>${z.KODE||"-"}</b></td><td class="left">${z.NAMA||"-"}</td>
   <td>${z.MO||"-"}</td><td>${z.PR||"-"}</td><td>${z.PO||"-"}</td>
   <td>${z.GR||"-"}</td><td>${z.GI||"-"}</td></tr>`}).join("");
  document.getElementById("partTotal").innerText=
-  "TOTAL: "+rows.length+" PART NUMBER | "+total+" PCS | CN SAP: "+r.CN_SAP+
+  "TOTAL: "+rows.length+" PART NUMBER | "+total+" PCS | CN SAP: "+cnSap+
   " | PART NUMBER: "+rows.map(x=>x.PART_NO).join(" / ");
- document.getElementById("partModal").style.display="block"}
+ document.getElementById("partModal").style.display="block";
+}
+function openPart(idx){let r=ALL_DATA[idx];if(!r)return;
+ renderPartModalContent(r);
+}
+function openHistPart(rowIdx){
+ let r=HIST_ROWS[rowIdx];if(!r)return;
+ let idxPit=kolomHist("PIT"),idxSec=kolomHist("SECTION"),idxNo=kolomHist("NO");
+ let idxModel=kolomHist("MODEL"),idxCn=kolomHist("C/N"),idxComp=kolomHist("COMPONENT");
+ if(idxModel<0&&idxCn>0)idxModel=idxCn-1;
+ let cnVal=idxCn>=0?(r[idxCn]||""):"";
+ let mInfo=MASTER_MAP[String(cnVal).toUpperCase().trim()]||{};
+ let planMatch=ALL_DATA.find(item=>
+  String(item.CN||"").toUpperCase().trim()===String(cnVal).toUpperCase().trim()&&
+  String(item.COMPONENT||"").toUpperCase().trim()===String(idxComp>=0?(r[idxComp]||""):"").toUpperCase().trim()
+ );
+ renderPartModalContent({
+  NO:idxNo>=0?(r[idxNo]||""):"",
+  PIT:(idxPit>=0?(r[idxPit]||""):mInfo.PIT_MASTER||""),
+  MODEL:idxModel>=0?(r[idxModel]||""):"",
+  CN:cnVal,
+  SECTION:(idxSec>=0?(r[idxSec]||""):mInfo.SECTION||""),
+  COMPONENT:idxComp>=0?(r[idxComp]||""):"",
+  MONTH:planMatch?planMatch.MONTH:"-",
+  PART_LIST:planMatch?planMatch.PART_LIST:[]
+ });
+}
 function closePart(){document.getElementById("partModal").style.display="none"}
 function render(){if(mode==="HIST")return;
  let q=document.getElementById("fSearch").value.toUpperCase().trim(),
@@ -434,7 +461,7 @@ function renderHistorical(){
   kolomHist("%LIFETIME","% LIFETIME"),kolomHist("OVERDUE"),
   kolomHist("RESULT PAP","RESULT")];
  if(kolom[15]>=2){kolom[13]=kolom[15]-2;kolom[14]=kolom[15]-1}
- let data=HIST_ROWS.filter(r=>{
+ let data=HIST_ROWS.map((r,rawIdx)=>({r,rawIdx})).filter(({r})=>{
   if(filterLife80Only&&!isHist80Up(r))return false;
   return !q||r.join(" ").toUpperCase().includes(q);
  });
@@ -450,12 +477,13 @@ function renderHistorical(){
  function appendBatch(){
   if(token!==histRenderToken||mode!=="HIST")return;
   let slice=data.slice(pos,pos+batchSize);
-  let html=slice.map(r=>"<tr>"+
+  let html=slice.map(({r,rawIdx})=>"<tr>"+
    kolom.map((idx,ke)=>{let v=idx>=0?(r[idx]||""):"";
+    if(ke===8)return `<td class="left clickable" onclick="openHistPart(${rawIdx})">${v} 🔍</td>`;
     if(ke===17&&String(v).toUpperCase().includes("OVERDUE"))
      return `<td class="overdue">${v}</td>`;
     if(ke===16)return `<td class="pct">${v}</td>`;
-    if(ke===5||ke===8)return `<td class="left">${v}</td>`;
+    if(ke===5)return `<td class="left">${v}</td>`;
     return `<td>${v}</td>`}).join("")+"</tr>").join("");
   tbody.insertAdjacentHTML("beforeend",html);
   pos+=batchSize;
