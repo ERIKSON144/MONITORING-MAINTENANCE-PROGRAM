@@ -136,7 +136,7 @@ const HIST_A2B_CSV=csvUrl("697609223");
 const GR_COL=22, GI_COL=24;
 let ALL_DATA=[],MASTER_MAP={},ZMMR01_MAP={},ZMMR01_LIST=[],MASTER_PART_MAP={},MAINTP_MAP={};
 let curPIT="ALL",curMonth="ALL",curSec="ALL",filterPartPcrOnly=false,mode="PLAN";
-let HIST_ROWS=[],HIST_HEAD=[],HIST_HEAD2=[],histLoaded=false,histDebug="belum dicoba";
+let HIST_ROWS=[],HIST_HEAD=[],HIST_HEAD_FULL=[],histLoaded=false,histDebug="belum dicoba";
 
 function parseCSV(text){
  if(!text||text.includes("Maaf")||text.includes("<html"))throw new Error("BELUM PUBLISH");
@@ -335,7 +335,7 @@ async function cariGidHistorical(){
 function normHead(s){return String(s||"").toUpperCase().replace(/\s+/g," ").trim()}
 function deteksiHistorical(rows){
  for(let i=0;i<Math.min(rows.length,40);i++){
-  let g=((rows[i]||[]).join(" ")+" "+(rows[i+1]||[]).join(" "))
+  let g=((rows[i]||[]).join(" ")+" "+(rows[i+1]||[]).join(" ")+" "+(rows[i+2]||[]).join(" "))
         .toUpperCase().replace(/\s+/g," ");
   if(g.includes("COMPONENT")&&(g.includes("PN MODULE")||g.includes("HM UPDATE")||g.includes("LAST REPLACE")||g.includes("OVERDUE")))
    return i}
@@ -354,19 +354,31 @@ async function loadHistorical(){
   if(!txt||txt.includes("<html")||txt.includes("Maaf")){catatan.push(gid+":belum publish/html");continue}
   let rows=parseCSV(txt),h=deteksiHistorical(rows);
   if(h<0){catatan.push(gid+":header tidak cocok ("+rows.length+" baris)");continue}
-  let head1=rows[h]||[],head2=rows[h+1]||[];
-  let adaSub=head2.join(" ").toUpperCase().replace(/\s+/g," ").includes("PN MODULE")||
-             head2.join(" ").toUpperCase().replace(/\s+/g," ").includes("C/N")||
-             head2.join(" ").toUpperCase().replace(/\s+/g," ").includes("SMU")||
-             head2.join(" ").toUpperCase().replace(/\s+/g," ").includes("MODEL");
-  let lebar=Math.max(head1.length,head2.length);
-  HIST_HEAD=[];HIST_HEAD2=[];
+  let head1=rows[h]||[],head2=rows[h+1]||[],head3=rows[h+2]||[];
+  let lebar=Math.max(head1.length,head2.length,head3.length);
+  HIST_HEAD=[];HIST_HEAD_FULL=[];
+  let groupName="";
   for(let i=0;i<lebar;i++){
-   let h1=normHead(head1[i]),h2=normHead(head2[i]);
-   HIST_HEAD[i]=h2||h1;
-   HIST_HEAD2[i]=normHead((h1+" "+h2).trim());
+   let g1=normHead(head1[i]);
+   if(g1)groupName=g1;
+   let h2=normHead(head2[i]),h3=normHead(head3[i]);
+   let label=h3||h2||g1;
+   HIST_HEAD[i]=label;
+   HIST_HEAD_FULL[i]=normHead((groupName+" "+h2+" "+h3).trim());
   }
-  HIST_ROWS=rows.slice(h+(adaSub?2:1)).filter(r=>r.join("").trim()!=="");
+  let offset=1;
+  if(head2.join(" ").toUpperCase().replace(/\s+/g," ").includes("MODEL")||
+     head2.join(" ").toUpperCase().replace(/\s+/g," ").includes("C/N")||
+     head2.join(" ").toUpperCase().replace(/\s+/g," ").includes("SMU"))offset=2;
+  if(head3.join(" ").toUpperCase().replace(/\s+/g," ").includes("PN MODULE")||
+     head3.join(" ").toUpperCase().replace(/\s+/g," ").includes("PN RNI"))offset=3;
+  HIST_ROWS=rows.slice(h+offset).filter(r=>{
+   let joined=r.join("").trim();
+   if(!joined)return false;
+   let upper=r.join(" ").toUpperCase();
+   if(upper.includes("COMPONENT")&&upper.includes("ORIGINAL"))return false;
+   return true;
+  });
   histLoaded=true;histDebug="GID "+gid+" ("+HIST_ROWS.length+" baris)";
   let idx=HIST_HEAD.findIndex(x=>x==="C/N"||x.includes("C/N"));
   if(idx>=0)document.getElementById("cHist").innerText=
@@ -376,9 +388,9 @@ async function loadHistorical(){
  return false}
 function kolomHist(...nama){
  for(let n of nama){let i=HIST_HEAD.findIndex(x=>x===n);if(i>=0)return i}
- for(let n of nama){let i=HIST_HEAD2.findIndex(x=>x===n);if(i>=0)return i}
+ for(let n of nama){let i=HIST_HEAD_FULL.findIndex(x=>x===n);if(i>=0)return i}
  for(let n of nama){let i=HIST_HEAD.findIndex(x=>x.includes(n));if(i>=0)return i}
- for(let n of nama){let i=HIST_HEAD2.findIndex(x=>x.includes(n));if(i>=0)return i}
+ for(let n of nama){let i=HIST_HEAD_FULL.findIndex(x=>x.includes(n));if(i>=0)return i}
  return -1}
 function renderHistorical(){
  let q=document.getElementById("fSearch").value.toUpperCase().trim();
@@ -388,7 +400,7 @@ function renderHistorical(){
  let idxHmSmu=kolomHist("HM UPDATE SMU");
  if(idxHmSmu<0){
   let idxComp=kolomHist("COMPONENT");
-  if(idxComp>=2)idxHmSmu=idxComp-2;
+  if(idxComp>=3)idxHmSmu=idxComp-3;
   else idxHmSmu=kolomHist("SMU");
  }
  let idxHmDate=kolomHist("HM UPDATE DATE");
@@ -450,3 +462,4 @@ window.addEventListener("load",syncSheet);
 </script>
 </body>
 </html>
+```[cite: 4]
