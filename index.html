@@ -136,7 +136,7 @@ const HIST_A2B_CSV=csvUrl("697609223");
 const GR_COL=22, GI_COL=24;
 let ALL_DATA=[],MASTER_MAP={},ZMMR01_MAP={},ZMMR01_LIST=[],MASTER_PART_MAP={},MAINTP_MAP={};
 let curPIT="ALL",curMonth="ALL",curSec="ALL",filterPartPcrOnly=false,mode="PLAN";
-let HIST_ROWS=[],HIST_HEAD=[],histLoaded=false;
+let HIST_ROWS=[],HIST_HEAD=[],histLoaded=false,histDebug="belum dicoba";
 
 function parseCSV(text){
  if(!text||text.includes("Maaf")||text.includes("<html"))throw new Error("BELUM PUBLISH");
@@ -324,14 +324,17 @@ function render(){if(mode==="HIST")return;
 
 /* ===== HISTORICAL UNIT - BENTUK SEPERTI FOTO ===== */
 async function cariGidHistorical(){
- let txt=await(await fetch("https://docs.google.com/spreadsheets/d/e/"+PUB_ID+"/pubhtml")).text();
- let kandidat=["697609223"],m;
- let re1=/gid[=:"']+(\d+)[\s\S]{0,300}?(HYSTORICAL|HISTORICAL|HISTORY|HISTO\s*A2B)/gi;
- while((m=re1.exec(txt))!==null)kandidat.push(m[1]);
- let re2=/(HYSTORICAL|HISTORICAL|HISTORY|HISTO\s*A2B)[\s\S]{0,300}?gid[=:"']+(\d+)/gi;
- while((m=re2.exec(txt))!==null)kandidat.push(m[2]);
- let semua=[...txt.matchAll(/gid=(\d+)/g)].map(x=>x[1]);
- return [...new Set([...kandidat,...semua])]}
+ let kandidat=["697609223"];
+ try{
+  let txt=await(await fetch("https://docs.google.com/spreadsheets/d/e/"+PUB_ID+"/pubhtml")).text();
+  let m,re1=/gid[=:"']+(\d+)[\s\S]{0,300}?(HYSTORICAL|HISTORICAL|HISTORY|HISTO\s*A2B)/gi;
+  while((m=re1.exec(txt))!==null)kandidat.push(m[1]);
+  let re2=/(HYSTORICAL|HISTORICAL|HISTORY|HISTO\s*A2B)[\s\S]{0,300}?gid[=:"']+(\d+)/gi;
+  while((m=re2.exec(txt))!==null)kandidat.push(m[2]);
+  let semua=[...txt.matchAll(/gid=(\d+)/g)].map(x=>x[1]);
+  kandidat.push(...semua);
+ }catch(e){}
+ return [...new Set(kandidat)]}
 function normHead(s){return String(s||"").toUpperCase().replace(/\s+/g," ").trim()}
 function deteksiHistorical(rows){
  for(let i=0;i<Math.min(rows.length,40);i++){
@@ -346,10 +349,14 @@ async function loadHistorical(){
   '<tr><td colspan="21" style="text-align:center">Memuat Historical Unit...</td></tr>';
  let gids=[];try{gids=await cariGidHistorical()}catch(e){}
  gids=[...new Set(["697609223",...gids,"0","112216743","1539168799","368450059","1067771967"])];
+ let catatan=[];
  for(let gid of gids){try{
-  let txt=await(await fetch(csvUrl(gid))).text();
-  if(!txt||txt.includes("<html"))continue;
-  let rows=parseCSV(txt),h=deteksiHistorical(rows);if(h<0)continue;
+  let res=await fetch(csvUrl(gid));
+  if(!res.ok){catatan.push(gid+":HTTP "+res.status);continue}
+  let txt=await res.text();
+  if(!txt||txt.includes("<html")||txt.includes("Maaf")){catatan.push(gid+":belum publish/html");continue}
+  let rows=parseCSV(txt),h=deteksiHistorical(rows);
+  if(h<0){catatan.push(gid+":header tidak cocok ("+rows.length+" baris)");continue}
   let head1=rows[h]||[],head2=rows[h+1]||[];
   let adaSub=head2.join(" ").toUpperCase().replace(/\s+/g," ").includes("PN MODULE")||
              head2.join(" ").toUpperCase().replace(/\s+/g," ").includes("C/N")||
@@ -357,11 +364,12 @@ async function loadHistorical(){
   let lebar=Math.max(head1.length,head2.length);HIST_HEAD=[];
   for(let i=0;i<lebar;i++)HIST_HEAD[i]=normHead(head1[i])||normHead(head2[i]);
   HIST_ROWS=rows.slice(h+(adaSub?2:1)).filter(r=>r.join("").trim()!=="");
-  histLoaded=true;
-  let idx=HIST_HEAD.findIndex(x=>x==="C/N");
+  histLoaded=true;histDebug="GID "+gid+" ("+HIST_ROWS.length+" baris)";
+  let idx=HIST_HEAD.findIndex(x=>x==="C/N"||x.includes("C/N"));
   if(idx>=0)document.getElementById("cHist").innerText=
    new Set(HIST_ROWS.map(r=>r[idx]).filter(Boolean)).size;
-  return true}catch(e){}}
+  return true}catch(e){catatan.push(gid+":"+e.message)}}
+ histDebug=catatan.slice(0,4).join(" | ")||"gagal fetch";
  return false}
 function kolomHist(...nama){
  for(let n of nama){let i=HIST_HEAD.findIndex(x=>x===n);if(i>=0)return i}
@@ -393,7 +401,7 @@ async function showHistorical(){mode="HIST";filterPartPcrOnly=false;setActive("b
  document.getElementById("wrapHist").style.display="block";
  if(await loadHistorical())renderHistorical();
  else document.getElementById("histBody").innerHTML=
-  '<tr><td colspan="21" style="text-align:center">Tab Historical belum ketemu. Pastikan Publish to web pilih Entire Document.</td></tr>'}
+  '<tr><td colspan="21" style="text-align:center">Tab Historical belum ketemu. Pastikan Publish to web pilih Entire Document. ('+histDebug+')</td></tr>'}
 
 async function syncSheet(){
  document.getElementById("status").innerText="Sedang narik Planning + Master...";
@@ -426,4 +434,3 @@ window.addEventListener("load",syncSheet);
 </script>
 </body>
 </html>
-```[cite: 1, 2]
