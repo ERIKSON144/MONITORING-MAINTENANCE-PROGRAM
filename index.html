@@ -41,6 +41,12 @@ td.clickable:hover{background:#e6f2ff}
 .badge-pcr{background:#ffcc00;padding:2px 6px;border-radius:4px;font-weight:bold}
 .badge-rni{background:#a8e063;padding:2px 6px;border-radius:4px;font-weight:bold}
 .badge-sap{background:#d9e8ff;padding:2px 6px;border-radius:4px;font-weight:bold}
+.hist-table th{background:#c00000;color:#fff;font-size:12px}
+.hist-table th.blue{background:#0a2a5e}
+.hist-table th.date{background:#c6efce;color:#000}
+.hist-table tbody tr:nth-child(even) td{background:#d9d9d9}
+.hist-table td.overdue{background:#ff0000!important;color:#000;font-weight:bold}
+.hist-table td.pct{font-weight:bold}
 </style>
 </head>
 <body>
@@ -85,9 +91,27 @@ td.clickable:hover{background:#e6f2ff}
 </div>
 
 <div class="wrap" id="wrapHist" style="display:none">
-<table>
-<thead id="histHead"></thead>
-<tbody id="histBody"><tr><td style="text-align:center">Klik HISTORICAL UNIT untuk memuat data...</td></tr></tbody>
+<table class="hist-table">
+<thead>
+<tr>
+<th rowspan="2">PIT</th><th rowspan="2">SECTION</th><th rowspan="2">NO</th>
+<th colspan="2">EQUIPMENT</th><th rowspan="2">CATEGORY</th>
+<th colspan="2">HM UPDATE</th><th rowspan="2">COMPONENT</th>
+<th rowspan="2">PN MODULE</th><th rowspan="2">PN RNI</th>
+<th rowspan="2">ORIGINAL</th><th rowspan="2">AFTER OVH</th>
+<th rowspan="2">CATEGORI</th><th rowspan="2">PROGRESS</th>
+<th colspan="2" class="blue">LAST REPLACE</th>
+<th rowspan="2" class="blue">LIFETIME<br>ON GOING</th>
+<th rowspan="2" class="blue">%LIFETIME</th>
+<th rowspan="2" class="blue">OVERDUE</th>
+<th rowspan="2" class="blue">RESULT PAP</th>
+</tr>
+<tr>
+<th>MODEL</th><th>C/N</th><th>SMU</th><th class="date">DATE</th>
+<th class="blue">SMU</th><th class="blue">DATE</th>
+</tr>
+</thead>
+<tbody id="histBody"><tr><td colspan="21" style="text-align:center">Klik HISTORICAL UNIT untuk memuat data...</td></tr></tbody>
 </table>
 </div>
 
@@ -111,9 +135,8 @@ const ZMMR01_CSV=csvUrl("368450059"), MASTER_PART_CSV=csvUrl("1067771967");
 const GR_COL=22, GI_COL=24;
 let ALL_DATA=[],MASTER_MAP={},ZMMR01_MAP={},ZMMR01_LIST=[],MASTER_PART_MAP={},MAINTP_MAP={};
 let curPIT="ALL",curMonth="ALL",curSec="ALL",filterPartPcrOnly=false,mode="PLAN";
-let HIST_ROWS=[],HIST_HEAD=[],histLoaded=false,HIST_DEBUG="";
+let HIST_ROWS=[],HIST_HEAD=[],histLoaded=false;
 
-function bersih(s){return String(s||"").replace(/\s+/g," ").trim().toUpperCase()}
 function parseCSV(text){
  if(!text||text.includes("Maaf")||text.includes("<html"))throw new Error("BELUM PUBLISH");
  let rows=[],row=[],cur="",inQ=false;
@@ -298,59 +321,77 @@ function render(){if(mode==="HIST")return;
   <td class="left">${r.REMARKS}</td></tr>`}).join("")||
   '<tr><td colspan="19" style="text-align:center">Tidak ada data. Klik RESET.</td></tr>'}
 
-/* ===== HISTORICAL UNIT V4 ===== */
+/* ===== HISTORICAL UNIT - BENTUK SEPERTI FOTO ===== */
 async function cariGidHistorical(){
- let gids=["0","112216743","1539168799","368450059","1067771967"];
- try{
-  let txt=await(await fetch("https://docs.google.com/spreadsheets/d/e/"+PUB_ID+"/pubhtml")).text();
-  let dariPublish=[...txt.matchAll(/gid[=:"']+(\d+)/g)].map(x=>x[1]);
-  gids=[...dariPublish,...gids];
- }catch(e){}
- return [...new Set(gids)]}
+ let txt=await(await fetch("https://docs.google.com/spreadsheets/d/e/"+PUB_ID+"/pubhtml")).text();
+ let kandidat=[],m;
+ let re1=/gid[=:"']+(\d+)[\s\S]{0,300}?(HYSTORICAL|HISTORICAL|HISTORY)/gi;
+ while((m=re1.exec(txt))!==null)kandidat.push(m[1]);
+ let re2=/(HYSTORICAL|HISTORICAL|HISTORY)[\s\S]{0,300}?gid[=:"']+(\d+)/gi;
+ while((m=re2.exec(txt))!==null)kandidat.push(m[2]);
+ let semua=[...txt.matchAll(/gid=(\d+)/g)].map(x=>x[1]);
+ return [...new Set([...kandidat,...semua])]}
+function normHead(s){return String(s||"").toUpperCase().replace(/\s+/g," ").trim()}
 function deteksiHistorical(rows){
- for(let i=0;i<Math.min(rows.length,100);i++){
-  let g=(rows[i]||[]).map(bersih).join(" | ");
-  let skor=0;
-  ["COMPONENT","PN MODULE","PN RNI","HM UPDATE","LAST REPLACE","LIFETIME","OVERDUE","EWH","PROGRESS"]
-   .forEach(k=>{if(g.includes(k))skor++});
-  if(g.includes("COMPONENT")&&skor>=3)return i}
+ for(let i=0;i<Math.min(rows.length,40);i++){
+  let g=((rows[i]||[]).join(" ")+" "+(rows[i+1]||[]).join(" "))
+        .toUpperCase().replace(/\s+/g," ");
+  if(g.includes("COMPONENT")&&g.includes("PN MODULE")&&
+    (g.includes("HM UPDATE")||g.includes("LAST REPLACE")||g.includes("OVERDUE")))
+   return i}
  return -1}
 async function loadHistorical(){
  if(histLoaded)return true;
  document.getElementById("histBody").innerHTML=
-  '<tr><td style="text-align:center">Memuat Historical Unit, mencoba semua tab...</td></tr>';
- let gids=await cariGidHistorical();HIST_DEBUG="GID dicoba: "+gids.join(", ");
+  '<tr><td colspan="21" style="text-align:center">Memuat Historical Unit...</td></tr>';
+ let gids=[];try{gids=await cariGidHistorical()}catch(e){}
+ gids=[...new Set([...gids,"0","112216743","1539168799","368450059","1067771967"])];
  for(let gid of gids){try{
   let txt=await(await fetch(csvUrl(gid))).text();
   if(!txt||txt.includes("<html"))continue;
   let rows=parseCSV(txt),h=deteksiHistorical(rows);if(h<0)continue;
-  HIST_HEAD=rows[h].map(x=>bersih(x));
-  HIST_ROWS=rows.slice(h+1).filter(r=>r.join("").trim()!=="");
+  let head1=rows[h]||[],head2=rows[h+1]||[];
+  let adaSub=head2.join(" ").toUpperCase().replace(/\s+/g," ").includes("PN MODULE");
+  let lebar=Math.max(head1.length,head2.length);HIST_HEAD=[];
+  for(let i=0;i<lebar;i++)HIST_HEAD[i]=normHead(head1[i])||normHead(head2[i]);
+  HIST_ROWS=rows.slice(h+(adaSub?2:1)).filter(r=>r.join("").trim()!=="");
   histLoaded=true;
   let idx=HIST_HEAD.findIndex(x=>x==="C/N");
   if(idx>=0)document.getElementById("cHist").innerText=
    new Set(HIST_ROWS.map(r=>r[idx]).filter(Boolean)).size;
   return true}catch(e){}}
  return false}
+function kolomHist(...nama){
+ for(let n of nama){let i=HIST_HEAD.findIndex(x=>x===n);if(i>=0)return i}
+ for(let n of nama){let i=HIST_HEAD.findIndex(x=>x.includes(n));if(i>=0)return i}
+ return -1}
 function renderHistorical(){
  let q=document.getElementById("fSearch").value.toUpperCase().trim();
- let kolom=HIST_HEAD.map((h,i)=>({h,i})).filter(x=>x.h);
- document.getElementById("histHead").innerHTML=
-  "<tr>"+kolom.map(x=>`<th>${x.h}</th>`).join("")+"</tr>";
- let data=HIST_ROWS.filter(r=>!q||
-  kolom.map(x=>r[x.i]||"").join(" ").toUpperCase().includes(q));
+ let kolom=[kolomHist("PIT"),kolomHist("SECTION"),kolomHist("NO"),
+  kolomHist("MODEL"),kolomHist("C/N"),kolomHist("CATEGORY"),
+  kolomHist("SMU"),kolomHist("DATE"),kolomHist("COMPONENT"),
+  kolomHist("PN MODULE"),kolomHist("PN RNI"),kolomHist("ORIGINAL"),
+  kolomHist("AFTER OVH"),kolomHist("CATEGORI"),kolomHist("PROGRESS"),
+  -1,-1,kolomHist("LIFETIME ON GOING","LIFETIME"),
+  kolomHist("%LIFETIME","% LIFETIME"),kolomHist("OVERDUE"),
+  kolomHist("RESULT PAP","RESULT")];
+ if(kolom[17]>=2){kolom[15]=kolom[17]-2;kolom[16]=kolom[17]-1}
+ let data=HIST_ROWS.filter(r=>!q||r.join(" ").toUpperCase().includes(q));
  document.getElementById("histBody").innerHTML=data.map(r=>"<tr>"+
-  kolom.map(x=>`<td${/MODEL|CATEGORY|COMPONENT|PROGRESS/.test(x.h)?' class="left"':""}>${bersih(r[x.i])||"-"}</td>`).join("")+
-  "</tr>").join("")||
-  `<tr><td colspan="${kolom.length}" style="text-align:center">Data Historical tidak ditemukan.</td></tr>`;
+  kolom.map((idx,ke)=>{let v=idx>=0?(r[idx]||""):"";
+   if(ke===19&&String(v).toUpperCase().includes("OVERDUE"))
+    return `<td class="overdue">${v}</td>`;
+   if(ke===18)return `<td class="pct">${v}</td>`;
+   if(ke===5||ke===8)return `<td class="left">${v}</td>`;
+   return `<td>${v}</td>`}).join("")+"</tr>").join("")||
+  '<tr><td colspan="21" style="text-align:center">Data Historical tidak ditemukan.</td></tr>';
  document.getElementById("topCount").innerText=data.length+" HISTORICAL COMPONENT"}
 async function showHistorical(){mode="HIST";filterPartPcrOnly=false;setActive("boxHist");
  document.getElementById("wrapPlan").style.display="none";
  document.getElementById("wrapHist").style.display="block";
  if(await loadHistorical())renderHistorical();
  else document.getElementById("histBody").innerHTML=
-  '<tr><td style="text-align:left">Tab Historical belum ketemu.<br>'+HIST_DEBUG+
-  '<br>Pastikan Publish to web pilih Entire Document, bukan satu sheet saja.</td></tr>'}
+  '<tr><td colspan="21" style="text-align:center">Tab Historical belum ketemu. Pastikan Publish to web pilih Entire Document.</td></tr>'}
 
 async function syncSheet(){
  document.getElementById("status").innerText="Sedang narik Planning + Master...";
