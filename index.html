@@ -44,6 +44,7 @@ td.clickable:hover{background:#e6f2ff}
 .part-sheet-table th{background:#00b0f0;color:#fff;font-size:12px}
 .part-sheet-table td.pcs-cell{font-weight:bold;background:#ffe600;color:#000}
 .part-sheet-table td.unit-cell{line-height:1.25}
+.modal table td.pn-cell,.part-sheet-table td.pn-cell{font-weight:bold;white-space:nowrap}
 .hist-table th{background:#c00000;color:#fff;font-size:12px}
 .hist-table th.blue{background:#0a2a5e}
 .hist-table th.date{background:#c6efce;color:#000}
@@ -55,7 +56,7 @@ td.clickable:hover{background:#e6f2ff}
 <body>
 <div class="header">
 <h1>MONITORING <span>MAINTENANCE PROGRAM - HISTORICAL V4</span></h1>
-<p>HYSTORICAL COMPONENT A2B SUPPORT MHU PROJECT | SECTION DARI MASTER AD + PIT DARI AE | CN SAP DARI MAINTP KOLOM X (KUNCI KOLOM U = C/N) | PART NUMBER DARI MASTER PART: C = PN PCR, D = PN RNI (2 BARIS) | KODE MATERIAL + NAMA PART + MO + PR + PO + GR + GI DARI ZMMR01, KUNCI PART NUMBER SAJA | KLIK PLAN PCR 5 BULAN = DATA AWAL | KLIK HISTORICAL UNIT = DATA HISTORICAL | KLIK PART PCR = TABEL PART PCR (2 BARIS)</p>
+<p>HYSTORICAL COMPONENT A2B SUPPORT MHU PROJECT | SECTION DARI MASTER AD + PIT DARI AE | CN SAP DARI MAINTP KOLOM X (KUNCI KOLOM U = C/N) | PART NUMBER DARI MASTER PART: C = PN PCR, D = PN RNI (DIPECAH KE BAWAH) | KODE MATERIAL + NAMA PART + MO + PR + PO + GR + GI DARI ZMMR01, KUNCI PART NUMBER SAJA | KLIK PLAN PCR 5 BULAN = DATA AWAL | KLIK HISTORICAL UNIT = DATA HISTORICAL | KLIK PART PCR = TABEL PART PCR</p>
 <p><span class="live">● LIVE - MONITORING MAINTENANCE PROGRAM - V4</span> | <b id="topCount">Memuat...</b></p>
 </div>
 
@@ -63,7 +64,7 @@ td.clickable:hover{background:#e6f2ff}
 <div class="clickable-box" id="boxPlan" onclick="showPlan()"><span class="big" id="cPlan">-</span>PLAN PCR 5 BULAN<span class="small"><br>KLIK UNTUK DATA AWAL</span></div>
 <div class="clickable-box" id="boxHist" onclick="showHistorical()"><span class="big" id="cHist">-</span>HISTORICAL UNIT<span class="small"><br>KLIK UNTUK LIHAT<br>DATA HISTORICAL</span></div>
 <div><span class="big" id="cBacklog">-</span>BACKLOG READY<span class="small"><br>SEMUA BACKLOG</span></div>
-<div class="clickable-box" id="boxPartPcr" onclick="showPartPcrSheet()"><span class="big" id="cPartPcr">-</span>PART PCR<span class="small"><br>KLIK UNTUK TABEL PART PCR<br>(PN PCR & PN RNI - 2 BARIS)</span></div>
+<div class="clickable-box" id="boxPartPcr" onclick="showPartPcrSheet()"><span class="big" id="cPartPcr">-</span>PART PCR<span class="small"><br>KLIK UNTUK TABEL PART PCR<br>(PN PCR & PN RNI - KE BAWAH)</span></div>
 <div class="clickable-box" id="boxLife80" onclick="showLife80()"><span class="big" id="cLife">-</span>LIFETIME UNIT DI ATAS 80%<span class="small"><br>HISTORICAL 80% UP</span></div>
 </div>
 
@@ -215,15 +216,46 @@ function parseZMMR01(text){let rows=parseCSV(text),map={},list=[];
 function findZMMR01ByPartNumber(pn){if(!pn)return{};
  let p=String(pn).toUpperCase().trim();if(!p||p==="-"||p==="0")return{};
  return ZMMR01_MAP[p]||ZMMR01_MAP[p.replace(/[^A-Z0-9]/g,"")]||{}}
-function splitPartCell(cell,sumber){if(!cell)return[];
- if(/^\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4}/.test(String(cell).trim()))return[];
- let out=[];String(cell).split(/\n/).map(s=>s.trim()).filter(Boolean).forEach(line=>{
-  if(/^\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4}/.test(line))return;
-  let parts=line.replace(/PCS|PC|QTY/gi,"").trim().split(/[\s,;|:\-]+/).filter(Boolean);
-  if(!parts.length)return;let partNo=parts[0].replace(/[^0-9A-Za-z-]/g,"");
-  if(partNo.length<6)return;let pcs="1";
-  if(parts[1]){let p=parts[1].replace(/[^0-9]/g,"");if(p)pcs=p}
-  out.push({PART_NO:partNo,SUMBER:sumber,PCS:pcs})});return out}
+
+/* Pecah multi part number + qty (misal: "803303350 1 803175012 1") ke baris-baris terpisah */
+function explodePartList(rawText,sumber){
+ if(!rawText)return[];
+ const text=String(rawText).trim();
+ if(!text||text==="-"||text==="0")return[];
+ if(/^\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4}/.test(text))return[];
+ const chunks=text
+  .split(/[\r\n,;]+/)
+  .flatMap(line=>line.trim().split(/\s{2,}|\s*\|\s*/))
+  .map(s=>s.trim())
+  .filter(Boolean);
+ const items=[];
+ for(const chunk of chunks){
+  const tokens=chunk.replace(/PCS|PC|QTY/gi," ").split(/\s+/).filter(Boolean);
+  let i=0;
+  while(i<tokens.length){
+   const pn=tokens[i].replace(/[^0-9A-Za-z-]/g,"").toUpperCase();
+   let pcs="1";
+   if(tokens[i+1]&&/^\d{1,3}$/.test(tokens[i+1])&&pn.length>=6){
+    pcs=tokens[i+1];
+    i+=2;
+   }else{
+    i+=1;
+   }
+   if(pn.length>=6){
+    items.push({PART_NO:pn,SUMBER:sumber,PCS:pcs});
+   }
+  }
+ }
+ const seen=new Set();
+ return items.filter(it=>{
+  const key=`${sumber}:${it.PART_NO}`;
+  if(seen.has(key))return false;
+  seen.add(key);
+  return true;
+ });
+}
+function splitPartCell(cell,sumber){return explodePartList(cell,sumber)}
+
 function parsePlanning(text){let rows=parseCSV(text),data=[];
  for(let i=9;i<rows.length;i++){let r=rows[i];if(!r||!r.join("").trim())continue;
   if(r.join(" ").toUpperCase().includes("HYSTORICAL"))continue;
@@ -248,23 +280,37 @@ function hitungLifetime(r){let lt=parseFloat(String(r.LIFETIME||"").replace(/[^0
      a=parseFloat(String(r.AFTEROVH||"").replace(/[^0-9.-]/g,""))||0;
  return o===0?"-":((a/o)*100).toFixed(1)+"%"}
 function getPartRowsForItem(meta){
- let mp=getMasterPart(meta.MODEL,meta.COMPONENT);
+ const mp=getMasterPart(meta.MODEL,meta.COMPONENT);
  let rows=[];
  if(mp){
-  if(mp.PN_PCR)rows.push({PART_NO:mp.PN_PCR,SUMBER:"PN PCR",PCS:"1 PCS"});
-  if(mp.PN_RNI)rows.push({PART_NO:mp.PN_RNI,SUMBER:"PN RNI",PCS:"1 PCS"});
+  rows=rows.concat(
+   explodePartList(mp.PN_PCR,"PN PCR"),
+   explodePartList(mp.PN_RNI,"PN RNI")
+  );
  }
  if(!rows.length&&meta.PART_LIST&&meta.PART_LIST.length){
-  rows=meta.PART_LIST.map(p=>({PART_NO:p.PART_NO,SUMBER:p.SUMBER,PCS:(p.PCS||"1")+" PCS"}));
+  meta.PART_LIST.forEach(p=>{
+   const exploded=explodePartList(p.PART_NO,p.SUMBER||"-");
+   if(exploded.length){
+    exploded.forEach(ex=>rows.push({
+     PART_NO:ex.PART_NO,
+     SUMBER:ex.SUMBER,
+     PCS:p.PCS||ex.PCS||"1"
+    }));
+   }else{
+    rows.push({PART_NO:p.PART_NO,SUMBER:p.SUMBER||"-",PCS:p.PCS||"1"});
+   }
+  });
  }
  rows.forEach(row=>{
-  let f=(meta.PART_LIST||[]).find(p=>p.PART_NO.toUpperCase()===row.PART_NO.toUpperCase());
-  if(f)row.PCS=(f.PCS||"1")+" PCS";
+  const f=(meta.PART_LIST||[]).find(p=>p.PART_NO.toUpperCase()===row.PART_NO.toUpperCase());
+  if(f&&f.PCS)row.PCS=f.PCS;
  });
  return rows;
 }
 function isPartPcrLengkap(r){
- let mp=getMasterPart(r.MODEL,r.COMPONENT),pn=mp?mp.PN_PCR:"";
+ let mp=getMasterPart(r.MODEL,r.COMPONENT),pn="";
+ if(mp){let p=explodePartList(mp.PN_PCR,"PN PCR");if(p.length)pn=p[0].PART_NO}
  if(!pn){let f=(r.PART_LIST||[]).find(p=>p.SUMBER==="PN PCR");if(f)pn=f.PART_NO}
  if(!pn||pn==="-")return false;let z=findZMMR01ByPartNumber(pn);
  return !!(z.MO&&z.MO!=="-")}
@@ -361,7 +407,7 @@ function renderPartPcrSheet(){
    rowsOut.push({r,cnSap,p,z});
   });
  });
- document.getElementById("topCount").innerText=rowsOut.length+" BARIS PART PCR (2 BARIS PN PCR / PN RNI)";
+ document.getElementById("topCount").innerText=rowsOut.length+" BARIS PART PCR (DIPECAH KE BAWAH)";
  updateTopCounts();
  let tbody=document.getElementById("partPcrBody");
  if(!rowsOut.length){
@@ -372,14 +418,15 @@ function renderPartPcrSheet(){
  tbody.innerHTML=slice.map(({r,cnSap,p,z})=>{
   let badge=p.SUMBER==="PN PCR"?'<span class="badge-pcr">PN PCR</span>':
             p.SUMBER==="PN RNI"?'<span class="badge-rni">PN RNI</span>':"-";
+  let pcsLabel=String(p.PCS||"1").toUpperCase().includes("PCS")?p.PCS:(p.PCS||"1")+" PCS";
   return `<tr>
    <td>${r.NO}</td>
    <td class="unit-cell"><b>${r.CN}</b><br>${r.MODEL}</td>
    <td><span class="badge-sap">${cnSap}</span></td>
    <td class="left"><b>${r.COMPONENT}</b></td>
-   <td><b>${p.PART_NO}</b></td>
+   <td class="pn-cell">${p.PART_NO}</td>
    <td>${badge}</td>
-   <td class="pcs-cell">${p.PCS}</td>
+   <td class="pcs-cell">${pcsLabel}</td>
    <td><b>${z.KODE||"-"}</b></td>
    <td class="left">${z.NAMA||"-"}</td>
    <td>${z.MO||"-"}</td>
@@ -391,34 +438,40 @@ function renderPartPcrSheet(){
  }).join("")+(rowsOut.length>2000?`<tr><td colspan="14" style="background:#fff3cd;font-weight:bold">Menampilkan 2.000 dari ${rowsOut.length} baris. Gunakan Filter/Search untuk mempersempit.</td></tr>`:"");
 }
 function renderPartModalContent(meta){
- let mp=getMasterPart(meta.MODEL,meta.COMPONENT);
- let cnSap=getCnSap(meta.CN);
+ const cnSap=getCnSap(meta.CN);
  document.getElementById("partTitle").innerText=
   "DETAIL PART - "+meta.COMPONENT+" | UNIT "+meta.CN+" (CN SAP: "+cnSap+") ("+meta.MODEL+")";
  document.getElementById("partSub").innerText=
   "COMPONENT: "+meta.COMPONENT+" | UNIT: "+meta.CN+" | CN SAP: "+cnSap+
   " | MODEL: "+meta.MODEL+" | PIT: "+meta.PIT+" | SECTION: "+meta.SECTION+" | MONTH: "+meta.MONTH;
- let rows=[];
- if(mp){if(mp.PN_PCR)rows.push({PART_NO:mp.PN_PCR,SUMBER:"PN PCR",PCS:"1"});
-        if(mp.PN_RNI)rows.push({PART_NO:mp.PN_RNI,SUMBER:"PN RNI",PCS:"1"})}
- if(!rows.length&&meta.PART_LIST&&meta.PART_LIST.length)rows=meta.PART_LIST;
+ let rows=getPartRowsForItem(meta);
  if(!rows.length)rows=[{PART_NO:"-",SUMBER:"-",PCS:"1"}];
- rows.forEach(row=>{let f=(meta.PART_LIST||[]).find(p=>
-  p.PART_NO.toUpperCase()===row.PART_NO.toUpperCase());if(f)row.PCS=f.PCS});
- let total=0;
+ let totalPcs=0;
  document.getElementById("partBody").innerHTML=rows.map(p=>{
-  let z=findZMMR01ByPartNumber(p.PART_NO);total+=parseInt(p.PCS)||1;
-  let badge=p.SUMBER==="PN PCR"?'<span class="badge-pcr">PN PCR</span>':
-            p.SUMBER==="PN RNI"?'<span class="badge-rni">PN RNI</span>':"-";
-  return `<tr><td>${meta.NO}</td><td><b>${meta.CN}</b><br>${meta.MODEL}</td>
-  <td><span class="badge-sap">${cnSap}</span></td>
-  <td class="left"><b>${meta.COMPONENT}</b></td><td><b>${p.PART_NO}</b></td><td>${badge}</td>
-  <td style="font-weight:bold;background:#ffe600">${p.PCS} PCS</td>
-  <td><b>${z.KODE||"-"}</b></td><td class="left">${z.NAMA||"-"}</td>
-  <td>${z.MO||"-"}</td><td>${z.PR||"-"}</td><td>${z.PO||"-"}</td>
-  <td>${z.GR||"-"}</td><td>${z.GI||"-"}</td></tr>`}).join("");
+  const z=findZMMR01ByPartNumber(p.PART_NO);
+  const pcsNum=parseInt(String(p.PCS||"1").replace(/[^0-9]/g,""),10)||1;
+  totalPcs+=pcsNum;
+  const badge=p.SUMBER==="PN PCR"?'<span class="badge-pcr">PN PCR</span>':
+                p.SUMBER==="PN RNI"?'<span class="badge-rni">PN RNI</span>':"-";
+  return `<tr>
+   <td>${meta.NO}</td>
+   <td><b>${meta.CN}</b><br>${meta.MODEL}</td>
+   <td><span class="badge-sap">${cnSap}</span></td>
+   <td class="left"><b>${meta.COMPONENT}</b></td>
+   <td class="pn-cell">${p.PART_NO}</td>
+   <td>${badge}</td>
+   <td style="font-weight:bold;background:#ffe600">${pcsNum} PCS</td>
+   <td><b>${z.KODE||"-"}</b></td>
+   <td class="left">${z.NAMA||"-"}</td>
+   <td>${z.MO||"-"}</td>
+   <td>${z.PR||"-"}</td>
+   <td>${z.PO||"-"}</td>
+   <td>${z.GR||"-"}</td>
+   <td>${z.GI||"-"}</td>
+  </tr>`;
+ }).join("");
  document.getElementById("partTotal").innerText=
-  "TOTAL: "+rows.length+" PART NUMBER | "+total+" PCS | CN SAP: "+cnSap+
+  "TOTAL: "+rows.length+" PART NUMBER | "+totalPcs+" PCS | CN SAP: "+cnSap+
   " | PART NUMBER: "+rows.map(x=>x.PART_NO).join(" / ");
  document.getElementById("partModal").style.display="block";
 }
