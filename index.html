@@ -217,44 +217,42 @@ function findZMMR01ByPartNumber(pn){if(!pn)return{};
  let p=String(pn).toUpperCase().trim();if(!p||p==="-"||p==="0")return{};
  return ZMMR01_MAP[p]||ZMMR01_MAP[p.replace(/[^A-Z0-9]/g,"")]||{}}
 
-/* Pecah multi part number + qty (misal: "803303350 1 803175012 1") ke baris-baris terpisah */
-function explodePartList(rawText,sumber){
+/* Rumus pemecah PN PCR / PN RNI + QTY ke baris-baris terpisah */
+function pecahPartKeBaris(rawText,sumber){
  if(!rawText)return[];
- const text=String(rawText).trim();
- if(!text||text==="-"||text==="0")return[];
- if(/^\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4}/.test(text))return[];
- const chunks=text
-  .split(/[\r\n,;]+/)
-  .flatMap(line=>line.trim().split(/\s{2,}|\s*\|\s*/))
-  .map(s=>s.trim())
-  .filter(Boolean);
- const items=[];
- for(const chunk of chunks){
-  const tokens=chunk.replace(/PCS|PC|QTY/gi," ").split(/\s+/).filter(Boolean);
-  let i=0;
-  while(i<tokens.length){
-   const pn=tokens[i].replace(/[^0-9A-Za-z-]/g,"").toUpperCase();
-   let pcs="1";
-   if(tokens[i+1]&&/^\d{1,3}$/.test(tokens[i+1])&&pn.length>=6){
-    pcs=tokens[i+1];
-    i+=2;
-   }else{
-    i+=1;
-   }
-   if(pn.length>=6){
-    items.push({PART_NO:pn,SUMBER:sumber,PCS:pcs});
-   }
+ const teks=String(rawText).trim();
+ if(!teks||teks==="-"||teks==="0")return[];
+ if(/^\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4}/.test(teks))return[];
+ const normalized=teks
+  .replace(/PCS|PC|QTY/gi," ")
+  .replace(/[\r\n,;|]+/g," ")
+  .replace(/\s+/g," ")
+  .trim();
+ const tokens=normalized.split(" ").filter(Boolean);
+ const hasil=[];
+ let i=0;
+ while(i<tokens.length){
+  const partNo=tokens[i].replace(/[^0-9A-Za-z-]/g,"").toUpperCase();
+  let pcs=1;
+  if(tokens[i+1]&&/^\d{1,3}$/.test(tokens[i+1])&&partNo.length>=6){
+   pcs=parseInt(tokens[i+1],10)||1;
+   i+=2;
+  }else{
+   i+=1;
+  }
+  if(partNo.length>=6){
+   hasil.push({PART_NO:partNo,SUMBER:sumber,PCS:pcs});
   }
  }
  const seen=new Set();
- return items.filter(it=>{
-  const key=`${sumber}:${it.PART_NO}`;
+ return hasil.filter(item=>{
+  const key=`${sumber}:${item.PART_NO}`;
   if(seen.has(key))return false;
   seen.add(key);
   return true;
  });
 }
-function splitPartCell(cell,sumber){return explodePartList(cell,sumber)}
+function splitPartCell(cell,sumber){return pecahPartKeBaris(cell,sumber)}
 
 function parsePlanning(text){let rows=parseCSV(text),data=[];
  for(let i=9;i<rows.length;i++){let r=rows[i];if(!r||!r.join("").trim())continue;
@@ -284,33 +282,34 @@ function getPartRowsForItem(meta){
  let rows=[];
  if(mp){
   rows=rows.concat(
-   explodePartList(mp.PN_PCR,"PN PCR"),
-   explodePartList(mp.PN_RNI,"PN RNI")
+   pecahPartKeBaris(mp.PN_PCR,"PN PCR"),
+   pecahPartKeBaris(mp.PN_RNI,"PN RNI")
   );
  }
- if(!rows.length&&meta.PART_LIST&&meta.PART_LIST.length){
+ if(!rows.length&&Array.isArray(meta.PART_LIST)&&meta.PART_LIST.length){
   meta.PART_LIST.forEach(p=>{
-   const exploded=explodePartList(p.PART_NO,p.SUMBER||"-");
-   if(exploded.length){
-    exploded.forEach(ex=>rows.push({
+   const sumber=p.SUMBER||"-";
+   const pecah=pecahPartKeBaris(p.PART_NO,sumber);
+   if(pecah.length){
+    pecah.forEach(ex=>rows.push({
      PART_NO:ex.PART_NO,
      SUMBER:ex.SUMBER,
-     PCS:p.PCS||ex.PCS||"1"
+     PCS:parseInt(String(p.PCS||ex.PCS||1).replace(/[^0-9]/g,""),10)||1
     }));
    }else{
-    rows.push({PART_NO:p.PART_NO,SUMBER:p.SUMBER||"-",PCS:p.PCS||"1"});
+    rows.push({
+     PART_NO:p.PART_NO||"-",
+     SUMBER:sumber,
+     PCS:parseInt(String(p.PCS||1).replace(/[^0-9]/g,""),10)||1
+    });
    }
   });
  }
- rows.forEach(row=>{
-  const f=(meta.PART_LIST||[]).find(p=>p.PART_NO.toUpperCase()===row.PART_NO.toUpperCase());
-  if(f&&f.PCS)row.PCS=f.PCS;
- });
  return rows;
 }
 function isPartPcrLengkap(r){
  let mp=getMasterPart(r.MODEL,r.COMPONENT),pn="";
- if(mp){let p=explodePartList(mp.PN_PCR,"PN PCR");if(p.length)pn=p[0].PART_NO}
+ if(mp){let p=pecahPartKeBaris(mp.PN_PCR,"PN PCR");if(p.length)pn=p[0].PART_NO}
  if(!pn){let f=(r.PART_LIST||[]).find(p=>p.SUMBER==="PN PCR");if(f)pn=f.PART_NO}
  if(!pn||pn==="-")return false;let z=findZMMR01ByPartNumber(pn);
  return !!(z.MO&&z.MO!=="-")}
@@ -418,7 +417,7 @@ function renderPartPcrSheet(){
  tbody.innerHTML=slice.map(({r,cnSap,p,z})=>{
   let badge=p.SUMBER==="PN PCR"?'<span class="badge-pcr">PN PCR</span>':
             p.SUMBER==="PN RNI"?'<span class="badge-rni">PN RNI</span>':"-";
-  let pcsLabel=String(p.PCS||"1").toUpperCase().includes("PCS")?p.PCS:(p.PCS||"1")+" PCS";
+  let pcsNum=parseInt(String(p.PCS||1).replace(/[^0-9]/g,""),10)||1;
   return `<tr>
    <td>${r.NO}</td>
    <td class="unit-cell"><b>${r.CN}</b><br>${r.MODEL}</td>
@@ -426,7 +425,7 @@ function renderPartPcrSheet(){
    <td class="left"><b>${r.COMPONENT}</b></td>
    <td class="pn-cell">${p.PART_NO}</td>
    <td>${badge}</td>
-   <td class="pcs-cell">${pcsLabel}</td>
+   <td class="pcs-cell">${pcsNum} PCS</td>
    <td><b>${z.KODE||"-"}</b></td>
    <td class="left">${z.NAMA||"-"}</td>
    <td>${z.MO||"-"}</td>
@@ -445,11 +444,11 @@ function renderPartModalContent(meta){
   "COMPONENT: "+meta.COMPONENT+" | UNIT: "+meta.CN+" | CN SAP: "+cnSap+
   " | MODEL: "+meta.MODEL+" | PIT: "+meta.PIT+" | SECTION: "+meta.SECTION+" | MONTH: "+meta.MONTH;
  let rows=getPartRowsForItem(meta);
- if(!rows.length)rows=[{PART_NO:"-",SUMBER:"-",PCS:"1"}];
+ if(!rows.length)rows=[{PART_NO:"-",SUMBER:"-",PCS:1}];
  let totalPcs=0;
  document.getElementById("partBody").innerHTML=rows.map(p=>{
   const z=findZMMR01ByPartNumber(p.PART_NO);
-  const pcsNum=parseInt(String(p.PCS||"1").replace(/[^0-9]/g,""),10)||1;
+  const pcsNum=parseInt(String(p.PCS||1).replace(/[^0-9]/g,""),10)||1;
   totalPcs+=pcsNum;
   const badge=p.SUMBER==="PN PCR"?'<span class="badge-pcr">PN PCR</span>':
                 p.SUMBER==="PN RNI"?'<span class="badge-rni">PN RNI</span>':"-";
@@ -519,7 +518,6 @@ function render(){
   <td class="left">${r.REMARKS}</td></tr>`}).join("")||
   '<tr><td colspan="19" style="text-align:center">Tidak ada data. Klik RESET.</td></tr>'}
 
-/* ===== HISTORICAL UNIT - FAST & TANPA PN MODULE / PN RNI ===== */
 async function cariGidHistorical(){
  return ["697609223","0","112216743","1539168799","368450059","1067771967"];
 }
