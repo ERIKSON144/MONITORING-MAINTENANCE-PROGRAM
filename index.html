@@ -23,7 +23,7 @@ body{font-family:Arial,sans-serif;background:#f2f2f2;margin:0;padding:8px}
 .searchbar{background:#fff;border-radius:8px;padding:8px;display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .searchbar input,.searchbar select{flex:1;padding:9px;border:1.5px solid #ffcc00;border-radius:6px;min-width:140px}
 .btn{padding:9px 12px;border:0;border-radius:6px;font-weight:bold;cursor:pointer}
-.btn-dark{background:#0a1e3a;color:#fff}.btn-green{background:#d9f7d9}.btn-yellow{background:#ffcc00}
+.btn-dark{background:#0a1e3a;color:#fff}.btn-green{background:#d9f7d9}.btn-yellow{background:#ffcc00}.btn-cyan{background:#00b0f0;color:#fff}
 .wrap{overflow-x:auto;background:#fff;margin-top:10px;border-radius:8px}
 table{width:100%;border-collapse:collapse;font-size:12px;white-space:nowrap}
 th,td{border:1px solid #999;padding:6px;text-align:center}
@@ -38,9 +38,12 @@ td.clickable:hover{background:#e6f2ff}
 .modal-box p{margin:0 0 8px;font-size:12px;color:#555}
 .modal table th{background:#00b0f0;color:#fff;font-size:12px}
 .btn-close{background:#ff2222;color:#fff;padding:8px 16px;border:0;border-radius:6px;font-weight:bold;cursor:pointer;float:right}
-.badge-pcr{background:#ffcc00;padding:2px 6px;border-radius:4px;font-weight:bold}
-.badge-rni{background:#a8e063;padding:2px 6px;border-radius:4px;font-weight:bold}
-.badge-sap{background:#d9e8ff;padding:2px 6px;border-radius:4px;font-weight:bold}
+.badge-pcr{background:#ffcc00;color:#000;padding:2px 7px;border-radius:4px;font-weight:bold;display:inline-block}
+.badge-rni{background:#a8e063;color:#000;padding:2px 7px;border-radius:4px;font-weight:bold;display:inline-block}
+.badge-sap{background:#d9e8ff;color:#000;padding:2px 7px;border-radius:4px;font-weight:bold;display:inline-block}
+.part-sheet-table th{background:#00b0f0;color:#fff;font-size:12px}
+.part-sheet-table td.pcs-cell{font-weight:bold;background:#ffe600;color:#000}
+.part-sheet-table td.unit-cell{line-height:1.25}
 .hist-table th{background:#c00000;color:#fff;font-size:12px}
 .hist-table th.blue{background:#0a2a5e}
 .hist-table th.date{background:#c6efce;color:#000}
@@ -52,7 +55,7 @@ td.clickable:hover{background:#e6f2ff}
 <body>
 <div class="header">
 <h1>MONITORING <span>MAINTENANCE PROGRAM - HISTORICAL V4</span></h1>
-<p>HYSTORICAL COMPONENT A2B SUPPORT MHU PROJECT | SECTION DARI MASTER AD + PIT DARI AE | CN SAP DARI MAINTP KOLOM X (KUNCI KOLOM U = C/N) | PART NUMBER DARI MASTER PART: C = PN PCR, D = PN RNI (2 BARIS) | KODE MATERIAL + NAMA PART + MO + PR + PO + GR + GI DARI ZMMR01, KUNCI PART NUMBER SAJA | KLIK PLAN PCR 5 BULAN = DATA AWAL | KLIK HISTORICAL UNIT = DATA HISTORICAL | KLIK PART PCR = SUDAH LENGKAP MO</p>
+<p>HYSTORICAL COMPONENT A2B SUPPORT MHU PROJECT | SECTION DARI MASTER AD + PIT DARI AE | CN SAP DARI MAINTP KOLOM X (KUNCI KOLOM U = C/N) | PART NUMBER DARI MASTER PART: C = PN PCR, D = PN RNI (2 BARIS) | KODE MATERIAL + NAMA PART + MO + PR + PO + GR + GI DARI ZMMR01, KUNCI PART NUMBER SAJA | KLIK PLAN PCR 5 BULAN = DATA AWAL | KLIK HISTORICAL UNIT = DATA HISTORICAL | KLIK PART PCR = TABEL PART PCR (2 BARIS)</p>
 <p><span class="live">● LIVE - MONITORING MAINTENANCE PROGRAM - V4</span> | <b id="topCount">Memuat...</b></p>
 </div>
 
@@ -60,7 +63,7 @@ td.clickable:hover{background:#e6f2ff}
 <div class="clickable-box" id="boxPlan" onclick="showPlan()"><span class="big" id="cPlan">-</span>PLAN PCR 5 BULAN<span class="small"><br>KLIK UNTUK DATA AWAL</span></div>
 <div class="clickable-box" id="boxHist" onclick="showHistorical()"><span class="big" id="cHist">-</span>HISTORICAL UNIT<span class="small"><br>KLIK UNTUK LIHAT<br>DATA HISTORICAL</span></div>
 <div><span class="big" id="cBacklog">-</span>BACKLOG READY<span class="small"><br>SEMUA BACKLOG</span></div>
-<div class="clickable-box" id="boxPartPcr" onclick="togglePartPcr()"><span class="big" id="cPartPcr">-</span>PART PCR<span class="small"><br>KLIK UNTUK FILTER<br>YANG SUDAH LENGKAP MO NYA</span></div>
+<div class="clickable-box" id="boxPartPcr" onclick="showPartPcrSheet()"><span class="big" id="cPartPcr">-</span>PART PCR<span class="small"><br>KLIK UNTUK TABEL PART PCR<br>(PN PCR & PN RNI - 2 BARIS)</span></div>
 <div class="clickable-box" id="boxLife80" onclick="showLife80()"><span class="big" id="cLife">-</span>LIFETIME UNIT DI ATAS 80%<span class="small"><br>HISTORICAL 80% UP</span></div>
 </div>
 
@@ -72,8 +75,9 @@ td.clickable:hover{background:#e6f2ff}
 
 <div class="searchbar">
 <input id="fSearch" placeholder="🔍 CARI C/N / CN SAP / MODEL / COMPONENT / PART NUMBER..." oninput="onSearch()">
-<select id="fModel" onchange="onModelChange()"><option value="ALL">SEMUA MODEL</option></select>
+<select id="fModel" onchange="render()"><option value="ALL">SEMUA MODEL</option></select>
 <select id="fCategory" onchange="render()"><option value="ALL">SEMUA CATEGORY</option><option>MIDLIFE</option><option>PCR MAJOR</option></select>
+<button class="btn btn-cyan" onclick="showPartPcrSheet()">📋 TABEL PART PCR</button>
 <button class="btn btn-dark" onclick="resetFilter()">▦ RESET</button>
 <button class="btn btn-green" onclick="syncSheet()">↻ SYNC SHEET</button>
 <button class="btn btn-yellow" onclick="exportExcel()">📥 EXPORT EXCEL</button>
@@ -87,6 +91,30 @@ td.clickable:hover{background:#e6f2ff}
 <tr><th>PIT</th><th>MODEL</th><th>C/N</th><th>CN SAP</th><th>CATEGORY</th><th>SMU</th><th>DATE</th></tr>
 </thead>
 <tbody id="tbody"><tr><td colspan="19" style="text-align:center">Memuat planning...</td></tr></tbody>
+</table>
+</div>
+
+<div class="wrap" id="wrapPartPcr" style="display:none">
+<table class="part-sheet-table">
+<thead>
+<tr>
+<th>NO</th>
+<th>UNIT</th>
+<th>CN SAP</th>
+<th>COMPONENT</th>
+<th>PART NUMBER</th>
+<th>SUMBER</th>
+<th>PCS</th>
+<th>KODE MATERIAL (ZMMR01-H)</th>
+<th>NAMA PART (ZMMR01-J)</th>
+<th>MO (ZMMR01-Q)</th>
+<th>PR (ZMMR01-S)</th>
+<th>PO (ZMMR01-V)</th>
+<th>GR</th>
+<th>GI</th>
+</tr>
+</thead>
+<tbody id="partPcrBody"><tr><td colspan="14" style="text-align:center">Memuat tabel PART PCR...</td></tr></tbody>
 </table>
 </div>
 
@@ -148,24 +176,11 @@ function parseCSV(text){
   else if(ch!=='\r')cur+=ch}}
  if(cur!==""||row.length){row.push(cur.trim());rows.push(row)} return rows;
 }
-function normPit(v){
- let s=String(v||"").toUpperCase().trim();
- if(s.includes("BLP"))return "BLP";
- if(s.includes("STK"))return "STK";
- if(s.includes("HRM"))return "HRM";
- return s;
-}
-function normSec(v){
- let s=String(v||"").toUpperCase().trim();
- if(!s)return "";
- if(s==="SUPPORT-BMG")return "SUPPORT";
- if(s==="WHEEL")return "WHELL";
- return s;
-}
 function parseMaster(text){let rows=parseCSV(text),map={};
  for(let i=5;i<rows.length;i++){let r=rows[i];if(!r||!r.join("").trim())continue;
-  let sec=normSec(r[29]||""),pitM=normPit(r[30]||"");
-  if(!sec)continue;
+  let sec=(r[29]||"").toUpperCase().trim(),pitM=(r[30]||"").toUpperCase().trim();
+  if(pitM.includes("BLP"))pitM="BLP";else if(pitM.includes("STK"))pitM="STK";else if(pitM.includes("HRM"))pitM="HRM";
+  if(!sec)continue;if(sec==="SUPPORT-BMG")sec="SUPPORT";if(sec==="WHEEL")sec="WHELL";
   [r[20],r[23]].forEach(k=>{if(k&&k.length>=2){let key=k.toUpperCase().trim();if(!map[key])map[key]={SECTION:sec,PIT_MASTER:pitM}}})}
  return map}
 function parseMaintp(text){let rows=parseCSV(text),map={};
@@ -213,13 +228,14 @@ function parsePlanning(text){let rows=parseCSV(text),data=[];
  for(let i=9;i<rows.length;i++){let r=rows[i];if(!r||!r.join("").trim())continue;
   if(r.join(" ").toUpperCase().includes("HYSTORICAL"))continue;
   if(!r[5]||r[5].length<3||r[5].toUpperCase()==="COMPONENT")continue;
-  let obj={NO:r[0]||"",PIT:normPit(r[1]||""),MODEL:r[2]||"",CN:r[3]||"",CAT1:r[4]||"",
+  let obj={NO:r[0]||"",PIT:(r[1]||"").toUpperCase().trim(),MODEL:r[2]||"",CN:r[3]||"",CAT1:r[4]||"",
    COMPONENT:r[5]||"",ACTION:r[6]||"",CAT2:r[7]||"",ORIGINAL:r[8]||"",AFTEROVH:r[9]||"",
    NEXTSMU:r[10]||"",NEXTDATE:r[11]||"",LIFETIME:r[12]||"",MONTH:r[13]||"",SITE:r[14]||"",
    PLANNEDBY:r[15]||"",REMARKS:r[16]||"",SECTION:"",PIT_MASTER:"",CN_SAP:"-"};
   obj.PART_LIST=[...splitPartCell(r[11]||"","PN PCR"),...splitPartCell(r[12]||"","PN RNI")];
+  if(obj.PIT.includes("BLP"))obj.PIT="BLP";else if(obj.PIT.includes("STK"))obj.PIT="STK";else if(obj.PIT.includes("HRM"))obj.PIT="HRM";
   let m=MASTER_MAP[(obj.CN||"").toUpperCase().trim()]||{};
-  obj.SECTION=normSec(m.SECTION||"");obj.PIT_MASTER=normPit(m.PIT_MASTER||"");
+  obj.SECTION=m.SECTION||"";obj.PIT_MASTER=m.PIT_MASTER||"";
   if(!obj.SECTION){let cat=(obj.CAT1||"").toUpperCase();
    if(cat.includes("HAULING"))obj.SECTION="DT";
    else if(/RIPPING|DOZING|OTHERS|WHEEL/.test(cat))obj.SECTION="WHELL";
@@ -231,7 +247,24 @@ function hitungLifetime(r){let lt=parseFloat(String(r.LIFETIME||"").replace(/[^0
  let o=parseFloat(String(r.ORIGINAL||"").replace(/[^0-9.-]/g,""))||0,
      a=parseFloat(String(r.AFTEROVH||"").replace(/[^0-9.-]/g,""))||0;
  return o===0?"-":((a/o)*100).toFixed(1)+"%"}
-function isPartPcrLengkap(r){let mp=getMasterPart(r.MODEL,r.COMPONENT),pn=mp?mp.PN_PCR:"";
+function getPartRowsForItem(meta){
+ let mp=getMasterPart(meta.MODEL,meta.COMPONENT);
+ let rows=[];
+ if(mp){
+  if(mp.PN_PCR)rows.push({PART_NO:mp.PN_PCR,SUMBER:"PN PCR",PCS:"1 PCS"});
+  if(mp.PN_RNI)rows.push({PART_NO:mp.PN_RNI,SUMBER:"PN RNI",PCS:"1 PCS"});
+ }
+ if(!rows.length&&meta.PART_LIST&&meta.PART_LIST.length){
+  rows=meta.PART_LIST.map(p=>({PART_NO:p.PART_NO,SUMBER:p.SUMBER,PCS:(p.PCS||"1")+" PCS"}));
+ }
+ rows.forEach(row=>{
+  let f=(meta.PART_LIST||[]).find(p=>p.PART_NO.toUpperCase()===row.PART_NO.toUpperCase());
+  if(f)row.PCS=(f.PCS||"1")+" PCS";
+ });
+ return rows;
+}
+function isPartPcrLengkap(r){
+ let mp=getMasterPart(r.MODEL,r.COMPONENT),pn=mp?mp.PN_PCR:"";
  if(!pn){let f=(r.PART_LIST||[]).find(p=>p.SUMBER==="PN PCR");if(f)pn=f.PART_NO}
  if(!pn||pn==="-")return false;let z=findZMMR01ByPartNumber(pn);
  return !!(z.MO&&z.MO!=="-")}
@@ -267,27 +300,27 @@ function updateTopCounts(){
 function setActive(id){["boxPlan","boxHist","boxPartPcr","boxLife80"].forEach(x=>{
  let el=document.getElementById(x);
  if(el)el.classList.toggle("active",x===id)})}
+function showWraps(target){
+ document.getElementById("wrapPlan").style.display=target==="PLAN"?"block":"none";
+ document.getElementById("wrapPartPcr").style.display=target==="PART_PCR"?"block":"none";
+ document.getElementById("wrapHist").style.display=target==="HIST"?"block":"none";
+}
 function showPlan(){mode="PLAN";filterPartPcrOnly=false;filterLife80Only=false;setActive("boxPlan");
- document.getElementById("wrapPlan").style.display="block";
- document.getElementById("wrapHist").style.display="none";render()}
-function togglePartPcr(){mode="PLAN";filterPartPcrOnly=!filterPartPcrOnly;filterLife80Only=false;
- setActive(filterPartPcrOnly?"boxPartPcr":"boxPlan");
- document.getElementById("wrapPlan").style.display="block";
- document.getElementById("wrapHist").style.display="none";render()}
+ showWraps("PLAN");render()}
+function showPartPcrSheet(){mode="PART_PCR";filterPartPcrOnly=true;filterLife80Only=false;setActive("boxPartPcr");
+ showWraps("PART_PCR");renderPartPcrSheet()}
 async function showLife80(){
  mode="HIST";filterPartPcrOnly=false;filterLife80Only=!filterLife80Only;
  setActive(filterLife80Only?"boxLife80":"boxHist");
- document.getElementById("wrapPlan").style.display="none";
- document.getElementById("wrapHist").style.display="block";
+ showWraps("HIST");
  if(await loadHistorical())renderHistorical();
  else document.getElementById("histBody").innerHTML=
   '<tr><td colspan="19" style="text-align:center">Tab Historical belum ketemu. Pastikan Publish to web pilih Entire Document. ('+histDebug+')</td></tr>';
 }
-function setPIT(v){curPIT=v;if(mode==="HIST"&&histLoaded)renderHistorical();else render()}
-function setMonth(v){curMonth=v;render()}
-function setSec(v){curSec=v;if(mode==="HIST"&&histLoaded)renderHistorical();else render()}
-function onModelChange(){if(mode==="HIST"&&histLoaded)renderHistorical();else render()}
-function onSearch(){if(mode==="HIST"&&histLoaded)renderHistorical();else render()}
+function setPIT(v){curPIT=v;if(mode==="HIST"&&histLoaded)renderHistorical();else if(mode==="PART_PCR")renderPartPcrSheet();else render()}
+function setMonth(v){curMonth=v;if(mode==="PART_PCR")renderPartPcrSheet();else render()}
+function setSec(v){curSec=v;if(mode==="HIST"&&histLoaded)renderHistorical();else if(mode==="PART_PCR")renderPartPcrSheet();else render()}
+function onSearch(){if(mode==="HIST"&&histLoaded)renderHistorical();else if(mode==="PART_PCR")renderPartPcrSheet();else render()}
 function resetFilter(){curPIT=curMonth=curSec="ALL";filterLife80Only=false;
  document.getElementById("pitSelect").value="ALL";
  document.getElementById("monthSelect").value="ALL";
@@ -300,6 +333,63 @@ function fillModelFilter(){let sel=document.getElementById("fModel"),cur=sel.val
  sel.innerHTML='<option value="ALL">SEMUA MODEL</option>'+
   models.map(m=>`<option value="${m}">${m}</option>`).join("");
  sel.value=models.includes(cur)?cur:"ALL"}
+function getFilteredPlanning(){
+ let q=document.getElementById("fSearch").value.toUpperCase().trim(),
+     fm=document.getElementById("fModel").value,
+     fc=document.getElementById("fCategory").value;
+ return ALL_DATA.filter(r=>{
+  let pitOk=curPIT==="ALL"||r.PIT===curPIT||r.PIT_MASTER===curPIT;
+  let monOk=curMonth==="ALL"||r.MONTH.toUpperCase()===curMonth;
+  let secOk=curSec==="ALL"||r.SECTION===curSec;
+  let modelOk=fm==="ALL"||r.MODEL===fm;
+  let catOk=fc==="ALL"||(r.CAT2+" "+r.CAT1).toUpperCase().includes(fc);
+  let pcrOk=!filterPartPcrOnly||isPartPcrLengkap(r);
+  let mp=getMasterPart(r.MODEL,r.COMPONENT);
+  let partKeys=[...(r.PART_LIST||[]).map(p=>p.PART_NO),mp?mp.PN_PCR:"",mp?mp.PN_RNI:""].join(" ");
+  let txt=(r.PIT+" "+r.MODEL+" "+r.CN+" "+r.CN_SAP+" "+r.CAT1+" "+r.COMPONENT+" "+
+   r.ACTION+" "+r.CAT2+" "+r.MONTH+" "+r.SITE+" "+r.SECTION+" "+partKeys).toUpperCase();
+  return pitOk&&monOk&&secOk&&modelOk&&catOk&&pcrOk&&(!q||txt.includes(q))});
+}
+function renderPartPcrSheet(){
+ let filtered=getFilteredPlanning();
+ let rowsOut=[];
+ filtered.forEach(r=>{
+  let cnSap=r.CN_SAP||getCnSap(r.CN);
+  let pRows=getPartRowsForItem(r);
+  pRows.forEach(p=>{
+   let z=findZMMR01ByPartNumber(p.PART_NO);
+   rowsOut.push({r,cnSap,p,z});
+  });
+ });
+ document.getElementById("topCount").innerText=rowsOut.length+" BARIS PART PCR (2 BARIS PN PCR / PN RNI)";
+ updateTopCounts();
+ let tbody=document.getElementById("partPcrBody");
+ if(!rowsOut.length){
+  tbody.innerHTML='<tr><td colspan="14" style="text-align:center">Tidak ada data PART PCR. Klik RESET.</td></tr>';
+  return;
+ }
+ let slice=rowsOut.slice(0,2000);
+ tbody.innerHTML=slice.map(({r,cnSap,p,z})=>{
+  let badge=p.SUMBER==="PN PCR"?'<span class="badge-pcr">PN PCR</span>':
+            p.SUMBER==="PN RNI"?'<span class="badge-rni">PN RNI</span>':"-";
+  return `<tr>
+   <td>${r.NO}</td>
+   <td class="unit-cell"><b>${r.CN}</b><br>${r.MODEL}</td>
+   <td><span class="badge-sap">${cnSap}</span></td>
+   <td class="left"><b>${r.COMPONENT}</b></td>
+   <td><b>${p.PART_NO}</b></td>
+   <td>${badge}</td>
+   <td class="pcs-cell">${p.PCS}</td>
+   <td><b>${z.KODE||"-"}</b></td>
+   <td class="left">${z.NAMA||"-"}</td>
+   <td>${z.MO||"-"}</td>
+   <td>${z.PR||"-"}</td>
+   <td>${z.PO||"-"}</td>
+   <td>${z.GR||"-"}</td>
+   <td>${z.GI||"-"}</td>
+  </tr>`;
+ }).join("")+(rowsOut.length>2000?`<tr><td colspan="14" style="background:#fff3cd;font-weight:bold">Menampilkan 2.000 dari ${rowsOut.length} baris. Gunakan Filter/Search untuk mempersempit.</td></tr>`:"");
+}
 function renderPartModalContent(meta){
  let mp=getMasterPart(meta.MODEL,meta.COMPONENT);
  let cnSap=getCnSap(meta.CN);
@@ -332,50 +422,34 @@ function renderPartModalContent(meta){
   " | PART NUMBER: "+rows.map(x=>x.PART_NO).join(" / ");
  document.getElementById("partModal").style.display="block";
 }
-function openPart(idx){let r=ALL_DATA[idx];if(!r)return;
- renderPartModalContent(r);
-}
+function openPart(idx){let r=ALL_DATA[idx];if(!r)return;renderPartModalContent(r)}
 function openHistPart(rowIdx){
  let r=HIST_ROWS[rowIdx];if(!r)return;
  let idxPit=kolomHist("PIT"),idxSec=kolomHist("SECTION"),idxNo=kolomHist("NO");
  let idxModel=kolomHist("MODEL"),idxCn=kolomHist("C/N"),idxComp=kolomHist("COMPONENT");
  if(idxModel<0&&idxCn>0)idxModel=idxCn-1;
  let cnVal=idxCn>=0?(r[idxCn]||""):"";
- let cnKey=String(cnVal).toUpperCase().trim();
- let mInfo=MASTER_MAP[cnKey]||{};
- let compVal=idxComp>=0?(r[idxComp]||""):"";
+ let mInfo=MASTER_MAP[String(cnVal).toUpperCase().trim()]||{};
  let planMatch=ALL_DATA.find(item=>
-  String(item.CN||"").toUpperCase().trim()===cnKey&&
-  String(item.COMPONENT||"").toUpperCase().trim()===String(compVal).toUpperCase().trim()
- )||ALL_DATA.find(item=>String(item.CN||"").toUpperCase().trim()===cnKey);
- let modelVal=(idxModel>=0?(r[idxModel]||""):"")||(planMatch?planMatch.MODEL:"");
+  String(item.CN||"").toUpperCase().trim()===String(cnVal).toUpperCase().trim()&&
+  String(item.COMPONENT||"").toUpperCase().trim()===String(idxComp>=0?(r[idxComp]||""):"").toUpperCase().trim()
+ );
  renderPartModalContent({
   NO:idxNo>=0?(r[idxNo]||""):"",
-  PIT:normPit((idxPit>=0?(r[idxPit]||""):"")||mInfo.PIT_MASTER||(planMatch?planMatch.PIT:"")),
-  MODEL:modelVal,
+  PIT:(idxPit>=0?(r[idxPit]||""):mInfo.PIT_MASTER||""),
+  MODEL:idxModel>=0?(r[idxModel]||""):"",
   CN:cnVal,
-  SECTION:normSec((idxSec>=0?(r[idxSec]||""):"")||mInfo.SECTION||(planMatch?planMatch.SECTION:"")),
-  COMPONENT:compVal,
+  SECTION:(idxSec>=0?(r[idxSec]||""):mInfo.SECTION||""),
+  COMPONENT:idxComp>=0?(r[idxComp]||""):"",
   MONTH:planMatch?planMatch.MONTH:"-",
   PART_LIST:planMatch?planMatch.PART_LIST:[]
  });
 }
 function closePart(){document.getElementById("partModal").style.display="none"}
-function render(){if(mode==="HIST")return;
- let q=document.getElementById("fSearch").value.toUpperCase().trim(),
-     fm=document.getElementById("fModel").value,
-     fc=document.getElementById("fCategory").value;
- let filtered=ALL_DATA.filter(r=>{
-  let pitOk=curPIT==="ALL"||r.PIT===curPIT||r.PIT_MASTER===curPIT;
-  let monOk=curMonth==="ALL"||r.MONTH.toUpperCase()===curMonth;
-  let secOk=curSec==="ALL"||r.SECTION===curSec;
-  let modelOk=fm==="ALL"||r.MODEL===fm;
-  let catOk=fc==="ALL"||(r.CAT2+" "+r.CAT1).toUpperCase().includes(fc);
-  let pcrOk=!filterPartPcrOnly||isPartPcrLengkap(r);
-  let txt=(r.PIT+" "+r.MODEL+" "+r.CN+" "+r.CN_SAP+" "+r.CAT1+" "+r.COMPONENT+" "+
-   r.ACTION+" "+r.CAT2+" "+r.MONTH+" "+r.SITE+" "+r.SECTION+" "+
-   (r.PART_LIST||[]).map(p=>p.PART_NO).join(" ")).toUpperCase();
-  return pitOk&&monOk&&secOk&&modelOk&&catOk&&pcrOk&&(!q||txt.includes(q))});
+function render(){
+ if(mode==="HIST")return;
+ if(mode==="PART_PCR"){renderPartPcrSheet();return;}
+ let filtered=getFilteredPlanning();
  document.getElementById("topCount").innerText=filtered.length+" COMPONENT"+
   (filterPartPcrOnly?" (FILTER: PART PCR SUDAH LENGKAP MO)":"");
  updateTopCounts();
@@ -459,9 +533,6 @@ function kolomHist(...nama){
 function renderHistorical(){
  let token=++histRenderToken;
  let q=document.getElementById("fSearch").value.toUpperCase().trim();
- let fm=document.getElementById("fModel").value;
- let fc=document.getElementById("fCategory").value;
- let idxPit=kolomHist("PIT"),idxSec=kolomHist("SECTION");
  let idxModel=kolomHist("MODEL");
  let idxCn=kolomHist("C/N");
  if(idxModel<0&&idxCn>0)idxModel=idxCn-1;
@@ -473,7 +544,7 @@ function renderHistorical(){
  }
  let idxHmDate=kolomHist("HM UPDATE DATE");
  if(idxHmDate<0&&idxHmSmu>=0)idxHmDate=idxHmSmu+1;
- let kolom=[idxPit,idxSec,kolomHist("NO"),
+ let kolom=[kolomHist("PIT"),kolomHist("SECTION"),kolomHist("NO"),
   idxModel,idxCn,kolomHist("CATEGORY"),
   idxHmSmu,idxHmDate,kolomHist("COMPONENT"),
   kolomHist("ORIGINAL"),kolomHist("AFTER OVH"),kolomHist("CATEGORI"),
@@ -482,27 +553,14 @@ function renderHistorical(){
   kolomHist("RESULT PAP","RESULT")];
  if(kolom[15]>=2){kolom[13]=kolom[15]-2;kolom[14]=kolom[15]-1}
  let data=HIST_ROWS.map((r,rawIdx)=>({r,rawIdx})).filter(({r})=>{
-  let cnKey=idxCn>=0?String(r[idxCn]||"").toUpperCase().trim():"";
-  let mInfo=MASTER_MAP[cnKey]||{};
-  let pitVal=normPit((idxPit>=0?(r[idxPit]||""):"")||mInfo.PIT_MASTER||"");
-  let secVal=normSec((idxSec>=0?(r[idxSec]||""):"")||mInfo.SECTION||"");
-  let modelVal=idxModel>=0?String(r[idxModel]||"").trim():"";
-  let catVal=kolom[5]>=0?String(r[kolom[5]]||"").toUpperCase():"";
-  let cat2Val=kolom[11]>=0?String(r[kolom[11]]||"").toUpperCase():"";
-  if(curPIT!=="ALL"&&pitVal!==curPIT)return false;
-  if(curSec!=="ALL"&&secVal!==curSec)return false;
-  if(fm!=="ALL"&&modelVal!==fm)return false;
-  if(fc!=="ALL"&&!(catVal+" "+cat2Val).includes(fc))return false;
   if(filterLife80Only&&!isHist80Up(r))return false;
-  let cnSap=getCnSap(cnKey);
-  let txt=(r.join(" ")+" "+cnSap+" "+pitVal+" "+secVal).toUpperCase();
-  return !q||txt.includes(q);
+  return !q||r.join(" ").toUpperCase().includes(q);
  });
  document.getElementById("topCount").innerText=data.length+" HISTORICAL COMPONENT"+
   (filterLife80Only?" (FILTER: LIFETIME >= 80%)":"");
  let tbody=document.getElementById("histBody");
  if(!data.length){
-  tbody.innerHTML='<tr><td colspan="19" style="text-align:center">Data Historical tidak ditemukan. Klik RESET.</td></tr>';
+  tbody.innerHTML='<tr><td colspan="19" style="text-align:center">Data Historical tidak ditemukan.</td></tr>';
   return;
  }
  tbody.innerHTML="";
@@ -510,19 +568,14 @@ function renderHistorical(){
  function appendBatch(){
   if(token!==histRenderToken||mode!=="HIST")return;
   let slice=data.slice(pos,pos+batchSize);
-  let html=slice.map(({r,rawIdx})=>{
-   let cnKey=idxCn>=0?String(r[idxCn]||"").toUpperCase().trim():"";
-   let mInfo=MASTER_MAP[cnKey]||{};
-   return "<tr>"+kolom.map((idx,ke)=>{
-    let v=idx>=0?(r[idx]||""):"";
-    if(ke===0&&!v&&mInfo.PIT_MASTER)v=mInfo.PIT_MASTER;
-    if(ke===1&&!v&&mInfo.SECTION)v=mInfo.SECTION;
+  let html=slice.map(({r,rawIdx})=>"<tr>"+
+   kolom.map((idx,ke)=>{let v=idx>=0?(r[idx]||""):"";
     if(ke===8)return `<td class="left clickable" onclick="openHistPart(${rawIdx})">${v} 🔍</td>`;
     if(ke===17&&String(v).toUpperCase().includes("OVERDUE"))
      return `<td class="overdue">${v}</td>`;
     if(ke===16)return `<td class="pct">${v}</td>`;
     if(ke===5)return `<td class="left">${v}</td>`;
-    return `<td>${v}</td>`}).join("")+"</tr>"}).join("");
+    return `<td>${v}</td>`}).join("")+"</tr>").join("");
   tbody.insertAdjacentHTML("beforeend",html);
   pos+=batchSize;
   if(pos<data.length)requestAnimationFrame(appendBatch);
@@ -530,8 +583,7 @@ function renderHistorical(){
  appendBatch();
 }
 async function showHistorical(){mode="HIST";filterPartPcrOnly=false;filterLife80Only=false;setActive("boxHist");
- document.getElementById("wrapPlan").style.display="none";
- document.getElementById("wrapHist").style.display="block";
+ showWraps("HIST");
  if(await loadHistorical())renderHistorical();
  else document.getElementById("histBody").innerHTML=
   '<tr><td colspan="19" style="text-align:center">Tab Historical belum ketemu. Pastikan Publish to web pilih Entire Document. ('+histDebug+')</td></tr>'}
@@ -545,7 +597,7 @@ async function syncSheet(){
   try{MAINTP_MAP=parseMaintp(text2)}catch(e){MAINTP_MAP={}}
   ALL_DATA=parsePlanning(text1);
   ALL_DATA.forEach(r=>r.CN_SAP=getCnSap(r.CN));
-  fillModelFilter();setActive("boxPlan");render();
+  fillModelFilter();setActive("boxPlan");showWraps("PLAN");render();
   document.getElementById("status").innerText=
    "Berhasil! Planning: "+ALL_DATA.length+" baris. Master: "+
    Object.keys(MASTER_MAP).length+" unit. MAINTP: "+Object.keys(MAINTP_MAP).length+" unit.";
@@ -558,12 +610,13 @@ async function syncSheet(){
  }catch(e){document.getElementById("status").innerText=
   "Gagal narik Planning. Pastikan Publish Entire Document. Error: "+e.message}}
 function exportExcel(){
- let rows=document.querySelectorAll(mode==="HIST"?"#histBody tr":"#tbody tr");
- let csv="";rows.forEach(tr=>{let t=[...tr.querySelectorAll("td")].map(x=>x.innerText);
+ let sel=mode==="HIST"?"#histBody tr":mode==="PART_PCR"?"#partPcrBody tr":"#tbody tr";
+ let rows=document.querySelectorAll(sel);
+ let csv="";rows.forEach(tr=>{let t=[...tr.querySelectorAll("td")].map(x=>'"'+x.innerText.replace(/"/g,'""')+'"');
   if(t.length>1)csv+=t.join(",")+"\n"});
  let a=document.createElement("a");
  a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));
- a.download=mode==="HIST"?"historical-unit.csv":"maintenance-program.csv";a.click()}
+ a.download=mode==="HIST"?"historical-unit.csv":mode==="PART_PCR"?"part-pcr.csv":"maintenance-program.csv";a.click()}
 window.addEventListener("load",syncSheet);
 </script>
 </body>
