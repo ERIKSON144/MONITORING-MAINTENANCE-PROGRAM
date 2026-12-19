@@ -48,10 +48,21 @@ td.clickable:hover{background:#e6f2ff}
 .modal table td.pn-cell,.part-sheet-table td.pn-cell{font-weight:bold;white-space:nowrap}
 
 /* FREEZE HEADER PLAN & PART PCR */
+#wrapPlan table,#wrapPartPcr table{border-collapse:separate;border-spacing:0}
+#wrapPlan th,#wrapPlan td,#wrapPartPcr th,#wrapPartPcr td{border-right:1px solid #999;border-bottom:1px solid #999;box-sizing:border-box}
+#wrapPlan tr:first-child th,#wrapPartPcr tr:first-child th{border-top:1px solid #999}
+#wrapPlan tr th:first-child,#wrapPlan tr td:first-child,#wrapPartPcr tr th:first-child,#wrapPartPcr tr td:first-child{border-left:1px solid #999}
+#wrapPlan tbody td{background:#fff}
+#wrapPlan tbody tr:nth-child(even) td{background:#f7f7f7}
 #wrapPlan thead th,#wrapPartPcr thead th{position:sticky;top:0;z-index:20}
 #wrapPlan thead tr:nth-child(2) th{top:30px;z-index:19}
+#wrapPlan .sticky-top-1{position:sticky;top:0;z-index:25}
+#wrapPlan .sticky-top-2{position:sticky;z-index:24}
+#wrapPlan .sticky-left-cn{position:sticky;z-index:15}
+#wrapPlan .sticky-left-cat{position:sticky;z-index:15;box-shadow:2px 0 5px rgba(0,0,0,.22)}
+#wrapPlan .sticky-corner{z-index:35!important}
 
-/* FREEZE FULL HISTORICAL (BORDER-COLLAPSE: SEPARATE AGAR STICKY AMAN) */
+/* FREEZE FULL HISTORICAL */
 .hist-table{border-collapse:separate;border-spacing:0}
 .hist-table th,.hist-table td{border-right:1px solid #999;border-bottom:1px solid #999;box-sizing:border-box}
 .hist-table tr:first-child th{border-top:1px solid #999}
@@ -169,11 +180,11 @@ const PAP_CSV="https://docs.google.com/spreadsheets/d/e/2PACX-1vSdwWY6YuNKdZMlka
 const GR_COL=22, GI_COL=24;
 
 let ALL_DATA=[],MASTER_MAP={},ZMMR01_MAP=new Map(),ZMMR01_COUNT=0,MASTER_PART_MAP={},MAINTP_MAP={};
-let PAP_ROWS=[],PAP_HEAD=[],papLoaded=false;
+let PAP_ROWS=[],PAP_HEAD=[],papLoaded=false,papDebug="";
 let curPIT="ALL",curMonth="ALL",curSec="ALL",filterPartPcrOnly=false,filterLife80Only=false,mode="PLAN";
 let HIST_ROWS=[],HIST_HEAD=[],HIST_HEAD_FULL=[],histLoaded=false,histDebug="belum dicoba",histRenderToken=0;
 let PAGE_SIZE=200,CUR_PAGE=1,ROW_INDEX_MAP=new Map();
-const PART_ROWS_CACHE=new WeakMap(),PCR_COMPLETE_CACHE=new WeakMap();
+let PART_ROWS_CACHE=new WeakMap(),PCR_COMPLETE_CACHE=new WeakMap();
 
 const ZMMR_WORKER_CODE=`
 function parseCSVWorker(text){
@@ -239,6 +250,7 @@ function parseZMMR01InWorker(text){
  });
 }
 
+function normPartKey(pn){return String(pn||"").toUpperCase().replace(/[^A-Z0-9]/g,"").trim()}
 function parseCSV(text){
  if(!text||text.includes("Maaf")||text.includes("<html"))throw new Error("BELUM PUBLISH");
  let rows=[],row=[],cur="",inQ=false;
@@ -264,25 +276,34 @@ function parseMaintp(text){let rows=parseCSV(text),map={};
  return map}
 function getCnSap(cn){if(!cn)return"-";let k=String(cn).toUpperCase().trim();
  return MAINTP_MAP[k]||MAINTP_MAP[k.replace(/[^A-Z0-9]/g,"")]||"-"}
-function parseMasterPart(text){let rows=parseCSV(text),map={};
- for(let i=1;i<rows.length;i++){let r=rows[i];if(!r||!r.join("").trim())continue;
-  let kata=(r[0]||"").toUpperCase().trim(),obj={KATA:kata,NAMA:r[1]||"",PN_PCR:(r[2]||"").trim(),PN_RNI:(r[3]||"").trim()};
+function parseMasterPart(text){
+ const rows=parseCSV(text),map={};
+ for(let i=1;i<rows.length;i++){
+  const r=rows[i];if(!r||!r.join("").trim())continue;
+  const kata=(r[0]||"").toUpperCase().trim();
+  const obj={KATA:kata,NAMA:r[1]||"",PN_PCR:(r[2]||"").trim(),PN_RNI:(r[3]||"").trim()};
   if(!kata&&!obj.PN_PCR&&!obj.PN_RNI)continue;
-  [kata,kata.replace(/[^A-Z0-9]/g,""),kata.replace(/\sK\s/g," ").replace(/[^A-Z0-9]/g,"")]
-   .forEach(k=>{if(k&&!map[k])map[k]=obj})}
- return map}
-function getMasterPart(model,component){
- let m=(model||"").toUpperCase().trim(),c=(component||"").toUpperCase().trim();
- let tries=[m+" "+c,m+c,m+" K "+c,m+"K"+c,m+" "+c.replace(/^K/,""),
-  (m+" "+c).replace(/[^A-Z0-9]/g,""),(m+" K "+c).replace(/[^A-Z0-9]/g,""),(m+c).replace(/[^A-Z0-9]/g,"")];
- for(let t of tries)if(MASTER_PART_MAP[t])return MASTER_PART_MAP[t];
- return null}
-function findZMMR01ByPartNumber(pn){
- if(!pn)return{};let p=String(pn).toUpperCase().trim();if(!p||p==="-"||p==="0")return{};
- if(ZMMR01_MAP instanceof Map)return ZMMR01_MAP.get(p)||ZMMR01_MAP.get(p.replace(/[^A-Z0-9]/g,""))||{};
- return ZMMR01_MAP[p]||ZMMR01_MAP[p.replace(/[^A-Z0-9]/g,"")]||{};
+  const compact=kata.replace(/[^A-Z0-9]/g,"");
+  const noK=kata.replace(/\bK\b/g," ").replace(/\s+/g," ").trim();
+  for(const k of [kata,compact,noK,noK.replace(/[^A-Z0-9]/g,"")]){
+   if(k&&!map[k])map[k]=obj;
+  }
+ }
+ return map;
 }
-
+function getMasterPart(model,component){
+ const m=String(model||"").toUpperCase().trim(),c=String(component||"").toUpperCase().trim();
+ const cClean=c.replace(/\s*\(.*?\)\s*/g," ").trim();
+ const tries=[`${m} ${c}`,`${m}${c}`,`${m} ${cClean}`,`${m}${cClean}`,`${m} K ${c}`,`${m}K${c}`,`${m} ${c.replace(/^K\s*/,"")}`,normPartKey(`${m}${c}`),normPartKey(`${m}${cClean}`),normPartKey(`${m}K${c}`)];
+ for(const t of tries)if(t&&MASTER_PART_MAP[t])return MASTER_PART_MAP[t];
+ return null;
+}
+function findZMMR01ByPartNumber(pn){
+ if(!pn)return{};const raw=String(pn).toUpperCase().trim();if(!raw||raw==="-"||raw==="0")return{};
+ const compact=normPartKey(raw);
+ if(ZMMR01_MAP instanceof Map)return ZMMR01_MAP.get(raw)||ZMMR01_MAP.get(compact)||{};
+ return ZMMR01_MAP[raw]||ZMMR01_MAP[compact]||{};
+}
 function pecahPartKeBaris(rawText,sumber){
  if(!rawText)return[];
  const teks=String(rawText).trim();
@@ -299,7 +320,6 @@ function pecahPartKeBaris(rawText,sumber){
  return hasil.filter(item=>{const key=sumber+":"+item.PART_NO;if(seen.has(key))return false;seen.add(key);return true});
 }
 function splitPartCell(cell,sumber){return pecahPartKeBaris(cell,sumber)}
-
 function parsePlanning(text){let rows=parseCSV(text),data=[];
  for(let i=9;i<rows.length;i++){let r=rows[i];if(!r||!r.join("").trim())continue;
   if(r.join(" ").toUpperCase().includes("HYSTORICAL"))continue;
@@ -338,11 +358,14 @@ function getPartRowsForItem(meta){
 }
 function isPartPcrLengkap(r){
  if(PCR_COMPLETE_CACHE.has(r))return PCR_COMPLETE_CACHE.get(r);
- let mp=getMasterPart(r.MODEL,r.COMPONENT),pn="";
- if(mp){let p=pecahPartKeBaris(mp.PN_PCR,"PN PCR");if(p.length)pn=p[0].PART_NO}
- if(!pn){let f=(r.PART_LIST||[]).find(p=>p.SUMBER==="PN PCR");if(f)pn=f.PART_NO}
- if(!pn||pn==="-"){PCR_COMPLETE_CACHE.set(r,false);return false}
- let z=findZMMR01ByPartNumber(pn),ok=!!(z.MO&&z.MO!=="-");
+ const rows=getPartRowsForItem(r);
+ const pcrParts=rows.filter(p=>p.SUMBER==="PN PCR"&&p.PART_NO&&p.PART_NO!=="-");
+ const candidates=pcrParts.length?pcrParts:rows.filter(p=>p.PART_NO&&p.PART_NO!=="-");
+ if(!candidates.length){PCR_COMPLETE_CACHE.set(r,false);return false}
+ const ok=candidates.some(p=>{
+  const z=findZMMR01ByPartNumber(p.PART_NO);
+  return Boolean((z.MO&&z.MO!=="-")||(z.PR&&z.PR!=="-")||(z.PO&&z.PO!=="-")||(z.KODE&&z.KODE!=="-"));
+ });
  PCR_COMPLETE_CACHE.set(r,ok);return ok;
 }
 function parsePctValue(val){let n=parseFloat(String(val||"").replace(/[^0-9.-]/g,""));return isNaN(n)?null:n}
@@ -425,17 +448,19 @@ function renderPartPcrSheet(){
 async function loadPAP(){
  if(papLoaded)return true;
  try{
-  let txt=await(await fetch(PAP_CSV)).text();
-  let rows=parseCSV(txt),h=-1;
+  const res=await fetch(PAP_CSV);
+  if(!res.ok){papDebug="HTTP "+res.status;return false}
+  const txt=await res.text();
+  const rows=parseCSV(txt);let h=-1;
   for(let i=0;i<Math.min(rows.length,40);i++){
    let g=rows[i].join(" ").toUpperCase().replace(/\s+/g," ");
    if((g.includes("CN UNIT")||g.includes("UNIT"))&&g.includes("COMPONENT")){h=i;break}
   }
-  if(h<0)return false;
+  if(h<0){papDebug="header tidak cocok";return false}
   PAP_HEAD=rows[h].map(x=>String(x||"").trim());
   PAP_ROWS=rows.slice(h+1).filter(r=>r.join("").trim());
-  papLoaded=true;return true;
- }catch(e){return false}
+  papLoaded=true;papDebug="";return true;
+ }catch(e){papDebug=e.message;return false}
 }
 function kolomPAP(...nama){
  let up=PAP_HEAD.map(x=>x.toUpperCase().replace(/\s+/g," ").trim());
@@ -445,7 +470,7 @@ function kolomPAP(...nama){
 }
 function tampilPAP(meta){
  let el=document.getElementById("papContent");if(!el)return;
- if(!papLoaded){el.innerHTML="Sheet PAP ABC belum kebaca. Pastikan Publish to web: Entire Document.";return}
+ if(!papLoaded){el.innerHTML="Sheet PAP ABC belum kebaca ("+(papDebug||"cek publish")+").";return}
  let iSap=kolomPAP("CN UNIT BY SAP"),iCn=-1;
  PAP_HEAD.forEach((x,i)=>{if(x.toUpperCase().replace(/\s+/g," ").trim()==="CN UNIT")iCn=i});
  let iSec=kolomPAP("SECTION"),iPit=kolomPAP("PIT"),iDateS=kolomPAP("DATE SAMPLE"),iDateR=kolomPAP("DATEREPORTED","DATE REPORTED");
@@ -492,6 +517,30 @@ async function openHistPart(rowIdx){
 function closePart(){document.getElementById("partModal").style.display="none"}
 function goPage(p){CUR_PAGE=Math.max(1,p);render()}
 
+function applyPlanFreeze(){
+ const table=document.querySelector("#wrapPlan table");
+ if(!table)return;
+ const r1=table.querySelectorAll("thead tr")[0],r2=table.querySelectorAll("thead tr")[1];
+ if(!r1||!r2)return;
+ const h1=Math.round(r1.getBoundingClientRect().height)||28;
+ r1.querySelectorAll("th").forEach(th=>{th.classList.add("sticky-top-1");th.style.top="0px"});
+ r2.querySelectorAll("th").forEach(th=>{th.classList.add("sticky-top-2");th.style.top=h1+"px"});
+ const firstRow=table.querySelector("tbody tr");
+ if(!firstRow||firstRow.children.length<7)return;
+ const tdCn=firstRow.children[3],tdCat=firstRow.children[5];
+ if(!tdCn||!tdCat)return;
+ const wCn=Math.round(tdCn.getBoundingClientRect().width)||85,wCat=Math.round(tdCat.getBoundingClientRect().width)||170;
+ const thCn=r2.children[2],thCat=r2.children[4];
+ if(thCn){thCn.classList.add("sticky-left-cn","sticky-corner");thCn.style.left="0px";thCn.style.minWidth=wCn+"px"}
+ if(thCat){thCat.classList.add("sticky-left-cat","sticky-corner");thCat.style.left=wCn+"px";thCat.style.minWidth=wCat+"px"}
+ table.querySelectorAll("tbody tr").forEach(tr=>{
+  if(tr.children.length<7)return;
+  const cCn=tr.children[3],cCat=tr.children[5];
+  if(cCn){cCn.classList.add("sticky-left-cn");cCn.style.left="0px";cCn.style.minWidth=wCn+"px"}
+  if(cCat){cCat.classList.add("sticky-left-cat");cCat.style.left=wCn+"px";cCat.style.minWidth=wCat+"px"}
+ });
+}
+
 function render(){
  if(mode==="HIST")return;
  if(mode==="PART_PCR"){renderPartPcrSheet();return}
@@ -516,6 +565,7 @@ function render(){
   <button class="btn btn-dark" onclick="goPage(${CUR_PAGE+1})" ${CUR_PAGE>=totalPages?"disabled":""}>Next</button>
  </td></tr>`;
  tbody.innerHTML=rowsHtml+pagerHtml;
+ requestAnimationFrame(applyPlanFreeze);
 }
 
 async function cariGidHistorical(){return ["697609223","0","112216743","1539168799","368450059","1067771967"]}
@@ -556,28 +606,19 @@ function kolomHist(...nama){
 function applyHistFreeze(){
  const table=document.querySelector(".hist-table");
  if(!table)return;
- const r1=table.querySelectorAll("thead tr")[0];
- const r2=table.querySelectorAll("thead tr")[1];
+ const r1=table.querySelectorAll("thead tr")[0],r2=table.querySelectorAll("thead tr")[1];
  if(!r1||!r2)return;
-
  const h1=Math.round(r1.getBoundingClientRect().height)||28;
  r1.querySelectorAll("th").forEach(th=>{th.classList.add("sticky-top-1");th.style.top="0px"});
  r2.querySelectorAll("th").forEach(th=>{th.classList.add("sticky-top-2");th.style.top=h1+"px"});
-
  const firstRow=table.querySelector("tbody tr");
  if(!firstRow)return;
- const tdCn=firstRow.children[4]; // C/N
- const tdCat=firstRow.children[5]; // CATEGORY
+ const tdCn=firstRow.children[4],tdCat=firstRow.children[5];
  if(!tdCn||!tdCat)return;
-
- const wCn=Math.round(tdCn.getBoundingClientRect().width)||80;
- const wCat=Math.round(tdCat.getBoundingClientRect().width)||180;
-
- const thCn=r2.children[1]; // C/N di baris header 2
- const thCat=r1.children[4]; // CATEGORY di baris header 1
+ const wCn=Math.round(tdCn.getBoundingClientRect().width)||80,wCat=Math.round(tdCat.getBoundingClientRect().width)||180;
+ const thCn=r2.children[1],thCat=r1.children[4];
  if(thCn){thCn.classList.add("sticky-left-cn","sticky-corner");thCn.style.left="0px";thCn.style.minWidth=wCn+"px"}
  if(thCat){thCat.classList.add("sticky-left-cat","sticky-corner");thCat.style.left=wCn+"px";thCat.style.minWidth=wCat+"px"}
-
  table.querySelectorAll("tbody tr").forEach(tr=>{
   const cCn=tr.children[4],cCat=tr.children[5];
   if(cCn){cCn.classList.add("sticky-left-cn");cCn.style.left="0px";cCn.style.minWidth=wCn+"px"}
@@ -615,6 +656,7 @@ async function showHistorical(){
 async function syncSheet(){
  const statusEl=document.getElementById("status");
  statusEl.innerText="Sedang narik Planning + Master...";
+ PART_ROWS_CACHE=new WeakMap();PCR_COMPLETE_CACHE=new WeakMap();
  try{
   const [text1,text2]=await Promise.all([fetch(SHEET_CSV).then(r=>r.text()),fetch(MASTER_CSV).then(r=>r.text())]);
   try{MASTER_MAP=parseMaster(text2)}catch(e){MASTER_MAP={}}
@@ -626,12 +668,20 @@ async function syncSheet(){
   statusEl.innerText=`Berhasil! Planning: ${ALL_DATA.length} baris. Master: ${Object.keys(MASTER_MAP).length} unit. MAINTP: ${Object.keys(MAINTP_MAP).length} unit.`;
 
   const [mpRes,zmRes]=await Promise.allSettled([fetch(MASTER_PART_CSV).then(r=>r.text()),fetch(ZMMR01_CSV).then(r=>r.text())]);
-  if(mpRes.status==="fulfilled"){try{MASTER_PART_MAP=parseMasterPart(mpRes.value);statusEl.innerText+=` MASTER PART: ${Object.keys(MASTER_PART_MAP).length} part.`}catch(e){}}
-  if(zmRes.status==="fulfilled"){try{const{map,count}=await parseZMMR01InWorker(zmRes.value);ZMMR01_MAP=map;ZMMR01_COUNT=count;statusEl.innerText+=` ZMMR01: ${count} baris.`}catch(e){}}
+  if(mpRes.status==="fulfilled"){
+   try{MASTER_PART_MAP=parseMasterPart(mpRes.value);statusEl.innerText+=` MASTER PART: ${Object.keys(MASTER_PART_MAP).length} part.`}
+   catch(e){statusEl.innerText+=` [MASTER PART ERR: ${e.message}]`}
+  }
+  if(zmRes.status==="fulfilled"){
+   try{const{map,count}=await parseZMMR01InWorker(zmRes.value);ZMMR01_MAP=map;ZMMR01_COUNT=count;statusEl.innerText+=` ZMMR01: ${count} baris.`}
+   catch(e){statusEl.innerText+=` [ZMMR01 WORKER ERR: ${e.message}]`}
+  }
 
+  PART_ROWS_CACHE=new WeakMap();PCR_COMPLETE_CACHE=new WeakMap();
   papLoaded=false;
-  try{await loadPAP();statusEl.innerText+=` PAP ABC: ${PAP_ROWS.length} baris.`}catch(e){}
+  try{await loadPAP();statusEl.innerText+=` PAP ABC: ${PAP_ROWS.length} baris${papDebug?` (${papDebug})`:""}.`}catch(e){}
   updateTopCounts();
+  if(mode==="PART_PCR")renderPartPcrSheet();
  }catch(e){statusEl.innerText="Gagal narik Planning. Pastikan Publish Entire Document. Error: "+e.message}
 }
 
@@ -654,7 +704,10 @@ function exportExcel(){
  a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8;"}));
  a.download=filename;a.click();
 }
-window.addEventListener("resize",()=>{if(mode==="HIST"&&histLoaded)applyHistFreeze()});
+window.addEventListener("resize",()=>{
+ if(mode==="HIST"&&histLoaded)applyHistFreeze();
+ if(mode==="PLAN")applyPlanFreeze();
+});
 window.addEventListener("load",syncSheet);
 </script>
 </body>
