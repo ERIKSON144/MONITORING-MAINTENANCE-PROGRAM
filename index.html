@@ -87,7 +87,7 @@ td.clickable:hover{background:#e6f2ff}
 <body>
 <div class="header">
 <h1>MONITORING <span>MAINTENANCE PROGRAM - HISTORICAL V4 + PAP ABC</span></h1>
-<p>HYSTORICAL COMPONENT A2B SUPPORT MHU PROJECT | SECTION DARI MASTER AD + PIT DARI AE | CN SAP DARI MAINTP KOLOM X (KUNCI KOLOM U = C/N) | PART NUMBER DARI MASTER PART: C = PN PCR, D = PN RNI (DIPECAH KE BAWAH) | KODE MATERIAL + NAMA PART + MO + PR + PO + GR + GI DARI ZMMR01, KUNCI PART NUMBER SAJA | PAP ABC DIBACA DARI NO UNIT + COMPONENT, KHUSUS KLIK COMPONENT DI PLAN PCR & HISTORICAL</p>
+<p>HYSTORICAL COMPONENT A2B SUPPORT MHU PROJECT | SECTION DARI MASTER AD + PIT DARI AE | CN SAP DARI MAINTP KOLOM X (KUNCI KOLOM U = C/N) | PART NUMBER DARI MASTER PART: C = PN PCR, D = PN RNI (DIPECAH KE BAWAH) | KODE MATERIAL + NAMA PART + MO + PR + PO + GR (ZMMR01-AE) + GI DARI ZMMR01, KUNCI PART NUMBER SAJA | PAP ABC DIBACA DARI NO UNIT + COMPONENT, KHUSUS KLIK COMPONENT DI PLAN PCR & HISTORICAL</p>
 <p><span class="live">● LIVE - MONITORING MAINTENANCE PROGRAM - V4 + PAP ABC</span> | <b id="topCount">Memuat...</b></p>
 </div>
 
@@ -128,7 +128,7 @@ td.clickable:hover{background:#e6f2ff}
 
 <div class="wrap" id="wrapPartPcr" style="display:none">
 <table class="part-sheet-table">
-<thead><tr><th>NO</th><th>UNIT</th><th>CN SAP</th><th>COMPONENT</th><th>PART NUMBER</th><th>SUMBER</th><th>PCS</th><th>KODE MATERIAL (ZMMR01-H)</th><th>NAMA PART (ZMMR01-J)</th><th>MO (ZMMR01-Q)</th><th>PR (ZMMR01-S)</th><th>PO (ZMMR01-V)</th><th>GR</th><th>GI</th></tr></thead>
+<thead><tr><th>NO</th><th>UNIT</th><th>CN SAP</th><th>COMPONENT</th><th>PART NUMBER</th><th>SUMBER</th><th>PCS</th><th>KODE MATERIAL (ZMMR01-H)</th><th>NAMA PART (ZMMR01-J)</th><th>MO (ZMMR01-Q)</th><th>PR (ZMMR01-S)</th><th>PO (ZMMR01-V)</th><th>GR (ZMMR01-AE)</th><th>GI</th></tr></thead>
 <tbody id="partPcrBody"><tr><td colspan="14" style="text-align:center">Memuat tabel PART PCR...</td></tr></tbody>
 </table>
 </div>
@@ -159,7 +159,7 @@ td.clickable:hover{background:#e6f2ff}
 <button class="btn-close" onclick="closePart()">X TUTUP</button>
 <h2 id="partTitle">DETAIL PART</h2><p id="partSub">-</p>
 <div style="overflow-x:auto"><table>
-<thead><tr><th>NO</th><th>UNIT</th><th>CN SAP</th><th>COMPONENT</th><th>PART NUMBER</th><th>SUMBER</th><th>PCS</th><th>KODE MATERIAL (ZMMR01-H)</th><th>NAMA PART (ZMMR01-J)</th><th>MO (ZMMR01-Q)</th><th>PR (ZMMR01-S)</th><th>PO (ZMMR01-V)</th><th>GR</th><th>GI</th></tr></thead>
+<thead><tr><th>NO</th><th>UNIT</th><th>CN SAP</th><th>COMPONENT</th><th>PART NUMBER</th><th>SUMBER</th><th>PCS</th><th>KODE MATERIAL (ZMMR01-H)</th><th>NAMA PART (ZMMR01-J)</th><th>MO (ZMMR01-Q)</th><th>PR (ZMMR01-S)</th><th>PO (ZMMR01-V)</th><th>GR (ZMMR01-AE)</th><th>GI</th></tr></thead>
 <tbody id="partBody"></tbody>
 </table></div>
 <p id="partTotal" style="font-weight:bold;margin-top:8px"></p>
@@ -177,7 +177,7 @@ const SHEET_CSV=csvUrl("112216743"), MASTER_CSV=csvUrl("1539168799");
 const ZMMR01_CSV=csvUrl("368450059"), MASTER_PART_CSV=csvUrl("1067771967");
 const HIST_A2B_CSV=csvUrl("697609223");
 const PAP_CSV="https://docs.google.com/spreadsheets/d/e/2PACX-1vSdwWY6YuNKdZMlka-WiEFYyjkXD5xmywsYkKAaBl0Wy5k56fdhQea41fIzE1BjdBVe0bu6CHAXqyXk/pub?output=csv";
-const GR_COL=22, GI_COL=24;
+const GR_COL=30, GI_COL=24;
 
 let ALL_DATA=[],MASTER_MAP={},ZMMR01_MAP=new Map(),ZMMR01_COUNT=0,MASTER_PART_MAP={},MAINTP_MAP={};
 let PAP_ROWS=[],PAP_HEAD=[],papLoaded=false,papDebug="";
@@ -208,7 +208,7 @@ self.onmessage=function(e){
    if(!partNo&&!kode&&!nama)continue;count++;
    const obj={KODE:kode,PART_NO:partNo,NAMA:nama,EQUIP:(r[13]||"").toUpperCase().trim(),
     MO:(r[16]||"").trim(),PR:(r[18]||"").trim(),PO:(r[21]||"").trim(),
-    GR:(r[grCol]||"").trim(),GI:(r[giCol]||"").trim()};
+    GR:(r[grCol]??"").trim(),GI:(r[giCol]??"").trim()};
    for(const k of [partNo,partNo.replace(/[^A-Z0-9]/g,"")]){
     if(k&&!seen.has(k)){seen.add(k);mapEntries.push([k,obj])}
    }
@@ -234,7 +234,7 @@ function parseZMMR01InWorker(text){
     if(!partNo&&!kode&&!nama)continue;count++;
     const obj={KODE:kode,PART_NO:partNo,NAMA:nama,EQUIP:(r[13]||"").toUpperCase().trim(),
      MO:(r[16]||"").trim(),PR:(r[18]||"").trim(),PO:(r[21]||"").trim(),
-     GR:(r[GR_COL]||"").trim(),GI:(r[GI_COL]||"").trim()};
+     GR:(r[GR_COL]??"").trim(),GI:(r[GI_COL]??"").trim()};
     for(const k of [partNo,partNo.replace(/[^A-Z0-9]/g,"")]){
      if(k&&!seen.has(k)){seen.add(k);map.set(k,obj)}
     }
