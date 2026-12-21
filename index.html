@@ -87,7 +87,7 @@ td.clickable:hover{background:#e6f2ff}
 <body>
 <div class="header">
 <h1>MONITORING <span>MAINTENANCE PROGRAM - HISTORICAL V4 + PAP ABC</span></h1>
-<p>HYSTORICAL COMPONENT A2B SUPPORT MHU PROJECT | SECTION DARI MASTER AD + PIT DARI AE | CN SAP DARI MAINTP KOLOM X (KUNCI KOLOM U = C/N) | PART NUMBER DARI MASTER PART: C = PN PCR, D = PN RNI (DIPECAH KE BAWAH) | KODE MATERIAL + NAMA PART + MO + PR + PO + GR (ZMMR01-AE) DARI ZMMR01 | GI DARI MB51 KOLOM F | PAP ABC DIBACA DARI NO UNIT + COMPONENT, KHUSUS KLIK COMPONENT DI PLAN PCR & HISTORICAL</p>
+<p>HYSTORICAL COMPONENT A2B SUPPORT MHU PROJECT | SECTION DARI MASTER AD + PIT DARI AE | CN SAP DARI MAINTP KOLOM X (KUNCI KOLOM U = C/N) | PART NUMBER DARI MASTER PART: C = PN PCR, D = PN RNI (DIPECAH KE BAWAH) | KODE MATERIAL + NAMA PART + MO + PR + PO + GR (ZMMR01-AE) DARI ZMMR01 | GI DARI MB51 KOLOM H | PAP ABC DIBACA DARI NO UNIT + COMPONENT, KHUSUS KLIK COMPONENT DI PLAN PCR & HISTORICAL</p>
 <p><span class="live">● LIVE - MONITORING MAINTENANCE PROGRAM - V4 + PAP ABC</span> | <b id="topCount">Memuat...</b></p>
 </div>
 
@@ -128,7 +128,7 @@ td.clickable:hover{background:#e6f2ff}
 
 <div class="wrap" id="wrapPartPcr" style="display:none">
 <table class="part-sheet-table">
-<thead><tr><th>NO</th><th>UNIT</th><th>CN SAP</th><th>COMPONENT</th><th>PART NUMBER</th><th>SUMBER</th><th>PCS</th><th>KODE MATERIAL (ZMMR01-H)</th><th>NAMA PART (ZMMR01-J)</th><th>MO (ZMMR01-Q)</th><th>PR (ZMMR01-S)</th><th>PO (ZMMR01-V)</th><th>GR (ZMMR01-AE)</th><th>GI (MB51-F)</th></tr></thead>
+<thead><tr><th>NO</th><th>UNIT</th><th>CN SAP</th><th>COMPONENT</th><th>PART NUMBER</th><th>SUMBER</th><th>PCS</th><th>KODE MATERIAL (ZMMR01-H)</th><th>NAMA PART (ZMMR01-J)</th><th>MO (ZMMR01-Q)</th><th>PR (ZMMR01-S)</th><th>PO (ZMMR01-V)</th><th>GR (ZMMR01-AE)</th><th>GI (MB51-H)</th></tr></thead>
 <tbody id="partPcrBody"><tr><td colspan="14" style="text-align:center">Memuat tabel PART PCR...</td></tr></tbody>
 </table>
 </div>
@@ -159,7 +159,7 @@ td.clickable:hover{background:#e6f2ff}
 <button class="btn-close" onclick="closePart()">X TUTUP</button>
 <h2 id="partTitle">DETAIL PART</h2><p id="partSub">-</p>
 <div style="overflow-x:auto"><table>
-<thead><tr><th>NO</th><th>UNIT</th><th>CN SAP</th><th>COMPONENT</th><th>PART NUMBER</th><th>SUMBER</th><th>PCS</th><th>KODE MATERIAL (ZMMR01-H)</th><th>NAMA PART (ZMMR01-J)</th><th>MO (ZMMR01-Q)</th><th>PR (ZMMR01-S)</th><th>PO (ZMMR01-V)</th><th>GR (ZMMR01-AE)</th><th>GI (MB51-F)</th></tr></thead>
+<thead><tr><th>NO</th><th>UNIT</th><th>CN SAP</th><th>COMPONENT</th><th>PART NUMBER</th><th>SUMBER</th><th>PCS</th><th>KODE MATERIAL (ZMMR01-H)</th><th>NAMA PART (ZMMR01-J)</th><th>MO (ZMMR01-Q)</th><th>PR (ZMMR01-S)</th><th>PO (ZMMR01-V)</th><th>GR (ZMMR01-AE)</th><th>GI (MB51-H)</th></tr></thead>
 <tbody id="partBody"></tbody>
 </table></div>
 <p id="partTotal" style="font-weight:bold;margin-top:8px"></p>
@@ -264,13 +264,13 @@ function parseCSV(text){
  if(cur!==""||row.length){row.push(cur.trim());rows.push(row)} return rows;
 }
 
-// === PARSE KHUSUS GI DARI SHEET MB51 (KOLOM F = index 5, Material = C/index 2, Part No = O/index 14) ===
+// === PARSE KHUSUS GI DARI SHEET MB51 (KOLOM H = index 7, Material = C/index 2, Part No = O/index 14) ===
 function parseMB51(text){
  const rows=parseCSV(text),map=new Map();let count=0;
  for(let i=2;i<rows.length;i++){
   const r=rows[i];if(!r||!r.join("").trim())continue;
   const mat=(r[2]||"").trim();
-  const gi=(r[5]||"").trim();
+  const gi=(r[7]||"").trim();
   const partNo=(r[14]||"").toUpperCase().trim();
   if(!gi)continue;
   count++;
@@ -719,7 +719,7 @@ async function syncSheet(){
   updateTopCounts();
   if(mode==="PART_PCR")renderPartPcrSheet();
 
-  // 2. Fetch MB51 GI terpisah agar tidak menahan data PART PCR
+  // 2. Fetch MB51 GI (kolom H) terpisah agar tidak menahan data PART PCR
   fetch(MB51_CSV)
    .then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.text()})
    .then(txt=>{
