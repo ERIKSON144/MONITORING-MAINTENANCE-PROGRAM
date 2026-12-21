@@ -87,7 +87,7 @@ td.clickable:hover{background:#e6f2ff}
 <body>
 <div class="header">
 <h1>MONITORING <span>MAINTENANCE PROGRAM - HISTORICAL V4 + PAP ABC</span></h1>
-<p>HYSTORICAL COMPONENT A2B SUPPORT MHU PROJECT | SECTION DARI MASTER AD + PIT DARI AE | CN SAP DARI MAINTP KOLOM X (KUNCI KOLOM U = C/N) | PART NUMBER DARI MASTER PART: C = PN PCR, D = PN RNI (DIPECAH KE BAWAH) | KODE MATERIAL + NAMA PART + MO + PR + PO + GR (ZMMR01-AE) DARI ZMMR01 | GI DARI MB51 KOLOM H | PAP ABC DIBACA DARI NO UNIT + COMPONENT, KHUSUS KLIK COMPONENT DI PLAN PCR & HISTORICAL</p>
+<p>HYSTORICAL COMPONENT A2B SUPPORT MHU PROJECT | SECTION DARI MASTER AD + PIT DARI AE | CN SAP DARI MAINTP KOLOM X (KUNCI KOLOM U = C/N) | PART NUMBER DARI MASTER PART: C = PN PCR, D = PN RNI (DIPECAH KE BAWAH) | KODE MATERIAL + NAMA PART + MO + PR + PO + GR (ZMMR01-AE) DARI ZMMR01 | GI DARI MB51 KOLOM H | PAP ABC DIBACA DARI NO UNIT + COMPONENT (KOLOM E-S), KHUSUS KLIK COMPONENT DI PLAN PCR & HISTORICAL</p>
 <p><span class="live">● LIVE - MONITORING MAINTENANCE PROGRAM - V4 + PAP ABC</span> | <b id="topCount">Memuat...</b></p>
 </div>
 
@@ -176,7 +176,7 @@ const csvUrl=gid=>"https://docs.google.com/spreadsheets/d/e/"+PUB_ID+"/pub?gid="
 const SHEET_CSV=csvUrl("112216743"), MASTER_CSV=csvUrl("1539168799");
 const ZMMR01_CSV=csvUrl("368450059"), MASTER_PART_CSV=csvUrl("1067771967");
 const HIST_A2B_CSV=csvUrl("697609223");
-const PAP_CSV="https://docs.google.com/spreadsheets/d/e/2PACX-1vSdwWY6YuNKdZMlka-WiEFYyjkXD5xmywsYkKAaBl0Wy5k56fdhQea41fIzE1BjdBVe0bu6CHAXqyXk/pub?output=csv";
+const PAP_CSV="https://docs.google.com/spreadsheets/d/e/2PACX-1vSdwWY6YuNKdZMlka-WiEFYyjkXD5xmywsYkKAaBl0Wy5k56fdhQea41fIzE1BjdBVe0bu6CHAXqyXk/pub?gid=214474151&single=true&output=csv";
 const MB51_CSV="https://docs.google.com/spreadsheets/d/e/2PACX-1vQHIL2VoRRVx3nZZ-OQ_6IoMEtIQykLK38I1lRZ88OaFm-nLInHvUcsdqUXjdw0Tc4emgKZ4Lllw4Fo/pub?gid=2105587091&single=true&output=csv";
 const GR_COL=30, GI_COL=24;
 
@@ -478,51 +478,45 @@ function renderPartPcrSheet(){
  }).join("")+(rowsOut.length>2000?`<tr><td colspan="14" style="background:#fff3cd;font-weight:bold">Menampilkan 2.000 dari ${rowsOut.length} baris. Gunakan Filter/Search.</td></tr>`:"");
 }
 
+// === LOAD & TAMPIL KHUSUS PAP ABC (KOLOM E = index 4 SAMPAI S = index 18) ===
 async function loadPAP(){
  if(papLoaded)return true;
  try{
   const res=await fetch(PAP_CSV);
   if(!res.ok){papDebug="HTTP "+res.status;return false}
   const txt=await res.text();
-  const rows=parseCSV(txt);let h=-1;
-  for(let i=0;i<Math.min(rows.length,40);i++){
+  const rows=parseCSV(txt);
+  let h=-1;
+  for(let i=0;i<Math.min(rows.length,20);i++){
    let g=rows[i].join(" ").toUpperCase().replace(/\s+/g," ");
-   if((g.includes("CN UNIT")||g.includes("UNIT"))&&g.includes("COMPONENT")){h=i;break}
+   if(g.includes("COMPONENT")&&(g.includes("CN UNIT")||g.includes("DIAGNOGSIS")||g.includes("DIAGNOSIS"))){h=i;break}
   }
-  if(h<0){papDebug="header tidak cocok";return false}
+  if(h<0)h=2; // fallback baris 3 sesuai layout sheet PAP ABC
   PAP_HEAD=rows[h].map(x=>String(x||"").trim());
-  PAP_ROWS=rows.slice(h+1).filter(r=>r.join("").trim());
+  PAP_ROWS=rows.slice(h+1).filter(r=>r&&(r[5]||r[7]||r[13]));
   papLoaded=true;papDebug="";return true;
  }catch(e){papDebug=e.message;return false}
-}
-function kolomPAP(...nama){
- let up=PAP_HEAD.map(x=>x.toUpperCase().replace(/\s+/g," ").trim());
- for(let n of nama){let i=up.findIndex(x=>x===n);if(i>=0)return i}
- for(let n of nama){let i=up.findIndex(x=>x.includes(n));if(i>=0)return i}
- return -1;
 }
 function tampilPAP(meta){
  let el=document.getElementById("papContent");if(!el)return;
  if(!papLoaded){el.innerHTML="Sheet PAP ABC belum kebaca ("+(papDebug||"cek publish")+").";return}
- let iSap=kolomPAP("CN UNIT BY SAP"),iCn=-1;
- PAP_HEAD.forEach((x,i)=>{if(x.toUpperCase().replace(/\s+/g," ").trim()==="CN UNIT")iCn=i});
- let iSec=kolomPAP("SECTION"),iPit=kolomPAP("PIT"),iDateS=kolomPAP("DATE SAMPLE"),iDateR=kolomPAP("DATEREPORTED","DATE REPORTED");
- let iAging=kolomPAP("AGING"),iComp=kolomPAP("COMPONENT"),iS3=kolomPAP("SAMPLE NOMOR 3"),iS2=kolomPAP("SAMPLE NOMOR 2");
- let iLast=kolomPAP("LAST SAMPLE"),iOil=kolomPAP("CANGE OIL","CHANGE OIL"),iDiag=kolomPAP("DIAGNOGSIS","DIAGNOSIS","DIAGNOSA");
+ // Mapping langsung kolom E (4) sampai S (18)
+ const iNo=4, iSap=5, iModel=6, iCn=7, iSec=8, iPit=9, iDateS=10, iDateR=11, iAging=12, iComp=13, iS3=14, iS2=15, iLast=16, iOil=17, iDiag=18;
  let cn=String(meta.CN||"").toUpperCase().trim(),cnSap=String(getCnSap(meta.CN)||"").toUpperCase().trim(),comp=String(meta.COMPONENT||"").toUpperCase().trim();
  let cocok=PAP_ROWS.filter(r=>{
-  let vCn=iCn>=0?String(r[iCn]||"").toUpperCase().trim():"",vSap=iSap>=0?String(r[iSap]||"").toUpperCase().trim():"";
+  let vCn=String(r[iCn]||"").toUpperCase().trim(),vSap=String(r[iSap]||"").toUpperCase().trim();
   let unitOk=(vCn&&vCn!=="#N/A"&&vCn===cn)||(vSap&&cnSap!=="-"&&vSap===cnSap);
-  let cPap=iComp>=0?String(r[iComp]||"").toUpperCase().trim():"";
+  let cPap=String(r[iComp]||"").toUpperCase().trim();
   return unitOk&&cPap&&(cPap.includes(comp)||comp.includes(cPap));
  });
  if(!cocok.length){el.innerHTML="<b>"+meta.CN+" | "+meta.COMPONENT+"</b><br>PAP tidak ditemukan untuk No Unit + Component ini.";return}
- const g=(r,i)=>i>=0?(r[i]||"-"):"-";
+ const g=(r,i)=>(r[i]!==undefined&&r[i]!=="")?r[i]:"-";
  const warna=v=>{v=String(v||"").trim().toUpperCase();if(v==="A")return "background:#00b050;color:#fff;font-weight:bold";if(v==="B")return "background:#ffe600;color:#000;font-weight:bold";if(v==="C")return "background:#ff0000;color:#fff;font-weight:bold";return ""};
  el.innerHTML="<div style='font-weight:bold;margin-bottom:6px'>"+meta.CN+" | "+meta.COMPONENT+" | "+cocok.length+" baris PAP</div>"+
-  "<table class='pap-table'><thead><tr><th>CN Unit by SAP</th><th>CN Unit</th><th>SECTION</th><th>PIT</th><th>Date Sample</th><th>Date Reported</th><th>Aging</th><th>Component</th><th>Sample nomor 3 terakhir</th><th>Sample nomor 2 terakhir</th><th>Last Sample PAP Sample terupdate</th><th>Cange Oil</th><th>Diagnogsis</th></tr></thead><tbody>"+
-  cocok.map(r=>"<tr><td>"+g(r,iSap)+"</td><td><b>"+g(r,iCn)+"</b></td><td>"+g(r,iSec)+"</td><td>"+g(r,iPit)+"</td><td>"+g(r,iDateS)+"</td><td>"+g(r,iDateR)+"</td><td>"+g(r,iAging)+"</td><td class='left'><b>"+g(r,iComp)+"</b></td><td style='"+warna(g(r,iS3))+"'>"+g(r,iS3)+"</td><td style='"+warna(g(r,iS2))+"'>"+g(r,iS2)+"</td><td style='"+warna(g(r,iLast))+"'>"+g(r,iLast)+"</td><td>"+g(r,iOil)+"</td><td class='diag'>"+g(r,iDiag)+"</td></tr>").join("")+"</tbody></table>";
+  "<table class='pap-table'><thead><tr><th>No</th><th>CN Unit by SAP</th><th>Model</th><th>CN Unit</th><th>SECTION</th><th>PIT</th><th>Date Sample</th><th>Date Reported</th><th>Aging</th><th>Component</th><th>Sample nomor 3 terakhir</th><th>Sample nomor 2 terakhir</th><th>Last Sample PAP Sample terupdate</th><th>Cange Oil</th><th>Diagnogsis</th></tr></thead><tbody>"+
+  cocok.map(r=>"<tr><td>"+g(r,iNo)+"</td><td>"+g(r,iSap)+"</td><td>"+g(r,iModel)+"</td><td><b>"+g(r,iCn)+"</b></td><td>"+g(r,iSec)+"</td><td>"+g(r,iPit)+"</td><td>"+g(r,iDateS)+"</td><td>"+g(r,iDateR)+"</td><td>"+g(r,iAging)+"</td><td class='left'><b>"+g(r,iComp)+"</b></td><td style='"+warna(g(r,iS3))+"'>"+g(r,iS3)+"</td><td style='"+warna(g(r,iS2))+"'>"+g(r,iS2)+"</td><td style='"+warna(g(r,iLast))+"'>"+g(r,iLast)+"</td><td>"+g(r,iOil)+"</td><td class='diag'>"+g(r,iDiag)+"</td></tr>").join("")+"</tbody></table>";
 }
+
 function renderPartModalContent(meta){
  const cnSap=getCnSap(meta.CN);
  document.getElementById("partTitle").innerText="DETAIL PART - "+meta.COMPONENT+" | UNIT "+meta.CN+" (CN SAP: "+cnSap+") ("+meta.MODEL+")";
