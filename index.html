@@ -701,10 +701,10 @@ async function syncSheet(){
   fillModelFilter();setActive("boxPlan");showWraps("PLAN");render();
   statusEl.innerText=`Berhasil! Planning: ${ALL_DATA.length} baris. Master: ${Object.keys(MASTER_MAP).length} unit. MAINTP: ${Object.keys(MAINTP_MAP).length} unit.`;
 
-  const [mpRes,zmRes,mb51Res]=await Promise.allSettled([
+  // 1. Proses MASTER PART & ZMMR01 dulu supaya PART PCR langsung muncul
+  const [mpRes,zmRes]=await Promise.allSettled([
    fetch(MASTER_PART_CSV).then(r=>r.text()),
-   fetch(ZMMR01_CSV).then(r=>r.text()),
-   fetch(MB51_CSV).then(r=>r.text())
+   fetch(ZMMR01_CSV).then(r=>r.text())
   ]);
   if(mpRes.status==="fulfilled"){
    try{MASTER_PART_MAP=parseMasterPart(mpRes.value);statusEl.innerText+=` MASTER PART: ${Object.keys(MASTER_PART_MAP).length} part.`}
@@ -714,14 +714,25 @@ async function syncSheet(){
    try{const{map,count}=await parseZMMR01InWorker(zmRes.value);ZMMR01_MAP=map;ZMMR01_COUNT=count;statusEl.innerText+=` ZMMR01: ${count} baris.`}
    catch(e){statusEl.innerText+=` [ZMMR01 WORKER ERR: ${e.message}]`}
   }
-  if(mb51Res.status==="fulfilled"){
-   try{const{map,count}=parseMB51(mb51Res.value);MB51_GI_MAP=map;MB51_COUNT=count;statusEl.innerText+=` MB51 GI: ${count} baris.`}
-   catch(e){statusEl.innerText+=` [MB51 ERR: ${e.message}]`}
-  }else{
-   statusEl.innerText+=` [MB51 GAGAL FETCH]`;
-  }
 
   PART_ROWS_CACHE=new WeakMap();PCR_COMPLETE_CACHE=new WeakMap();
+  updateTopCounts();
+  if(mode==="PART_PCR")renderPartPcrSheet();
+
+  // 2. Fetch MB51 GI terpisah agar tidak menahan data PART PCR
+  fetch(MB51_CSV)
+   .then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.text()})
+   .then(txt=>{
+    const{map,count}=parseMB51(txt);
+    MB51_GI_MAP=map;MB51_COUNT=count;
+    statusEl.innerText+=` MB51 GI: ${count} baris.`;
+    if(mode==="PART_PCR")renderPartPcrSheet();
+   })
+   .catch(e=>{
+    statusEl.innerText+=` [MB51 ERR: ${e.message}]`;
+   });
+
+  // 3. Fetch PAP ABC
   papLoaded=false;
   try{await loadPAP();statusEl.innerText+=` PAP ABC: ${PAP_ROWS.length} baris${papDebug?` (${papDebug})`:""}.`}catch(e){}
   updateTopCounts();
