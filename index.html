@@ -87,7 +87,7 @@ td.clickable:hover{background:#e6f2ff}
 <body>
 <div class="header">
 <h1>MONITORING <span>MAINTENANCE PROGRAM - HISTORICAL V4 + PAP ABC</span></h1>
-<p>HYSTORICAL COMPONENT A2B SUPPORT MHU PROJECT | SECTION DARI MASTER AD + PIT DARI AE | CN SAP DARI MAINTP KOLOM X (KUNCI KOLOM U = C/N) | PART NUMBER DARI MASTER PART: C = PN PCR, D = PN RNI (DIPECAH KE BAWAH) | KODE MATERIAL + NAMA PART + MO + PR + PO + GR (ZMMR01-AE) + GI DARI ZMMR01, KUNCI PART NUMBER SAJA | PAP ABC DIBACA DARI NO UNIT + COMPONENT, KHUSUS KLIK COMPONENT DI PLAN PCR & HISTORICAL</p>
+<p>HYSTORICAL COMPONENT A2B SUPPORT MHU PROJECT | SECTION DARI MASTER AD + PIT DARI AE | CN SAP DARI MAINTP KOLOM X (KUNCI KOLOM U = C/N) | PART NUMBER DARI MASTER PART: C = PN PCR, D = PN RNI (DIPECAH KE BAWAH) | KODE MATERIAL + NAMA PART + MO + PR + PO + GR (ZMMR01-AE) DARI ZMMR01 | GI DARI MB51 KOLOM F | PAP ABC DIBACA DARI NO UNIT + COMPONENT, KHUSUS KLIK COMPONENT DI PLAN PCR & HISTORICAL</p>
 <p><span class="live">● LIVE - MONITORING MAINTENANCE PROGRAM - V4 + PAP ABC</span> | <b id="topCount">Memuat...</b></p>
 </div>
 
@@ -128,7 +128,7 @@ td.clickable:hover{background:#e6f2ff}
 
 <div class="wrap" id="wrapPartPcr" style="display:none">
 <table class="part-sheet-table">
-<thead><tr><th>NO</th><th>UNIT</th><th>CN SAP</th><th>COMPONENT</th><th>PART NUMBER</th><th>SUMBER</th><th>PCS</th><th>KODE MATERIAL (ZMMR01-H)</th><th>NAMA PART (ZMMR01-J)</th><th>MO (ZMMR01-Q)</th><th>PR (ZMMR01-S)</th><th>PO (ZMMR01-V)</th><th>GR (ZMMR01-AE)</th><th>GI</th></tr></thead>
+<thead><tr><th>NO</th><th>UNIT</th><th>CN SAP</th><th>COMPONENT</th><th>PART NUMBER</th><th>SUMBER</th><th>PCS</th><th>KODE MATERIAL (ZMMR01-H)</th><th>NAMA PART (ZMMR01-J)</th><th>MO (ZMMR01-Q)</th><th>PR (ZMMR01-S)</th><th>PO (ZMMR01-V)</th><th>GR (ZMMR01-AE)</th><th>GI (MB51-F)</th></tr></thead>
 <tbody id="partPcrBody"><tr><td colspan="14" style="text-align:center">Memuat tabel PART PCR...</td></tr></tbody>
 </table>
 </div>
@@ -159,7 +159,7 @@ td.clickable:hover{background:#e6f2ff}
 <button class="btn-close" onclick="closePart()">X TUTUP</button>
 <h2 id="partTitle">DETAIL PART</h2><p id="partSub">-</p>
 <div style="overflow-x:auto"><table>
-<thead><tr><th>NO</th><th>UNIT</th><th>CN SAP</th><th>COMPONENT</th><th>PART NUMBER</th><th>SUMBER</th><th>PCS</th><th>KODE MATERIAL (ZMMR01-H)</th><th>NAMA PART (ZMMR01-J)</th><th>MO (ZMMR01-Q)</th><th>PR (ZMMR01-S)</th><th>PO (ZMMR01-V)</th><th>GR (ZMMR01-AE)</th><th>GI</th></tr></thead>
+<thead><tr><th>NO</th><th>UNIT</th><th>CN SAP</th><th>COMPONENT</th><th>PART NUMBER</th><th>SUMBER</th><th>PCS</th><th>KODE MATERIAL (ZMMR01-H)</th><th>NAMA PART (ZMMR01-J)</th><th>MO (ZMMR01-Q)</th><th>PR (ZMMR01-S)</th><th>PO (ZMMR01-V)</th><th>GR (ZMMR01-AE)</th><th>GI (MB51-F)</th></tr></thead>
 <tbody id="partBody"></tbody>
 </table></div>
 <p id="partTotal" style="font-weight:bold;margin-top:8px"></p>
@@ -177,9 +177,11 @@ const SHEET_CSV=csvUrl("112216743"), MASTER_CSV=csvUrl("1539168799");
 const ZMMR01_CSV=csvUrl("368450059"), MASTER_PART_CSV=csvUrl("1067771967");
 const HIST_A2B_CSV=csvUrl("697609223");
 const PAP_CSV="https://docs.google.com/spreadsheets/d/e/2PACX-1vSdwWY6YuNKdZMlka-WiEFYyjkXD5xmywsYkKAaBl0Wy5k56fdhQea41fIzE1BjdBVe0bu6CHAXqyXk/pub?output=csv";
+const MB51_CSV="https://docs.google.com/spreadsheets/d/e/2PACX-1vQHIL2VoRRVx3nZZ-OQ_6IoMEtIQykLK38I1lRZ88OaFm-nLInHvUcsdqUXjdw0Tc4emgKZ4Lllw4Fo/pub?gid=2105587091&single=true&output=csv";
 const GR_COL=30, GI_COL=24;
 
 let ALL_DATA=[],MASTER_MAP={},ZMMR01_MAP=new Map(),ZMMR01_COUNT=0,MASTER_PART_MAP={},MAINTP_MAP={};
+let MB51_GI_MAP=new Map(),MB51_COUNT=0;
 let PAP_ROWS=[],PAP_HEAD=[],papLoaded=false,papDebug="";
 let curPIT="ALL",curMonth="ALL",curSec="ALL",filterPartPcrOnly=false,filterLife80Only=false,mode="PLAN";
 let HIST_ROWS=[],HIST_HEAD=[],HIST_HEAD_FULL=[],histLoaded=false,histDebug="belum dicoba",histRenderToken=0;
@@ -261,6 +263,36 @@ function parseCSV(text){
   else if(ch!=='\r')cur+=ch}}
  if(cur!==""||row.length){row.push(cur.trim());rows.push(row)} return rows;
 }
+
+// === PARSE KHUSUS GI DARI SHEET MB51 (KOLOM F = index 5, Material = C/index 2, Part No = O/index 14) ===
+function parseMB51(text){
+ const rows=parseCSV(text),map=new Map();let count=0;
+ for(let i=2;i<rows.length;i++){
+  const r=rows[i];if(!r||!r.join("").trim())continue;
+  const mat=(r[2]||"").trim();
+  const gi=(r[5]||"").trim();
+  const partNo=(r[14]||"").toUpperCase().trim();
+  if(!gi)continue;
+  count++;
+  if(partNo){
+   if(!map.has(partNo))map.set(partNo,gi);
+   const pnClean=normPartKey(partNo);
+   if(pnClean&&!map.has(pnClean))map.set(pnClean,gi);
+  }
+  if(mat&&!map.has(mat))map.set(mat,gi);
+ }
+ return {map,count};
+}
+function findGIByMB51(partNo,kodeMaterial){
+ const pnRaw=String(partNo||"").toUpperCase().trim();
+ const pnClean=normPartKey(pnRaw);
+ const mat=String(kodeMaterial||"").trim();
+ if(pnRaw&&pnRaw!=="-"&&MB51_GI_MAP.has(pnRaw))return MB51_GI_MAP.get(pnRaw);
+ if(pnClean&&MB51_GI_MAP.has(pnClean))return MB51_GI_MAP.get(pnClean);
+ if(mat&&mat!=="-"&&MB51_GI_MAP.has(mat))return MB51_GI_MAP.get(mat);
+ return "-";
+}
+
 function parseMaster(text){let rows=parseCSV(text),map={};
  for(let i=5;i<rows.length;i++){let r=rows[i];if(!r||!r.join("").trim())continue;
   let sec=(r[29]||"").toUpperCase().trim(),pitM=(r[30]||"").toUpperCase().trim();
@@ -439,9 +471,10 @@ function renderPartPcrSheet(){
  tbody.innerHTML=rowsOut.slice(0,2000).map(({r,cnSap,p,z})=>{
   let badge=p.SUMBER==="PN PCR"?'<span class="badge-pcr">PN PCR</span>':p.SUMBER==="PN RNI"?'<span class="badge-rni">PN RNI</span>':"-";
   let pcsNum=parseInt(String(p.PCS||1).replace(/[^0-9]/g,""),10)||1;
+  let giVal=findGIByMB51(p.PART_NO,z.KODE);
   return `<tr><td>${r.NO}</td><td class="unit-cell"><b>${r.CN}</b><br>${r.MODEL}</td><td><span class="badge-sap">${cnSap}</span></td><td class="left"><b>${r.COMPONENT}</b></td>
    <td class="pn-cell">${p.PART_NO}</td><td>${badge}</td><td class="pcs-cell">${pcsNum} PCS</td><td><b>${z.KODE||"-"}</b></td><td class="left">${z.NAMA||"-"}</td>
-   <td>${z.MO||"-"}</td><td>${z.PR||"-"}</td><td>${z.PO||"-"}</td><td>${z.GR||"-"}</td><td>${z.GI||"-"}</td></tr>`;
+   <td>${z.MO||"-"}</td><td>${z.PR||"-"}</td><td>${z.PO||"-"}</td><td>${z.GR||"-"}</td><td>${giVal}</td></tr>`;
  }).join("")+(rowsOut.length>2000?`<tr><td colspan="14" style="background:#fff3cd;font-weight:bold">Menampilkan 2.000 dari ${rowsOut.length} baris. Gunakan Filter/Search.</td></tr>`:"");
 }
 
@@ -497,10 +530,11 @@ function renderPartModalContent(meta){
  let rows=getPartRowsForItem(meta);if(!rows.length)rows=[{PART_NO:"-",SUMBER:"-",PCS:1}];let totalPcs=0;
  document.getElementById("partBody").innerHTML=rows.map(p=>{
   const z=findZMMR01ByPartNumber(p.PART_NO),pcsNum=parseInt(String(p.PCS||1).replace(/[^0-9]/g,""),10)||1;totalPcs+=pcsNum;
+  const giVal=findGIByMB51(p.PART_NO,z.KODE);
   const badge=p.SUMBER==="PN PCR"?'<span class="badge-pcr">PN PCR</span>':p.SUMBER==="PN RNI"?'<span class="badge-rni">PN RNI</span>':"-";
   return `<tr><td>${meta.NO}</td><td><b>${meta.CN}</b><br>${meta.MODEL}</td><td><span class="badge-sap">${cnSap}</span></td><td class="left"><b>${meta.COMPONENT}</b></td>
    <td class="pn-cell">${p.PART_NO}</td><td>${badge}</td><td style="font-weight:bold;background:#ffe600">${pcsNum} PCS</td><td><b>${z.KODE||"-"}</b></td><td class="left">${z.NAMA||"-"}</td>
-   <td>${z.MO||"-"}</td><td>${z.PR||"-"}</td><td>${z.PO||"-"}</td><td>${z.GR||"-"}</td><td>${z.GI||"-"}</td></tr>`;
+   <td>${z.MO||"-"}</td><td>${z.PR||"-"}</td><td>${z.PO||"-"}</td><td>${z.GR||"-"}</td><td>${giVal}</td></tr>`;
  }).join("");
  document.getElementById("partTotal").innerText="TOTAL: "+rows.length+" PART NUMBER | "+totalPcs+" PCS | CN SAP: "+cnSap+" | PART NUMBER: "+rows.map(x=>x.PART_NO).join(" / ");
  tampilPAP(meta);document.getElementById("partModal").style.display="block";
@@ -667,7 +701,11 @@ async function syncSheet(){
   fillModelFilter();setActive("boxPlan");showWraps("PLAN");render();
   statusEl.innerText=`Berhasil! Planning: ${ALL_DATA.length} baris. Master: ${Object.keys(MASTER_MAP).length} unit. MAINTP: ${Object.keys(MAINTP_MAP).length} unit.`;
 
-  const [mpRes,zmRes]=await Promise.allSettled([fetch(MASTER_PART_CSV).then(r=>r.text()),fetch(ZMMR01_CSV).then(r=>r.text())]);
+  const [mpRes,zmRes,mb51Res]=await Promise.allSettled([
+   fetch(MASTER_PART_CSV).then(r=>r.text()),
+   fetch(ZMMR01_CSV).then(r=>r.text()),
+   fetch(MB51_CSV).then(r=>r.text())
+  ]);
   if(mpRes.status==="fulfilled"){
    try{MASTER_PART_MAP=parseMasterPart(mpRes.value);statusEl.innerText+=` MASTER PART: ${Object.keys(MASTER_PART_MAP).length} part.`}
    catch(e){statusEl.innerText+=` [MASTER PART ERR: ${e.message}]`}
@@ -675,6 +713,12 @@ async function syncSheet(){
   if(zmRes.status==="fulfilled"){
    try{const{map,count}=await parseZMMR01InWorker(zmRes.value);ZMMR01_MAP=map;ZMMR01_COUNT=count;statusEl.innerText+=` ZMMR01: ${count} baris.`}
    catch(e){statusEl.innerText+=` [ZMMR01 WORKER ERR: ${e.message}]`}
+  }
+  if(mb51Res.status==="fulfilled"){
+   try{const{map,count}=parseMB51(mb51Res.value);MB51_GI_MAP=map;MB51_COUNT=count;statusEl.innerText+=` MB51 GI: ${count} baris.`}
+   catch(e){statusEl.innerText+=` [MB51 ERR: ${e.message}]`}
+  }else{
+   statusEl.innerText+=` [MB51 GAGAL FETCH]`;
   }
 
   PART_ROWS_CACHE=new WeakMap();PCR_COMPLETE_CACHE=new WeakMap();
@@ -692,7 +736,7 @@ function exportExcel(){
   filename="historical-unit.csv";
  }else if(mode==="PART_PCR"){
   const rowsOut=[];
-  getFilteredPlanning().forEach(r=>{let cnSap=r.CN_SAP||getCnSap(r.CN);getPartRowsForItem(r).forEach(p=>{let z=findZMMR01ByPartNumber(p.PART_NO);rowsOut.push([r.NO,r.CN+" "+r.MODEL,cnSap,r.COMPONENT,p.PART_NO,p.SUMBER,(parseInt(String(p.PCS||1).replace(/[^0-9]/g,""),10)||1)+" PCS",z.KODE||"-",z.NAMA||"-",z.MO||"-",z.PR||"-",z.PO||"-",z.GR||"-",z.GI||"-"])})});
+  getFilteredPlanning().forEach(r=>{let cnSap=r.CN_SAP||getCnSap(r.CN);getPartRowsForItem(r).forEach(p=>{let z=findZMMR01ByPartNumber(p.PART_NO);rowsOut.push([r.NO,r.CN+" "+r.MODEL,cnSap,r.COMPONENT,p.PART_NO,p.SUMBER,(parseInt(String(p.PCS||1).replace(/[^0-9]/g,""),10)||1)+" PCS",z.KODE||"-",z.NAMA||"-",z.MO||"-",z.PR||"-",z.PO||"-",z.GR||"-",findGIByMB51(p.PART_NO,z.KODE)])})});
   csv=rowsOut.map(row=>row.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\n");
   filename="part-pcr.csv";
  }else{
