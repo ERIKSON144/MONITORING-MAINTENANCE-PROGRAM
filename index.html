@@ -190,8 +190,8 @@ const SHEET_CSV=csvUrl("112216743"), MASTER_CSV=csvUrl("1539168799");
 const ZMMR01_CSV=csvUrl("368450059"), MASTER_PART_CSV=csvUrl("1067771967");
 const HIST_A2B_CSV=csvUrl("697609223");
 const SERVICE_CSV=csvUrl("1345026956");
-const APL_SERVICE_CSV=csvUrl("GANTI_DENGAN_GID_APL_SERVICE"); // <-- ISI GID TAB "apl service"
-const WEEKLY_CSV=csvUrl("1253614098"); // GID TAB Plan Weekly
+const APL_SERVICE_CSV=csvUrl("482937646"); // Gambar 1: tab "apl service"
+const WEEKLY_CSV=csvUrl("1253614098"); // Gambar 2-4: tab "PLAN WEKKLY" (R-V, X, Z-AA)
 const PAP_CSV="https://docs.google.com/spreadsheets/d/e/2PACX-1vSdwWY6YuNKdZMlka-WiEFYyjkXD5xmywsYkKAaBl0Wy5k56fdhQea41fIzE1BjdBVe0bu6CHAXqyXk/pub?gid=214474151&single=true&output=csv";
 const MB51_CSV="https://docs.google.com/spreadsheets/d/e/2PACX-1vQHIL2VoRRVx3nZZ-OQ_6IoMEtIQykLK38I1lRZ88OaFm-nLInHvUcsdqUXjdw0Tc4emgKZ4Lllw4Fo/pub?gid=2105587091&single=true&output=csv";
 const GR_COL=30, GI_COL=24;
@@ -592,7 +592,7 @@ async function showService(){
  else document.getElementById("serviceBody").innerHTML='<tr><td colspan="12" style="text-align:center">Tab SERVICE belum kebaca ('+serviceDebug+').</td></tr>';
 }
 
-// === LAZY LOAD APL SERVICE & PLAN WEEKLY (BACKLOG R-V + INSPEKSI X) ===
+// === LAZY LOAD APL SERVICE & PLAN WEEKLY (BACKLOG R-V, INSPEKSI X, PAP Z-AA) ===
 async function loadAplService(){
  if(aplLoaded)return true;
  try{
@@ -623,41 +623,43 @@ async function openServiceDetail(idx){
   `DATE ${s.DATE} | EWH ${s.EWH} | INTV ${s.INTV} | HM NOW ${s.HM} | SMU ${s.SMU} | NEXT DATE ${s.NEXT_DATE} | NEXT SMU ${s.NEXT_SMU}`;
 
  const body=document.getElementById("partBody");
- body.innerHTML='<tr><td colspan="14" style="text-align:center">Memuat APL Service, Backlog & Inspeksi...</td></tr>';
+ body.innerHTML='<tr><td colspan="14" style="text-align:center">Memuat APL Service, Backlog, Inspeksi & PAP...</td></tr>';
  document.getElementById("partTotal").innerText="";
  document.getElementById("partModal").style.display="block";
 
  await Promise.all([loadAplService(),loadWeekly(),loadPAP()]);
 
- const modelKey=s.MODEL.toUpperCase().trim();
- const psKey=s.TYPE_PS.toUpperCase().trim();
- const cnKey=s.CN.toUpperCase().trim();
+ const modelKey=String(s.MODEL||"").toUpperCase().trim();
+ const psKey=String(s.TYPE_PS||"").toUpperCase().trim();
+ const cnKey=String(s.CN||"").toUpperCase().trim();
 
- // 1. APL Service sesuai MODEL + TYPE PS
- const aplMatch=APL_ROWS.filter(r=>{
-  const rowTxt=r.join(" ").toUpperCase();
-  return rowTxt.includes(modelKey)&&rowTxt.includes(psKey);
- });
+ // 1. APL Service (Gambar 1: C=MODEL UNIT, E=PART NAME, F=CATEGORI, G=PN 1)
+ const aplByModel=APL_ROWS.filter(r=>
+  String(r[2]||"").toUpperCase().trim()===modelKey||
+  r.join(" ").toUpperCase().includes(modelKey)
+ );
+ const aplByPs=psKey?aplByModel.filter(r=>r.join(" ").toUpperCase().includes(psKey)):[];
+ const aplMatch=aplByPs.length?aplByPs:aplByModel;
 
- let aplHtml="";
- if(aplMatch.length){
-  aplHtml=aplMatch.map((r,i)=>`<tr>
-   <td>${i+1}</td>
-   <td><b>${s.CN}</b></td>
-   <td>${s.MODEL}</td>
-   <td><b>${s.TYPE_PS}</b></td>
-   <td colspan="2" class="pn-cell">${r[2]||r[1]||"-"}</td>
-   <td class="left" colspan="3">${r[3]||r[2]||"-"}</td>
-   <td colspan="2">${r[4]||"-"}</td>
-   <td colspan="3"><b>${r[5]||"1"}</b></td>
-  </tr>`).join("");
- }else{
-  aplHtml=`<tr><td colspan="14" style="text-align:center">APL Service untuk <b>${s.MODEL} (${s.TYPE_PS})</b> tidak ditemukan. Pastikan GID tab <i>apl service</i> sudah diisi di <code>APL_SERVICE_CSV</code>.</td></tr>`;
- }
+ const aplHtml=aplMatch.length
+  ?aplMatch.map((r,i)=>`<tr>
+     <td>${i+1}</td>
+     <td><b>${s.CN}</b></td>
+     <td>${r[2]||s.MODEL}</td>
+     <td><b>${s.TYPE_PS}</b></td>
+     <td colspan="2" class="pn-cell">${r[6]||"-"}</td>
+     <td class="left" colspan="3">${r[4]||"-"}</td>
+     <td colspan="2">${r[5]||"-"}</td>
+     <td colspan="3"><b>${r[3]||"-"}</b></td>
+    </tr>`).join("")
+  :`<tr><td colspan="14" style="text-align:center">APL Service untuk model <b>${s.MODEL}</b> tidak ditemukan.</td></tr>`;
 
- // 2. Backlog (R-V = index 17..21) & Inspeksi (X = index 23) dari Plan Weekly
+ // 2. Backlog (R-V = 17..21), Inspeksi (X = 23), PAP (Z = 25, AA = 26) dari PLAN WEKKLY
  const wkMatch=WEEKLY_ROWS.filter(r=>r.join(" ").toUpperCase().includes(cnKey));
- let backlogHtml="",inspeksiList=[];
+ let backlogHtml="";
+ const inspeksiList=[];
+ const papList=[];
+
  wkMatch.forEach(r=>{
   const noMo=(r[17]||"").trim();
   const nama=(r[18]||"").trim();
@@ -665,7 +667,9 @@ async function openServiceDetail(idx){
   const kode=(r[20]||"").trim();
   const uom=(r[21]||"").trim();
   const insp=(r[23]||"").trim();
-  if(noMo||nama||kode){
+  const fu=(r[25]||"").trim();
+  const rat=(r[26]||"").trim();
+  if(noMo||nama||det||kode||uom){
    backlogHtml+=`<tr>
     <td><b>${noMo||"-"}</b></td>
     <td class="left" colspan="3">${nama||"-"}</td>
@@ -675,11 +679,15 @@ async function openServiceDetail(idx){
    </tr>`;
   }
   if(insp&&!inspeksiList.includes(insp))inspeksiList.push(insp);
+  if(fu||rat){
+   const key=`${fu}||${rat}`;
+   if(!papList.some(x=>x.key===key))papList.push({key,fu,rat});
+  }
  });
 
  const headerBacklog=`<tr>
   <th colspan="14" style="background:#0a2a5e;color:#fff;text-align:left;padding:6px 10px">
-   BACKLOG (Plan Weekly GID 1253614098 | R=NO MO, S=NAMA BARANG, T=DETAIL, U=KODE MATERIAL, V=UOM)
+   BACKLOG (PLAN WEKKLY | R=NO MO, S=NAMA BARANG, T=DETAIL, U=KODE MATERIAL, V=UOM)
   </th>
  </tr>
  <tr>
@@ -688,12 +696,12 @@ async function openServiceDetail(idx){
 
  const inspeksiHtml=`<tr>
   <th colspan="14" style="background:#c00000;color:#fff;text-align:left;padding:6px 10px">
-   TEMUAN INSPEKSI (Kolom X / LAST INSPEKSI)
+   TEMUAN INSPEKSI (PLAN WEKKLY - Kolom X)
   </th>
  </tr>
  <tr>
-  <td colspan="14" class="left" style="background:#fff3cd;padding:8px">
-   ${inspeksiList.length?inspeksiList.map(x=>"• "+x).join("<br>"):"Tidak ada catatan temuan inspeksi untuk unit "+s.CN}
+  <td colspan="14" class="left" style="background:#fff3cd;padding:8px;white-space:pre-line">
+   ${inspeksiList.length?inspeksiList.join("\n---\n"):"Tidak ada temuan inspeksi untuk unit "+s.CN}
   </td>
  </tr>`;
 
@@ -702,10 +710,22 @@ async function openServiceDetail(idx){
   inspeksiHtml;
 
  document.getElementById("partTotal").innerText=
-  `TOTAL APL: ${aplMatch.length} ITEM | BACKLOG: ${wkMatch.length} BARIS | INSPEKSI: ${inspeksiList.length} CATATAN`;
+  `APL: ${aplMatch.length} ITEM | BACKLOG: ${wkMatch.length} BARIS | INSPEKSI: ${inspeksiList.length} | PAP: ${papList.length}`;
 
- // 3. PAP ABC
- tampilPAP({CN:s.CN,MODEL:s.MODEL,COMPONENT:""});
+ // 3. PAP dari PLAN WEKKLY (Z & AA), fallback ke PAP ABC
+ const papEl=document.getElementById("papContent");
+ if(papEl){
+  if(papList.length){
+   papEl.innerHTML=`<table class="pap-table"><thead><tr><th>RATING / UNIT (AA)</th><th>FOLLOW UP PAP (Z)</th></tr></thead><tbody>`+
+    papList.map(p=>`<tr>
+      <td class="left" style="white-space:pre-line"><b>${p.rat||"-"}</b></td>
+      <td class="diag" style="white-space:pre-line">${p.fu||"-"}</td>
+    </tr>`).join("")+
+    `</tbody></table>`;
+  }else{
+   tampilPAP({CN:s.CN,MODEL:s.MODEL,COMPONENT:""});
+  }
+ }
 }
 
 // === LOAD & TAMPIL KHUSUS PAP ABC (KOLOM E = index 4 SAMPAI S = index 18) ===
