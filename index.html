@@ -34,14 +34,16 @@ td.clickable{cursor:pointer;color:#0066cc;font-weight:bold;text-decoration:under
 td.clickable:hover{background:#e6f2ff}
 #status{font-size:12px;margin-top:6px}
 .modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:99;padding:10px;overflow:auto}
-.modal-box{background:#fff;border-radius:10px;max-width:1100px;margin:20px auto;padding:12px}
+.modal-box{background:#fff;border-radius:10px;max-width:1180px;margin:20px auto;padding:14px}
 .modal-box h2{margin:0 0 4px;font-size:18px}
 .modal-box p{margin:0 0 8px;font-size:12px;color:#555}
-.modal table th{background:#00b0f0;color:#fff;font-size:12px}
+.modal table th{background:#0a4a7a;color:#fff;font-size:12px}
 .btn-close{background:#ff2222;color:#fff;padding:8px 16px;border:0;border-radius:6px;font-weight:bold;cursor:pointer;float:right}
 .badge-pcr{background:#ffcc00;color:#000;padding:2px 7px;border-radius:4px;font-weight:bold;display:inline-block}
 .badge-rni{background:#a8e063;color:#000;padding:2px 7px;border-radius:4px;font-weight:bold;display:inline-block}
 .badge-sap{background:#d9e8ff;color:#000;padding:2px 7px;border-radius:4px;font-weight:bold;display:inline-block}
+.badge-ready{background:#16a34a;color:#fff;padding:2px 8px;border-radius:4px;font-weight:bold;display:inline-block}
+.badge-nostock{background:#dc2626;color:#fff;padding:2px 8px;border-radius:4px;font-weight:bold;display:inline-block}
 .part-sheet-table th{background:#00b0f0;color:#fff;font-size:12px}
 .part-sheet-table td.pcs-cell{font-weight:bold;background:#ffe600;color:#000}
 .part-sheet-table td.unit-cell{line-height:1.25}
@@ -190,11 +192,13 @@ const SHEET_CSV=csvUrl("112216743"), MASTER_CSV=csvUrl("1539168799");
 const ZMMR01_CSV=csvUrl("368450059"), MASTER_PART_CSV=csvUrl("1067771967");
 const HIST_A2B_CSV=csvUrl("697609223");
 const SERVICE_CSV=csvUrl("1345026956");
-const APL_SERVICE_CSV=csvUrl("482937646"); // Gambar 1: tab "apl service"
-const WEEKLY_CSV=csvUrl("1253614098"); // Gambar 2-4: tab "PLAN WEKKLY" (R-V, X, Z-AA)
+const APL_SERVICE_CSV=csvUrl("482937646"); // tab "apl service"
+const WEEKLY_CSV=csvUrl("1253614098"); // tab "PLAN WEKKLY" (R-V, X, Z-AA)
 const PAP_CSV="https://docs.google.com/spreadsheets/d/e/2PACX-1vSdwWY6YuNKdZMlka-WiEFYyjkXD5xmywsYkKAaBl0Wy5k56fdhQea41fIzE1BjdBVe0bu6CHAXqyXk/pub?gid=214474151&single=true&output=csv";
 const MB51_CSV="https://docs.google.com/spreadsheets/d/e/2PACX-1vQHIL2VoRRVx3nZZ-OQ_6IoMEtIQykLK38I1lRZ88OaFm-nLInHvUcsdqUXjdw0Tc4emgKZ4Lllw4Fo/pub?gid=2105587091&single=true&output=csv";
 const GR_COL=30, GI_COL=24;
+
+const DEFAULT_MODAL_THEAD=`<tr><th>NO</th><th>UNIT</th><th>CN SAP</th><th>COMPONENT</th><th>PART NUMBER</th><th>SUMBER</th><th>PCS</th><th>KODE MATERIAL (ZMMR01-H)</th><th>NAMA PART (ZMMR01-J)</th><th>MO (ZMMR01-Q)</th><th>PR (ZMMR01-S)</th><th>PO (ZMMR01-V)</th><th>GR (ZMMR01-AE)</th><th>GI (MB51-H)</th></tr>`;
 
 let ALL_DATA=[],MASTER_MAP={},ZMMR01_MAP=new Map(),ZMMR01_COUNT=0,MASTER_PART_MAP={},MAINTP_MAP={};
 let MB51_GI_MAP=new Map(),MB51_COUNT=0;
@@ -535,7 +539,7 @@ async function loadService(){
    const r=rows[i];
    if(!r||(!r[0]&&!r[1]))continue;
    const typePs=String(r[9]||"").toUpperCase().trim();
-   if(typePs.includes("GANTI RACOR"))continue; // hilangkan GANTI RACOR
+   if(typePs.includes("GANTI RACOR"))continue;
    const devRaw=String(r[10]??"").replace(/,/g,".").replace(/[^0-9.-]/g,"");
    const devNum=parseFloat(devRaw);
    if(isNaN(devNum))continue;
@@ -613,50 +617,96 @@ async function loadWeekly(){
   weeklyLoaded=true;return true;
  }catch(e){return false}
 }
+function detectPsKeyAndCol(typePs){
+ const t=String(typePs||"").toUpperCase().replace(/\s+/g," ").trim();
+ if(t.includes("PS4 (G)")||t.includes("PS4(G)")||t.includes("PS 4 (G)"))return{key:"PS4 (G)",col:17};
+ if(t.includes("PS4")||t.includes("PS 4"))return{key:"PS4",col:16};
+ if(t.includes("PS3")||t.includes("PS 3"))return{key:"PS3",col:15};
+ if(t.includes("PS2")||t.includes("PS 2"))return{key:"PS2",col:14};
+ return{key:"PS1",col:13};
+}
+function parseQtyNum(v){
+ const n=parseFloat(String(v??"").replace(/,/g,".").replace(/[^0-9.-]/g,""));
+ return isNaN(n)?0:n;
+}
+function isModelMatch(colVal,targetModel){
+ const a=String(colVal||"").toUpperCase().trim();
+ const b=String(targetModel||"").toUpperCase().trim();
+ if(!a||!b)return false;
+ if(a===b)return true;
+ const aClean=a.replace(/[^A-Z0-9]/g,""),bClean=b.replace(/[^A-Z0-9]/g,"");
+ return aClean===bClean;
+}
 async function openServiceDetail(idx){
  const s=SERVICE_ROWS[idx];
  if(!s)return;
 
+ const psInfo=detectPsKeyAndCol(s.TYPE_PS);
+ const mInfo=MASTER_MAP[String(s.CN||"").toUpperCase().trim()]||{};
+ const pitTxt=mInfo.PIT_MASTER||"-";
+
  document.getElementById("partTitle").innerText=
-  `PERMINTAAN BARANG, UNIT ${s.CN}, MODEL ${s.MODEL}, ${s.TYPE_PS}, DEV ${s.DEV_TXT}`;
+  `PERMINTAAN BARANG, UNIT ${s.CN}, MODEL ${s.MODEL} (APL: ${s.MODEL}), ${psInfo.key}, DEV ${s.DEV_TXT}`;
  document.getElementById("partSub").innerText=
-  `DATE ${s.DATE} | EWH ${s.EWH} | INTV ${s.INTV} | HM NOW ${s.HM} | SMU ${s.SMU} | NEXT DATE ${s.NEXT_DATE} | NEXT SMU ${s.NEXT_SMU}`;
+  `DATE ${s.DATE} | EWH ${s.EWH} | INTV ${s.INTV} | HM NOW ${s.HM} | SMU ${s.SMU} | NEXT DATE ${s.NEXT_DATE} | NEXT SMU ${s.NEXT_SMU} | PIT ${pitTxt}`;
+
+ const modalTable=document.querySelector("#partModal table");
+ if(modalTable){
+  modalTable.querySelector("thead").innerHTML=`<tr>
+   <th>NO UNIT</th><th>KODE MATERIAL</th><th>NAMA PART</th><th>PART NO.</th><th>QTY (${psInfo.key})</th><th>UOM</th><th>STATUS STOCK</th>
+  </tr>`;
+ }
 
  const body=document.getElementById("partBody");
- body.innerHTML='<tr><td colspan="14" style="text-align:center">Memuat APL Service, Backlog, Inspeksi & PAP...</td></tr>';
+ body.innerHTML='<tr><td colspan="7" style="text-align:center">Memuat APL Service, Backlog, Inspeksi & PAP...</td></tr>';
  document.getElementById("partTotal").innerText="";
  document.getElementById("partModal").style.display="block";
 
  await Promise.all([loadAplService(),loadWeekly(),loadPAP()]);
 
- const modelKey=String(s.MODEL||"").toUpperCase().trim();
- const psKey=String(s.TYPE_PS||"").toUpperCase().trim();
  const cnKey=String(s.CN||"").toUpperCase().trim();
 
- // 1. APL Service (Gambar 1: C=MODEL UNIT, E=PART NAME, F=CATEGORI, G=PN 1)
- const aplByModel=APL_ROWS.filter(r=>
-  String(r[2]||"").toUpperCase().trim()===modelKey||
-  r.join(" ").toUpperCase().includes(modelKey)
- );
- const aplByPs=psKey?aplByModel.filter(r=>r.join(" ").toUpperCase().includes(psKey)):[];
- const aplMatch=aplByPs.length?aplByPs:aplByModel;
+ // 1. Filter APL SERVICE: hanya MODEL cocok & kolom PS terpilih > 0
+ const aplMatch=APL_ROWS.filter(r=>{
+  if(!isModelMatch(r[2],s.MODEL))return false;
+  return parseQtyNum(r[psInfo.col])>0;
+ });
 
- const aplHtml=aplMatch.length
-  ?aplMatch.map((r,i)=>`<tr>
-     <td>${i+1}</td>
-     <td><b>${s.CN}</b></td>
-     <td>${r[2]||s.MODEL}</td>
-     <td><b>${s.TYPE_PS}</b></td>
-     <td colspan="2" class="pn-cell">${r[6]||"-"}</td>
-     <td class="left" colspan="3">${r[4]||"-"}</td>
-     <td colspan="2">${r[5]||"-"}</td>
-     <td colspan="3"><b>${r[3]||"-"}</b></td>
-    </tr>`).join("")
-  :`<tr><td colspan="14" style="text-align:center">APL Service untuk model <b>${s.MODEL}</b> tidak ditemukan.</td></tr>`;
+ let readyCnt=0,noStockCnt=0,totalQty=0;
+ const aplRowsHtml=aplMatch.map(r=>{
+  const kode=(r[9]||"-").trim();
+  const nama=(r[4]||"-").trim();
+  const pn=(r[6]||"-").trim();
+  const qty=parseQtyNum(r[psInfo.col]);
+  const uom=(r[18]||"PCS").trim();
+  const stRaw=String(r[12]||"").toUpperCase().trim();
+  const isReady=!stRaw.includes("NO STOCK");
+  if(isReady)readyCnt++;else noStockCnt++;
+  totalQty+=qty;
+  const badge=isReady
+   ?`<span class="badge-ready">✓ READY</span>`
+   :`<span class="badge-nostock">✕ NO STOCK</span>`;
+  return `<tr>
+   <td><b>${s.CN}</b></td>
+   <td><b>${kode}</b></td>
+   <td class="left">${nama}</td>
+   <td class="pn-cell">${pn}</td>
+   <td><b>${qty}</b></td>
+   <td>${uom}</td>
+   <td>${badge}</td>
+  </tr>`;
+ }).join("");
+
+ const totalRow=`<tr style="background:#e6f7ea;font-weight:bold">
+  <td colspan="4" style="text-align:center">TOTAL PERMINTAAN ${psInfo.key}</td>
+  <td>${totalQty}</td>
+  <td></td>
+  <td></td>
+ </tr>`;
 
  // 2. Backlog (R-V = 17..21), Inspeksi (X = 23), PAP (Z = 25, AA = 26) dari PLAN WEKKLY
  const wkMatch=WEEKLY_ROWS.filter(r=>r.join(" ").toUpperCase().includes(cnKey));
- let backlogHtml="";
+ let backlogRowsHtml="";
  const inspeksiList=[];
  const papList=[];
 
@@ -670,11 +720,11 @@ async function openServiceDetail(idx){
   const fu=(r[25]||"").trim();
   const rat=(r[26]||"").trim();
   if(noMo||nama||det||kode||uom){
-   backlogHtml+=`<tr>
-    <td><b>${noMo||"-"}</b></td>
-    <td class="left" colspan="3">${nama||"-"}</td>
-    <td class="left" colspan="5">${det||"-"}</td>
-    <td colspan="3"><b>${kode||"-"}</b></td>
+   backlogRowsHtml+=`<tr>
+    <td>${noMo||"-"}</td>
+    <td class="left">${nama||"-"}</td>
+    <td class="left" colspan="2">${det||"-"}</td>
+    <td>${kode||"-"}</td>
     <td colspan="2">${uom||"-"}</td>
    </tr>`;
   }
@@ -685,32 +735,37 @@ async function openServiceDetail(idx){
   }
  });
 
- const headerBacklog=`<tr>
-  <th colspan="14" style="background:#0a2a5e;color:#fff;text-align:left;padding:6px 10px">
-   BACKLOG (PLAN WEKKLY | R=NO MO, S=NAMA BARANG, T=DETAIL, U=KODE MATERIAL, V=UOM)
-  </th>
+ const backlogBlock=`<tr>
+  <td colspan="7" style="background:#fffde7;border:2px solid #ffcc00;text-align:left;padding:8px;line-height:1.45">
+   <b>catatan - HYSTORICAL / Plan Weekly GID 1253614098 | NO UNIT ${s.CN}</b><br>
+   <b>backlog - R-V | R=NO MO, S=NAMA BARANG, T=DETAIL, U=KODE MATERIAL, V=UOM</b>
+  </td>
  </tr>
- <tr>
-  <th>NO MO (R)</th><th colspan="3">NAMA BARANG (S)</th><th colspan="5">DETAIL (T)</th><th colspan="3">KODE MATERIAL (U)</th><th colspan="2">UOM (V)</th>
- </tr>`;
+ <tr style="background:#0a4a7a;color:#fff;font-weight:bold">
+  <th>NO MO (R)</th><th>NAMA BARANG (S)</th><th colspan="2">DETAIL (T)</th><th>KODE MATERIAL (U)</th><th colspan="2">UOM (V)</th>
+ </tr>`+
+ (backlogRowsHtml||`<tr><td colspan="7" style="text-align:center">Tidak ada data Backlog untuk unit ${s.CN}.</td></tr>`);
 
- const inspeksiHtml=`<tr>
-  <th colspan="14" style="background:#c00000;color:#fff;text-align:left;padding:6px 10px">
+ const inspeksiBlock=`<tr>
+  <th colspan="7" style="background:#c00000;color:#fff;text-align:left;padding:6px 10px">
    TEMUAN INSPEKSI (PLAN WEKKLY - Kolom X)
   </th>
  </tr>
  <tr>
-  <td colspan="14" class="left" style="background:#fff3cd;padding:8px;white-space:pre-line">
+  <td colspan="7" class="left" style="background:#fff3cd;padding:8px;white-space:pre-line">
    ${inspeksiList.length?inspeksiList.join("\n---\n"):"Tidak ada temuan inspeksi untuk unit "+s.CN}
   </td>
  </tr>`;
 
- body.innerHTML=aplHtml+headerBacklog+
-  (backlogHtml||`<tr><td colspan="14" style="text-align:center">Tidak ada data Backlog untuk unit ${s.CN}.</td></tr>`)+
-  inspeksiHtml;
+ body.innerHTML=
+  (aplRowsHtml?aplRowsHtml+totalRow:`<tr><td colspan="7" style="text-align:center">Tidak ada part <b>${psInfo.key}</b> untuk model <b>${s.MODEL}</b>.</td></tr>`)+
+  backlogBlock+
+  inspeksiBlock;
 
+ document.getElementById("partSub").innerText+=
+  ` | ${aplMatch.length} ITEM | TOTAL ${totalQty} | ✓ READY: ${readyCnt} | ✕ NO STOCK: ${noStockCnt}`;
  document.getElementById("partTotal").innerText=
-  `APL: ${aplMatch.length} ITEM | BACKLOG: ${wkMatch.length} BARIS | INSPEKSI: ${inspeksiList.length} | PAP: ${papList.length}`;
+  `TOTAL ${psInfo.key}: ${aplMatch.length} ITEM (${totalQty} QTY) | BACKLOG: ${wkMatch.length} BARIS | INSPEKSI: ${inspeksiList.length} | PAP: ${papList.length}`;
 
  // 3. PAP dari PLAN WEKKLY (Z & AA), fallback ke PAP ABC
  const papEl=document.getElementById("papContent");
@@ -786,6 +841,8 @@ function tampilPAP(meta){
 }
 
 function renderPartModalContent(meta){
+ const modalTable=document.querySelector("#partModal table");
+ if(modalTable)modalTable.querySelector("thead").innerHTML=DEFAULT_MODAL_THEAD;
  const cnSap=getCnSap(meta.CN);
  document.getElementById("partTitle").innerText="DETAIL PART - "+meta.COMPONENT+" | UNIT "+meta.CN+" (CN SAP: "+cnSap+") ("+meta.MODEL+")";
  document.getElementById("partSub").innerText="COMPONENT: "+meta.COMPONENT+" | UNIT: "+meta.CN+" | CN SAP: "+cnSap+" | MODEL: "+meta.MODEL+" | PIT: "+meta.PIT+" | SECTION: "+meta.SECTION+" | MONTH: "+meta.MONTH;
