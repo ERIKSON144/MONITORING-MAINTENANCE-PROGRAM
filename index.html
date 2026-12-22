@@ -190,6 +190,8 @@ const SHEET_CSV=csvUrl("112216743"), MASTER_CSV=csvUrl("1539168799");
 const ZMMR01_CSV=csvUrl("368450059"), MASTER_PART_CSV=csvUrl("1067771967");
 const HIST_A2B_CSV=csvUrl("697609223");
 const SERVICE_CSV=csvUrl("1345026956");
+const APL_SERVICE_CSV=csvUrl("GANTI_DENGAN_GID_APL_SERVICE"); // <-- ISI GID TAB "apl service"
+const WEEKLY_CSV=csvUrl("1253614098"); // GID TAB Plan Weekly
 const PAP_CSV="https://docs.google.com/spreadsheets/d/e/2PACX-1vSdwWY6YuNKdZMlka-WiEFYyjkXD5xmywsYkKAaBl0Wy5k56fdhQea41fIzE1BjdBVe0bu6CHAXqyXk/pub?gid=214474151&single=true&output=csv";
 const MB51_CSV="https://docs.google.com/spreadsheets/d/e/2PACX-1vQHIL2VoRRVx3nZZ-OQ_6IoMEtIQykLK38I1lRZ88OaFm-nLInHvUcsdqUXjdw0Tc4emgKZ4Lllw4Fo/pub?gid=2105587091&single=true&output=csv";
 const GR_COL=30, GI_COL=24;
@@ -198,6 +200,8 @@ let ALL_DATA=[],MASTER_MAP={},ZMMR01_MAP=new Map(),ZMMR01_COUNT=0,MASTER_PART_MA
 let MB51_GI_MAP=new Map(),MB51_COUNT=0;
 let PAP_ROWS=[],PAP_HEAD=[],papLoaded=false,papDebug="";
 let SERVICE_ROWS=[],serviceLoaded=false,serviceDebug="";
+let APL_ROWS=[],aplLoaded=false;
+let WEEKLY_ROWS=[],weeklyLoaded=false;
 let curPIT="ALL",curMonth="ALL",curSec="ALL",filterPartPcrOnly=false,filterLife80Only=false,mode="PLAN";
 let HIST_ROWS=[],HIST_HEAD=[],HIST_HEAD_FULL=[],histLoaded=false,histDebug="belum dicoba",histRenderToken=0;
 let PAGE_SIZE=200,CUR_PAGE=1,ROW_INDEX_MAP=new Map();
@@ -517,7 +521,7 @@ function renderPartPcrSheet(){
  }).join("")+(rowsOut.length>2000?`<tr><td colspan="14" style="background:#fff3cd;font-weight:bold">Menampilkan 2.000 dari ${rowsOut.length} baris. Gunakan Filter/Search.</td></tr>`:"");
 }
 
-// === LOAD & TAMPIL KHUSUS PLAN SERVICE (LAZY LOAD - DEV -50 S/D 100 UP) ===
+// === LOAD & TAMPIL KHUSUS PLAN SERVICE (LAZY LOAD - DEV >= -50, TANPA GANTI RACOR) ===
 async function loadService(){
  if(serviceLoaded)return true;
  document.getElementById("serviceBody").innerHTML='<tr><td colspan="12" style="text-align:center">Memuat Plan Service...</td></tr>';
@@ -530,6 +534,8 @@ async function loadService(){
   for(let i=2;i<rows.length;i++){
    const r=rows[i];
    if(!r||(!r[0]&&!r[1]))continue;
+   const typePs=String(r[9]||"").toUpperCase().trim();
+   if(typePs.includes("GANTI RACOR"))continue; // hilangkan GANTI RACOR
    const devRaw=String(r[10]??"").replace(/,/g,".").replace(/[^0-9.-]/g,"");
    const devNum=parseFloat(devRaw);
    if(isNaN(devNum))continue;
@@ -558,18 +564,21 @@ function renderService(){
   const qOk=!q||(r.CN+" "+r.MODEL+" "+r.TYPE_PS+" "+r.DEV_TXT).toUpperCase().includes(q);
   return mOk&&qOk;
  });
- document.getElementById("topCount").innerText=data.length+" UNIT PLAN SERVICE (DEV >= -50)";
+ document.getElementById("topCount").innerText=data.length+" UNIT PLAN SERVICE (DEV >= -50, TANPA GANTI RACOR)";
  const tbody=document.getElementById("serviceBody");
  if(!data.length){
   tbody.innerHTML='<tr><td colspan="12" style="text-align:center">Tidak ada data Plan Service dengan DEV >= -50.</td></tr>';
   return;
  }
  tbody.innerHTML=data.map((r,i)=>{
+  const rawIdx=SERVICE_ROWS.indexOf(r);
   const bg=r.DEV>=100?"background:#ff0000;color:#fff;font-weight:bold"
           :r.DEV>=0?"background:#ffe600;color:#000;font-weight:bold"
           :"background:#c6efce;color:#000;font-weight:bold";
   return `<tr>
-   <td>${i+1}</td><td><b>${r.CN}</b></td><td>${r.MODEL}</td><td>${r.EWH}</td>
+   <td>${i+1}</td>
+   <td class="clickable" onclick="openServiceDetail(${rawIdx})"><b>${r.CN}</b> 🔍</td>
+   <td>${r.MODEL}</td><td>${r.EWH}</td>
    <td>${r.DATE}</td><td>${r.INTV}</td><td>${r.HM}</td><td>${r.SMU}</td>
    <td>${r.NEXT_DATE}</td><td>${r.NEXT_SMU}</td><td><b>${r.TYPE_PS}</b></td>
    <td style="${bg}">${r.DEV_TXT}</td>
@@ -581,6 +590,122 @@ async function showService(){
  setActive("boxService");showWraps("SERVICE");
  if(await loadService())renderService();
  else document.getElementById("serviceBody").innerHTML='<tr><td colspan="12" style="text-align:center">Tab SERVICE belum kebaca ('+serviceDebug+').</td></tr>';
+}
+
+// === LAZY LOAD APL SERVICE & PLAN WEEKLY (BACKLOG R-V + INSPEKSI X) ===
+async function loadAplService(){
+ if(aplLoaded)return true;
+ try{
+  const res=await fetch(APL_SERVICE_CSV);
+  if(!res.ok)return false;
+  const rows=parseCSV(await res.text());
+  APL_ROWS=rows.slice(1).filter(r=>r&&r.join("").trim());
+  aplLoaded=true;return true;
+ }catch(e){return false}
+}
+async function loadWeekly(){
+ if(weeklyLoaded)return true;
+ try{
+  const res=await fetch(WEEKLY_CSV);
+  if(!res.ok)return false;
+  const rows=parseCSV(await res.text());
+  WEEKLY_ROWS=rows.slice(1).filter(r=>r&&r.join("").trim());
+  weeklyLoaded=true;return true;
+ }catch(e){return false}
+}
+async function openServiceDetail(idx){
+ const s=SERVICE_ROWS[idx];
+ if(!s)return;
+
+ document.getElementById("partTitle").innerText=
+  `PERMINTAAN BARANG, UNIT ${s.CN}, MODEL ${s.MODEL}, ${s.TYPE_PS}, DEV ${s.DEV_TXT}`;
+ document.getElementById("partSub").innerText=
+  `DATE ${s.DATE} | EWH ${s.EWH} | INTV ${s.INTV} | HM NOW ${s.HM} | SMU ${s.SMU} | NEXT DATE ${s.NEXT_DATE} | NEXT SMU ${s.NEXT_SMU}`;
+
+ const body=document.getElementById("partBody");
+ body.innerHTML='<tr><td colspan="14" style="text-align:center">Memuat APL Service, Backlog & Inspeksi...</td></tr>';
+ document.getElementById("partTotal").innerText="";
+ document.getElementById("partModal").style.display="block";
+
+ await Promise.all([loadAplService(),loadWeekly(),loadPAP()]);
+
+ const modelKey=s.MODEL.toUpperCase().trim();
+ const psKey=s.TYPE_PS.toUpperCase().trim();
+ const cnKey=s.CN.toUpperCase().trim();
+
+ // 1. APL Service sesuai MODEL + TYPE PS
+ const aplMatch=APL_ROWS.filter(r=>{
+  const rowTxt=r.join(" ").toUpperCase();
+  return rowTxt.includes(modelKey)&&rowTxt.includes(psKey);
+ });
+
+ let aplHtml="";
+ if(aplMatch.length){
+  aplHtml=aplMatch.map((r,i)=>`<tr>
+   <td>${i+1}</td>
+   <td><b>${s.CN}</b></td>
+   <td>${s.MODEL}</td>
+   <td><b>${s.TYPE_PS}</b></td>
+   <td colspan="2" class="pn-cell">${r[2]||r[1]||"-"}</td>
+   <td class="left" colspan="3">${r[3]||r[2]||"-"}</td>
+   <td colspan="2">${r[4]||"-"}</td>
+   <td colspan="3"><b>${r[5]||"1"}</b></td>
+  </tr>`).join("");
+ }else{
+  aplHtml=`<tr><td colspan="14" style="text-align:center">APL Service untuk <b>${s.MODEL} (${s.TYPE_PS})</b> tidak ditemukan. Pastikan GID tab <i>apl service</i> sudah diisi di <code>APL_SERVICE_CSV</code>.</td></tr>`;
+ }
+
+ // 2. Backlog (R-V = index 17..21) & Inspeksi (X = index 23) dari Plan Weekly
+ const wkMatch=WEEKLY_ROWS.filter(r=>r.join(" ").toUpperCase().includes(cnKey));
+ let backlogHtml="",inspeksiList=[];
+ wkMatch.forEach(r=>{
+  const noMo=(r[17]||"").trim();
+  const nama=(r[18]||"").trim();
+  const det=(r[19]||"").trim();
+  const kode=(r[20]||"").trim();
+  const uom=(r[21]||"").trim();
+  const insp=(r[23]||"").trim();
+  if(noMo||nama||kode){
+   backlogHtml+=`<tr>
+    <td><b>${noMo||"-"}</b></td>
+    <td class="left" colspan="3">${nama||"-"}</td>
+    <td class="left" colspan="5">${det||"-"}</td>
+    <td colspan="3"><b>${kode||"-"}</b></td>
+    <td colspan="2">${uom||"-"}</td>
+   </tr>`;
+  }
+  if(insp&&!inspeksiList.includes(insp))inspeksiList.push(insp);
+ });
+
+ const headerBacklog=`<tr>
+  <th colspan="14" style="background:#0a2a5e;color:#fff;text-align:left;padding:6px 10px">
+   BACKLOG (Plan Weekly GID 1253614098 | R=NO MO, S=NAMA BARANG, T=DETAIL, U=KODE MATERIAL, V=UOM)
+  </th>
+ </tr>
+ <tr>
+  <th>NO MO (R)</th><th colspan="3">NAMA BARANG (S)</th><th colspan="5">DETAIL (T)</th><th colspan="3">KODE MATERIAL (U)</th><th colspan="2">UOM (V)</th>
+ </tr>`;
+
+ const inspeksiHtml=`<tr>
+  <th colspan="14" style="background:#c00000;color:#fff;text-align:left;padding:6px 10px">
+   TEMUAN INSPEKSI (Kolom X / LAST INSPEKSI)
+  </th>
+ </tr>
+ <tr>
+  <td colspan="14" class="left" style="background:#fff3cd;padding:8px">
+   ${inspeksiList.length?inspeksiList.map(x=>"• "+x).join("<br>"):"Tidak ada catatan temuan inspeksi untuk unit "+s.CN}
+  </td>
+ </tr>`;
+
+ body.innerHTML=aplHtml+headerBacklog+
+  (backlogHtml||`<tr><td colspan="14" style="text-align:center">Tidak ada data Backlog untuk unit ${s.CN}.</td></tr>`)+
+  inspeksiHtml;
+
+ document.getElementById("partTotal").innerText=
+  `TOTAL APL: ${aplMatch.length} ITEM | BACKLOG: ${wkMatch.length} BARIS | INSPEKSI: ${inspeksiList.length} CATATAN`;
+
+ // 3. PAP ABC
+ tampilPAP({CN:s.CN,MODEL:s.MODEL,COMPONENT:""});
 }
 
 // === LOAD & TAMPIL KHUSUS PAP ABC (KOLOM E = index 4 SAMPAI S = index 18) ===
@@ -630,12 +755,12 @@ function tampilPAP(meta){
   let vCn=String(r[iCn]||"").toUpperCase().trim(),vSap=String(r[iSap]||"").toUpperCase().trim();
   let unitOk=(vCn&&vCn!=="#N/A"&&vCn===cn)||(vSap&&cnSap!=="-"&&vSap===cnSap);
   let cPap=String(r[iComp]||"").toUpperCase().trim();
-  return unitOk&&cPap&&(cPap.includes(comp)||comp.includes(cPap));
+  return unitOk&&(!comp||(cPap&&(cPap.includes(comp)||comp.includes(cPap))));
  });
- if(!cocok.length){el.innerHTML="<b>"+meta.CN+" | "+meta.COMPONENT+"</b><br>PAP tidak ditemukan untuk No Unit + Component ini.";return}
+ if(!cocok.length){el.innerHTML="<b>"+meta.CN+(comp?" | "+meta.COMPONENT:"")+"</b><br>PAP tidak ditemukan untuk unit ini.";return}
  const g=(r,i)=>(r[i]!==undefined&&r[i]!=="")?r[i]:"-";
  const warna=v=>{v=String(v||"").trim().toUpperCase();if(v==="A")return "background:#00b050;color:#fff;font-weight:bold";if(v==="B")return "background:#ffe600;color:#000;font-weight:bold";if(v==="C")return "background:#ff0000;color:#fff;font-weight:bold";return ""};
- el.innerHTML="<div style='font-weight:bold;margin-bottom:6px'>"+meta.CN+" | "+meta.COMPONENT+" | "+cocok.length+" baris PAP</div>"+
+ el.innerHTML="<div style='font-weight:bold;margin-bottom:6px'>"+meta.CN+(comp?" | "+meta.COMPONENT:"")+" | "+cocok.length+" baris PAP</div>"+
   "<table class='pap-table'><thead><tr><th>No</th><th>CN Unit by SAP</th><th>Model</th><th>CN Unit</th><th>SECTION</th><th>PIT</th><th>Date Sample</th><th>Date Reported</th><th>Aging</th><th>Component</th><th>LIFETIME ON GOING</th><th>%LIFETIME</th><th>Sample nomor 3 terakhir</th><th>Sample nomor 2 terakhir</th><th>Last Sample PAP Sample terupdate</th><th>Cange Oil</th><th>Diagnogsis</th></tr></thead><tbody>"+
   cocok.map(r=>"<tr><td>"+g(r,iNo)+"</td><td>"+g(r,iSap)+"</td><td>"+g(r,iModel)+"</td><td><b>"+g(r,iCn)+"</b></td><td>"+g(r,iSec)+"</td><td>"+g(r,iPit)+"</td><td>"+g(r,iDateS)+"</td><td>"+g(r,iDateR)+"</td><td>"+g(r,iAging)+"</td><td class='left'><b>"+g(r,iComp)+"</b></td><td style='text-align:center'><b>"+(ltOnGoing||"-")+"</b></td><td style='text-align:center'><b>"+(pctLifetime||"-")+"</b></td><td style='"+warna(g(r,iS3))+"'>"+g(r,iS3)+"</td><td style='"+warna(g(r,iS2))+"'>"+g(r,iS2)+"</td><td style='"+warna(g(r,iLast))+"'>"+g(r,iLast)+"</td><td>"+g(r,iOil)+"</td><td class='diag'>"+g(r,iDiag)+"</td></tr>").join("")+"</tbody></table>";
 }
