@@ -115,6 +115,7 @@ MB51_GI_MAP=new Map(),MB51_COUNT=0,PAP_ROWS=[],PAP_HEAD=[],papLoaded=false,papDe
 SERVICE_ROWS=[],serviceLoaded=false,serviceDebug="",APL_ROWS=[],aplLoaded=false,WEEKLY_ROWS=[],weeklyLoaded=false,
 curPIT="ALL",curMonth="ALL",curSec="ALL",filterPartPcrOnly=false,filterLife80Only=false,mode="PLAN",
 HIST_ROWS=[],HIST_HEAD=[],HIST_HEAD_FULL=[],histLoaded=false,histDebug="belum dicoba",histRenderToken=0,
+HIST_A2B_ROWS=[],histA2BLoaded=false,
 PAGE_SIZE=200,CUR_PAGE=1,ROW_INDEX_MAP=new Map(),PART_ROWS_CACHE=new WeakMap(),PCR_COMPLETE_CACHE=new WeakMap(),
 zmmrWorkerInstance=null;
 
@@ -216,13 +217,13 @@ function updateTopCounts(){
  $("cBacklog").innerText=bl;$("cPartPcr").innerText=pp;
  $("cLife").innerText=(histLoaded&&HIST_ROWS.length)?HIST_ROWS.filter(isHist80Up).length:l80;
  if(serviceLoaded)$("cService").innerText=SERVICE_ROWS.length;
- $("cMapping").innerText=getMappingMatrixData().rows.length||"-";
+ $("cMapping").innerText=MAJOR_STRUCTURE.reduce((s,g)=>s+g.units.length,0);
 }
 const setActive=id=>["boxPlan","boxHist","boxPartPcr","boxLife80","boxService","boxMapping"].forEach(x=>$(x)?.classList.toggle("active",x===id));
 const showWraps=t=>[["wrapPlan","PLAN"],["wrapPartPcr","PART_PCR"],["wrapHist","HIST"],["wrapService","SERVICE"],["wrapMapping","MAPPING"]].forEach(([i,m])=>$(i).style.display=t===m?"block":"none");
 function showPlan(){mode="PLAN";CUR_PAGE=1;filterPartPcrOnly=filterLife80Only=false;setActive("boxPlan");showWraps("PLAN");render()}
 function showPartPcrSheet(){mode="PART_PCR";filterPartPcrOnly=true;filterLife80Only=false;setActive("boxPartPcr");showWraps("PART_PCR");renderPartPcrSheet()}
-function showMapping(){mode="MAPPING";filterPartPcrOnly=filterLife80Only=false;setActive("boxMapping");showWraps("MAPPING");renderMapping()}
+async function showMapping(){mode="MAPPING";filterPartPcrOnly=filterLife80Only=false;setActive("boxMapping");showWraps("MAPPING");await loadHistA2B();renderMapping()}
 async function showLife80(){mode="HIST";filterPartPcrOnly=false;filterLife80Only=!filterLife80Only;setActive(filterLife80Only?"boxLife80":"boxHist");showWraps("HIST");if(await loadHistorical())renderHistorical();else $("histBody").innerHTML=`<tr><td colspan="19">Tab Historical belum ketemu. (${histDebug})</td></tr>`}
 const renderAll=()=>{if(mode==="HIST"&&histLoaded)renderHistorical();else if(mode==="PART_PCR")renderPartPcrSheet();else if(mode==="SERVICE"&&serviceLoaded)renderService();else if(mode==="MAPPING")renderMapping();else render()};
 const setPIT=v=>{curPIT=v;CUR_PAGE=1;renderAll()},setSec=v=>{curSec=v;CUR_PAGE=1;renderAll()},onSearch=()=>{CUR_PAGE=1;renderAll()};
@@ -248,18 +249,46 @@ function getFilteredPlanning(){
 const getUnitPrefixMapping=cn=>{const r=U(cn);return r?(r.match(/^[A-Z]+/)?.[0]||r.split(/[\s\-]/)[0]):"-"};
 const getMonthIdxMapping=t=>{const m=U(t).slice(0,3);return["JAN","FEB","MAR","APR","MEI","JUN","JUL","AGU","SEP","OKT","NOV","DES"].indexOf(m==="MAY"?"MEI":m==="AUG"?"AGU":m==="OCT"?"OKT":m==="DEC"?"DES":m)};
 const getLifetimeBinIdxImage2=p=>(p===null||isNaN(p))?-1:p<10?0:p<=25?1:p<=50?2:p<=60?3:p<=70?4:p<=80?5:p<=90?6:p<=100?7:8;
+
+async function loadHistA2B(){
+ if(histA2BLoaded)return true;
+ try{
+  const res=await fetch(HIST_A2B_CSV);if(!res.ok)return false;
+  const rows=parseCSV(await res.text());
+  HIST_A2B_ROWS=rows.slice(3).filter(r=>r&&r.join("").trim());
+  histA2BLoaded=true;return true;
+ }catch(e){return false}
+}
+
 function getMappingMatrixData(){
  const filtered=getFilteredPlanning(),rows=[];
  MAJOR_STRUCTURE.forEach(g=>g.units.forEach(u=>rows.push({unit:u,comp:g.component,months:Array(12).fill(0),bins:Array(9).fill(0)})));
+
  filtered.forEach(r=>{
   const u=getUnitPrefixMapping(r.CN),c=U(r.COMPONENT),mr=rows.find(x=>x.unit===u&&c.includes(x.comp));
-  if(mr){const mi=getMonthIdxMapping(r.MONTH),bi=getLifetimeBinIdxImage2(getLifetimeNumeric(r));if(mi>=0)mr.months[mi]++;if(bi>=0)mr.bins[bi]++}
+  if(mr){const mi=getMonthIdxMapping(r.MONTH);if(mi>=0)mr.months[mi]++}
  });
+
+ const srcHist=histA2BLoaded&&HIST_A2B_ROWS.length?HIST_A2B_ROWS:HIST_ROWS;
+ srcHist.forEach(r=>{
+  const cn=r[4]||r[3]||r[20]||"";
+  const u=getUnitPrefixMapping(cn);
+  const comp=U(r[12]||r[8]||"");
+  const cat=U(r[17]||"");
+  if(cat&&!cat.includes("PCR MAJOR"))return;
+  const pct=parsePctValue(r[22]); // Kolom W (%LIFETIME)
+  const bi=getLifetimeBinIdxImage2(pct);
+  if(bi<0)return;
+  rows.forEach(mr=>{
+   if(mr.unit===u&&(!comp||comp.includes(mr.comp)||mr.comp==="ENGINE"))mr.bins[bi]++;
+  });
+ });
+
  return{rows,totalSource:filtered.length};
 }
 function renderMapping(){
  const{rows}=getMappingMatrixData(),tb=$("mappingBody");
- $("topCount").innerText=`MAPPING PCR MAJOR (${rows.length} BARIS SESUAI GAMBAR 2)`;
+ $("topCount").innerText=`MAPPING PCR MAJOR (${rows.length} BARIS | LIFETIME DARI HISTO A2B KOLOM W)`;
  if(!rows.length){tb.innerHTML='<tr><td colspan="24">Tidak ada data untuk Mapping PCR Major.</td></tr>';return}
  const sm=Array(12).fill(0),sb=Array(9).fill(0);
  tb.innerHTML=rows.map(g=>`<tr><td class="left"><b>${g.unit}</b></td><td class="left"><b>${g.comp}</b></td>${g.months.map((v,i)=>(sm[i]+=v,`<td class="${v>0?"val-hit":""}">${v||""}</td>`)).join("")}<td class="gap-col"></td>${g.bins.map((v,i)=>(sb[i]+=v,`<td class="${v>0?(i>=7?"val-danger":i>=5?"val-warn":"val-hit"):""}">${v||""}</td>`)).join("")}</tr>`).join("")+
@@ -443,6 +472,7 @@ async function syncSheet(){
   PART_ROWS_CACHE=new WeakMap();PCR_COMPLETE_CACHE=new WeakMap();updateTopCounts();if(mode==="PART_PCR")renderPartPcrSheet();if(mode==="MAPPING")renderMapping();
   fetch(MB51_CSV).then(r=>{if(!r.ok)throw Error("HTTP "+r.status);return r.text()}).then(txt=>{const{map,count}=parseMB51(txt);MB51_GI_MAP=map;MB51_COUNT=count;st.innerText+=` MB51 GI: ${count} baris.`;if(mode==="PART_PCR")renderPartPcrSheet()}).catch(e=>st.innerText+=` [MB51 ERR: ${e.message}]`);
   papLoaded=false;try{await loadPAP();st.innerText+=` PAP ABC: ${PAP_ROWS.length} baris${papDebug?` (${papDebug})`:""}.`}catch(e){}
+  histA2BLoaded=false;await loadHistA2B();
   updateTopCounts();if(mode==="PART_PCR")renderPartPcrSheet();if(mode==="MAPPING")renderMapping();
  }catch(e){st.innerText="Gagal narik Planning. Pastikan Publish Entire Document. Error: "+e.message}
 }
