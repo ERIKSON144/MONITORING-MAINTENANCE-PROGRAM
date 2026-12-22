@@ -706,9 +706,17 @@ async function openServiceDetail(idx){
 
  // 2. Backlog (R-V = 17..21), Inspeksi (X = 23), PAP (Z = 25, AA = 26) dari PLAN WEKKLY
  const wkMatch=WEEKLY_ROWS.filter(r=>r.join(" ").toUpperCase().includes(cnKey));
- let backlogRowsHtml="";
- const inspeksiList=[];
+ const backlogSeen=new Set();
+ const backlogList=[];
+ const inspeksiSet=new Set();
+ const papSeen=new Set();
  const papList=[];
+
+ const splitBullets=txt=>String(txt||"")
+  .replace(/\s{2,}/g,"\n")
+  .split(/\r?\n|\s*\|\s*|\s*;\s*|\s*•\s*/)
+  .map(x=>x.replace(/^\s*[-•*]+\s*/,"").trim())
+  .filter(Boolean);
 
  wkMatch.forEach(r=>{
   const noMo=(r[17]||"").trim();
@@ -716,24 +724,37 @@ async function openServiceDetail(idx){
   const det=(r[19]||"").trim();
   const kode=(r[20]||"").trim();
   const uom=(r[21]||"").trim();
-  const insp=(r[23]||"").trim();
+  if(noMo||nama||det||kode||uom){
+   const bKey=`${noMo}|${nama}|${det}|${kode}|${uom}`;
+   if(!backlogSeen.has(bKey)){
+    backlogSeen.add(bKey);
+    backlogList.push({noMo,nama,det,kode,uom});
+   }
+  }
+  splitBullets(r[23]).forEach(item=>inspeksiSet.add(item));
   const fu=(r[25]||"").trim();
   const rat=(r[26]||"").trim();
-  if(noMo||nama||det||kode||uom){
-   backlogRowsHtml+=`<tr>
-    <td>${noMo||"-"}</td>
-    <td class="left">${nama||"-"}</td>
-    <td class="left" colspan="2">${det||"-"}</td>
-    <td>${kode||"-"}</td>
-    <td colspan="2">${uom||"-"}</td>
-   </tr>`;
-  }
-  if(insp&&!inspeksiList.includes(insp))inspeksiList.push(insp);
   if(fu||rat){
-   const key=`${fu}||${rat}`;
-   if(!papList.some(x=>x.key===key))papList.push({key,fu,rat});
+   const pKey=`${fu||"-"}||${rat||"-"}`;
+   if(!papSeen.has(pKey)){
+    papSeen.add(pKey);
+    papList.push({fu:fu||"-",rat:rat||"-"});
+   }
   }
  });
+
+ const backlogRowsHtml=backlogList.map(b=>`<tr>
+  <td>${b.noMo||"-"}</td>
+  <td class="left">${b.nama||"-"}</td>
+  <td class="left" colspan="2">${b.det||"-"}</td>
+  <td>${b.kode||"-"}</td>
+  <td colspan="2">${b.uom||"-"}</td>
+ </tr>`).join("");
+
+ const inspeksiItems=[...inspeksiSet];
+ const inspeksiRowsHtml=inspeksiItems.length
+  ?inspeksiItems.map(it=>`<tr><td colspan="7" class="left" style="padding:7px 10px">• ${it}</td></tr>`).join("")
+  :`<tr><td colspan="7" style="text-align:center">Tidak ada temuan inspeksi untuk unit ${s.CN}.</td></tr>`;
 
  const backlogBlock=`<tr>
   <td colspan="7" style="background:#fffde7;border:2px solid #ffcc00;text-align:left;padding:8px;line-height:1.45">
@@ -744,37 +765,29 @@ async function openServiceDetail(idx){
  <tr style="background:#0a4a7a;color:#fff;font-weight:bold">
   <th>NO MO (R)</th><th>NAMA BARANG (S)</th><th colspan="2">DETAIL (T)</th><th>KODE MATERIAL (U)</th><th colspan="2">UOM (V)</th>
  </tr>`+
- (backlogRowsHtml||`<tr><td colspan="7" style="text-align:center">Tidak ada data Backlog untuk unit ${s.CN}.</td></tr>`);
-
- const inspeksiBlock=`<tr>
-  <th colspan="7" style="background:#c00000;color:#fff;text-align:left;padding:6px 10px">
-   TEMUAN INSPEKSI (PLAN WEKKLY - Kolom X)
-  </th>
- </tr>
- <tr>
-  <td colspan="7" class="left" style="background:#fff3cd;padding:8px;white-space:pre-line">
-   ${inspeksiList.length?inspeksiList.join("\n---\n"):"Tidak ada temuan inspeksi untuk unit "+s.CN}
-  </td>
- </tr>`;
+ (backlogRowsHtml||`<tr><td colspan="7" style="text-align:center">Tidak ada data Backlog untuk unit ${s.CN}.</td></tr>`)+
+ `<tr><td colspan="7" class="left" style="font-weight:bold;background:#fff;padding:7px 8px">inspeksi - X / LAST INSPEKSI</td></tr>
+  <tr style="background:#0a4a7a;color:#fff;font-weight:bold"><th colspan="7">X - LAST INSPEKSI</th></tr>`+
+ inspeksiRowsHtml+
+ `<tr><td colspan="7" class="left" style="font-weight:bold;background:#fff;padding:7px 8px">temuan pap - Follow Up + Component</td></tr>`;
 
  body.innerHTML=
   (aplRowsHtml?aplRowsHtml+totalRow:`<tr><td colspan="7" style="text-align:center">Tidak ada part <b>${psInfo.key}</b> untuk model <b>${s.MODEL}</b>.</td></tr>`)+
-  backlogBlock+
-  inspeksiBlock;
+  backlogBlock;
 
  document.getElementById("partSub").innerText+=
   ` | ${aplMatch.length} ITEM | TOTAL ${totalQty} | ✓ READY: ${readyCnt} | ✕ NO STOCK: ${noStockCnt}`;
  document.getElementById("partTotal").innerText=
-  `TOTAL ${psInfo.key}: ${aplMatch.length} ITEM (${totalQty} QTY) | BACKLOG: ${wkMatch.length} BARIS | INSPEKSI: ${inspeksiList.length} | PAP: ${papList.length}`;
+  `TOTAL ${psInfo.key}: ${aplMatch.length} ITEM (${totalQty} QTY) | BACKLOG: ${backlogList.length} BARIS | INSPEKSI: ${inspeksiItems.length} | PAP: ${papList.length}`;
 
- // 3. PAP dari PLAN WEKKLY (Z & AA), fallback ke PAP ABC
+ // 3. PAP dari PLAN WEKKLY (Z = FOLLOW UP, AA = COMPONENT), fallback ke PAP ABC
  const papEl=document.getElementById("papContent");
  if(papEl){
   if(papList.length){
-   papEl.innerHTML=`<table class="pap-table"><thead><tr><th>RATING / UNIT (AA)</th><th>FOLLOW UP PAP (Z)</th></tr></thead><tbody>`+
+   papEl.innerHTML=`<table class="pap-table"><thead><tr><th>FOLLOW UP</th><th>COMPONENT</th></tr></thead><tbody>`+
     papList.map(p=>`<tr>
-      <td class="left" style="white-space:pre-line"><b>${p.rat||"-"}</b></td>
-      <td class="diag" style="white-space:pre-line">${p.fu||"-"}</td>
+      <td class="left" style="white-space:pre-line">${p.fu}</td>
+      <td class="left" style="white-space:pre-line">${p.rat}</td>
     </tr>`).join("")+
     `</tbody></table>`;
   }else{
