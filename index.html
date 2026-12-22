@@ -9,102 +9,59 @@ body{font-family:Arial,sans-serif;background:#f2f2f2;margin:0;padding:8px}
 .header{background:#fff;border:2px solid #ff8c00;border-radius:10px;padding:10px 12px}
 .header h1{margin:0;font-size:24px}.header h1 span{color:#ff6a00}
 .header p{margin:3px 0 0;font-size:11px;color:#555}.live{color:green;font-weight:bold}
-.top-yellow{display:flex;flex-wrap:wrap;background:#ffe600;border:2px solid #000;border-bottom:0;font-weight:bold;font-size:13px}
+.top-yellow,.filter-green{display:flex;flex-wrap:wrap;border:2px solid #000}
+.top-yellow{background:#ffe600;border-bottom:0;font-weight:bold;font-size:13px}
 .top-yellow div{flex:1;padding:10px 6px;border-right:1px solid #000;min-width:120px;text-align:center}
-.top-yellow div:last-child{border-right:0}
+.filter-green{background:#a8e063}
+.filter-green div{flex:1;padding:6px;border-right:1px solid #000;min-width:120px}
+.top-yellow div:last-child,.filter-green div:last-child{border-right:0}
 .top-yellow .clickable-box{cursor:pointer}
 .top-yellow .clickable-box.active{background:#00b0f0;color:#fff}
-.top-yellow .big{font-size:24px;display:block}
-.top-yellow .small{font-size:11px;font-weight:normal}
-.filter-green{display:flex;flex-wrap:wrap;background:#a8e063;border:2px solid #000}
-.filter-green div{flex:1;padding:6px;border-right:1px solid #000;min-width:120px}
-.filter-green div:last-child{border-right:0}
+.top-yellow .big{font-size:24px;display:block}.top-yellow .small{font-size:11px;font-weight:normal}
 .filter-green select{width:100%;padding:10px;font-weight:bold;font-size:14px;background:#a8e063;border:0;outline:none;cursor:pointer;text-transform:uppercase}
 .searchbar{background:#fff;border-radius:8px;padding:8px;display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .searchbar input,.searchbar select{flex:1;padding:9px;border:1.5px solid #ffcc00;border-radius:6px;min-width:140px}
-.btn{padding:9px 12px;border:0;border-radius:6px;font-weight:bold;cursor:pointer}
-.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn{padding:9px 12px;border:0;border-radius:6px;font-weight:bold;cursor:pointer}.btn:disabled{opacity:.45;cursor:not-allowed}
 .btn-dark{background:#0a1e3a;color:#fff}.btn-green{background:#d9f7d9}.btn-yellow{background:#ffcc00}.btn-cyan{background:#00b0f0;color:#fff}
 .wrap{max-height:72vh;overflow:auto;background:#fff;margin-top:10px;border-radius:8px;position:relative}
 table{width:100%;border-collapse:collapse;font-size:12px;white-space:nowrap}
 th,td{border:1px solid #999;padding:6px;text-align:center}
 th{background:#a13d00;color:#fff}th.yellow{background:#ffe600;color:#000}
-td.left{text-align:left}
-td.clickable{cursor:pointer;color:#0066cc;font-weight:bold;text-decoration:underline}
-td.clickable:hover{background:#e6f2ff}
+td.left{text-align:left}td.clickable{cursor:pointer;color:#0066cc;font-weight:bold;text-decoration:underline}td.clickable:hover{background:#e6f2ff}
 #status{font-size:12px;margin-top:6px}
 .modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:99;padding:10px;overflow:auto}
 .modal-box{background:#fff;border-radius:10px;max-width:1180px;margin:20px auto;padding:14px}
-.modal-box h2{margin:0 0 4px;font-size:18px}
-.modal-box p{margin:0 0 8px;font-size:12px;color:#555}
+.modal-box h2{margin:0 0 4px;font-size:18px}.modal-box p{margin:0 0 8px;font-size:12px;color:#555}
 .modal table th{background:#0a4a7a;color:#fff;font-size:12px}
 .btn-close{background:#ff2222;color:#fff;padding:8px 16px;border:0;border-radius:6px;font-weight:bold;cursor:pointer;float:right}
-.badge-pcr{background:#ffcc00;color:#000;padding:2px 7px;border-radius:4px;font-weight:bold;display:inline-block}
-.badge-rni{background:#a8e063;color:#000;padding:2px 7px;border-radius:4px;font-weight:bold;display:inline-block}
-.badge-sap{background:#d9e8ff;color:#000;padding:2px 7px;border-radius:4px;font-weight:bold;display:inline-block}
-.badge-ready{background:#16a34a;color:#fff;padding:2px 8px;border-radius:4px;font-weight:bold;display:inline-block}
-.badge-nostock{background:#dc2626;color:#fff;padding:2px 8px;border-radius:4px;font-weight:bold;display:inline-block}
-.part-sheet-table th{background:#00b0f0;color:#fff;font-size:12px}
-.part-sheet-table td.pcs-cell{font-weight:bold;background:#ffe600;color:#000}
-.part-sheet-table td.unit-cell{line-height:1.25}
+.badge-pcr,.badge-rni,.badge-sap,.badge-ready,.badge-nostock{padding:2px 7px;border-radius:4px;font-weight:bold;display:inline-block}
+.badge-pcr{background:#ffcc00;color:#000}.badge-rni{background:#a8e063;color:#000}.badge-sap{background:#d9e8ff;color:#000}
+.badge-ready{background:#16a34a;color:#fff}.badge-nostock{background:#dc2626;color:#fff}
+.part-sheet-table th{background:#00b0f0;color:#fff;font-size:12px}.part-sheet-table td.pcs-cell{font-weight:bold;background:#ffe600;color:#000}.part-sheet-table td.unit-cell{line-height:1.25}
 .modal table td.pn-cell,.part-sheet-table td.pn-cell{font-weight:bold;white-space:nowrap}
-
-/* FREEZE HEADER PLAN, PART PCR, SERVICE & MAPPING */
-#wrapPlan table,#wrapPartPcr table,#wrapService table,#wrapMapping table{border-collapse:separate;border-spacing:0}
-#wrapPlan th,#wrapPlan td,#wrapPartPcr th,#wrapPartPcr td,#wrapService th,#wrapService td,#wrapMapping th,#wrapMapping td{border-right:1px solid #999;border-bottom:1px solid #999;box-sizing:border-box}
-#wrapPlan tr:first-child th,#wrapPartPcr tr:first-child th,#wrapService tr:first-child th,#wrapMapping tr:first-child th{border-top:1px solid #999}
-#wrapPlan tr th:first-child,#wrapPlan tr td:first-child,#wrapPartPcr tr th:first-child,#wrapPartPcr tr td:first-child,#wrapService tr th:first-child,#wrapService tr td:first-child,#wrapMapping tr th:first-child,#wrapMapping tr td:first-child{border-left:1px solid #999}
-#wrapPlan tbody td,#wrapService tbody td{background:#fff}
+#wrapPlan table,#wrapPartPcr table,#wrapService table,#wrapMapping table,.hist-table{border-collapse:separate;border-spacing:0}
+#wrapPlan th,#wrapPlan td,#wrapPartPcr th,#wrapPartPcr td,#wrapService th,#wrapService td,#wrapMapping th,#wrapMapping td,.hist-table th,.hist-table td{border-right:1px solid #999;border-bottom:1px solid #999;box-sizing:border-box}
+#wrapPlan tr:first-child th,#wrapPartPcr tr:first-child th,#wrapService tr:first-child th,#wrapMapping tr:first-child th,.hist-table tr:first-child th{border-top:1px solid #999}
+#wrapPlan tr th:first-child,#wrapPlan tr td:first-child,#wrapPartPcr tr th:first-child,#wrapPartPcr tr td:first-child,#wrapService tr th:first-child,#wrapService tr td:first-child,#wrapMapping tr th:first-child,#wrapMapping tr td:first-child,.hist-table tr th:first-child,.hist-table tr td:first-child{border-left:1px solid #999}
+#wrapPlan tbody td,#wrapService tbody td,.hist-table tbody td{background:#fff}
 #wrapPlan tbody tr:nth-child(even) td,#wrapService tbody tr:nth-child(even) td{background:#f7f7f7}
 #wrapPlan thead th,#wrapPartPcr thead th,#wrapService thead th{position:sticky;top:0;z-index:20}
 #wrapPlan thead tr:nth-child(2) th{top:30px;z-index:19}
-#wrapPlan .sticky-top-1{position:sticky;top:0;z-index:25}
-#wrapPlan .sticky-top-2{position:sticky;z-index:24}
-#wrapPlan .sticky-left-cn{position:sticky;z-index:15}
-#wrapPlan .sticky-left-cat{position:sticky;z-index:15;box-shadow:2px 0 5px rgba(0,0,0,.22)}
-#wrapPlan .sticky-corner{z-index:35!important}
-
-/* STYLE MAPPING PCR MAJOR (PERSIS GAMBAR 2) */
-.mapping-table{font-family:Arial,sans-serif;font-size:12px;width:100%}
-.mapping-table th{background:#4184c4;color:#fff;font-size:12px;font-weight:bold;border:1px solid #7ea8d6;padding:7px 5px}
+.sticky-top-1{position:sticky;top:0;z-index:25}.sticky-top-2{position:sticky;z-index:24}
+.sticky-left-cn{position:sticky;z-index:15}.sticky-left-cat{position:sticky;z-index:15;box-shadow:2px 0 5px rgba(0,0,0,.22)}.sticky-corner{z-index:35!important}
+.mapping-table{width:100%}.mapping-table th{background:#4184c4;color:#fff;font-weight:bold;border:1px solid #7ea8d6;padding:7px 5px}
 .mapping-table th.gap-col,.mapping-table td.gap-col{background:#fff!important;border-top:0!important;border-bottom:0!important;width:12px;min-width:12px;padding:0}
-.mapping-table td{border:1px solid #d0d0d0;padding:6px 4px;font-size:12px;text-align:center;height:22px}
-.mapping-table td.left{text-align:left;padding-left:8px}
-.mapping-table td.val-hit{background:#d9eaf7;color:#0a3c75;font-weight:bold}
-.mapping-table td.val-danger{background:#fdd;color:#900;font-weight:bold}
-.mapping-table td.val-warn{background:#fff3cd;color:#856404;font-weight:bold}
+.mapping-table td{border:1px solid #d0d0d0;padding:6px 4px;height:22px}.mapping-table td.left{text-align:left;padding-left:8px}
+.mapping-table td.val-hit{background:#d9eaf7;color:#0a3c75;font-weight:bold}.mapping-table td.val-danger{background:#fdd;color:#900;font-weight:bold}.mapping-table td.val-warn{background:#fff3cd;color:#856404;font-weight:bold}
 .mapping-table tr.total-row td{background:#e2efda;font-weight:bold;border-top:2px solid #777}
-.mapping-table thead tr:first-child th{position:sticky;top:0;z-index:25}
-.mapping-table thead tr:nth-child(2) th{position:sticky;top:29px;z-index:24}
-
-/* FREEZE FULL HISTORICAL */
-.hist-table{border-collapse:separate;border-spacing:0}
-.hist-table th,.hist-table td{border-right:1px solid #999;border-bottom:1px solid #999;box-sizing:border-box}
-.hist-table tr:first-child th{border-top:1px solid #999}
-.hist-table tr th:first-child,.hist-table tr td:first-child{border-left:1px solid #999}
-.hist-table th{background:#c00000;color:#fff;font-size:12px}
-.hist-table th.blue{background:#0a2a5e;color:#fff}
-.hist-table th.date{background:#c6efce;color:#000}
-.hist-table tbody td{background:#fff}
-.hist-table tbody tr:nth-child(even) td{background:#d9d9d9}
-.hist-table td.overdue{background:#ff0000!important;color:#000;font-weight:bold}
-.hist-table td.pct{font-weight:bold}
-.hist-table .sticky-top-1{position:sticky;top:0;z-index:25}
-.hist-table .sticky-top-2{position:sticky;z-index:24}
-.hist-table .sticky-left-cn{position:sticky;z-index:15}
-.hist-table .sticky-left-cat{position:sticky;z-index:15;box-shadow:2px 0 5px rgba(0,0,0,.22)}
-.hist-table .sticky-corner{z-index:35!important}
-
-.pap-table th{background:#0a2a5e!important;color:#fff;font-size:12px}
-.pap-table td.diag{text-align:left;white-space:normal;min-width:420px;line-height:1.35}
+.mapping-table thead tr:first-child th{position:sticky;top:0;z-index:25}.mapping-table thead tr:nth-child(2) th{position:sticky;top:29px;z-index:24}
+.hist-table th{background:#c00000;color:#fff}.hist-table th.blue{background:#0a2a5e;color:#fff}.hist-table th.date{background:#c6efce;color:#000}
+.hist-table tbody tr:nth-child(even) td{background:#d9d9d9}.hist-table td.overdue{background:#ff0000!important;color:#000;font-weight:bold}.hist-table td.pct{font-weight:bold}
+.pap-table th{background:#0a2a5e!important;color:#fff}.pap-table td.diag{text-align:left;white-space:normal;min-width:420px;line-height:1.35}
 </style>
 </head>
 <body>
-<div class="header">
-<h1>MONITORING <span>MAINTENANCE PROGRAM</span></h1>
-<p><span class="live">● LIVE - MONITORING MAINTENANCE PROGRAM</span> | <b id="topCount">Memuat...</b></p>
-</div>
-
+<div class="header"><h1>MONITORING <span>MAINTENANCE PROGRAM</span></h1><p><span class="live">● LIVE - MONITORING MAINTENANCE PROGRAM</span> | <b id="topCount">Memuat...</b></p></div>
 <div class="top-yellow">
 <div class="clickable-box" id="boxPlan" onclick="showPlan()"><span class="big" id="cPlan">-</span>PLAN PCR 5 BULAN<span class="small"><br>KLIK UNTUK DATA AWAL</span></div>
 <div class="clickable-box" id="boxHist" onclick="showHistorical()"><span class="big" id="cHist">-</span>HISTORICAL UNIT<span class="small"><br>KLIK UNTUK LIHAT<br>DATA HISTORICAL</span></div>
@@ -114,13 +71,11 @@ td.clickable:hover{background:#e6f2ff}
 <div class="clickable-box" id="boxService" onclick="showService()"><span class="big" id="cService">-</span>PLAN SERVICE<span class="small"><br>DEV -50 S/D 100 UP</span></div>
 <div class="clickable-box" id="boxMapping" onclick="showMapping()"><span class="big" id="cMapping">-</span>MAPPING PCR MAJOR<span class="small"><br>YEARLY PLAN & LIFETIME 10%</span></div>
 </div>
-
 <div class="filter-green">
 <div><select id="pitSelect" onchange="setPIT(this.value)"><option value="ALL">ALL PIT</option><option value="BLP">BLP</option><option value="STK">STK</option><option value="HRM">HRM</option></select></div>
 <div><select id="monthSelect" onchange="setMonth(this.value)"><option value="ALL">ALL MONTHLY</option><option value="JANUARI">JANUARI</option><option value="FEBRUARI">FEBRUARI</option><option value="MARET">MARET</option><option value="APRIL">APRIL</option><option value="MEI">MEI</option><option value="JUNI">JUNI</option><option value="JULI">JULI</option><option value="AGUSTUS">AGUSTUS</option><option value="SEPTEMBER">SEPTEMBER</option><option value="OKTOBER">OKTOBER</option><option value="NOVEMBER">NOVEMBER</option><option value="DESEMBER">DESEMBER</option></select></div>
 <div><select id="secSelect" onchange="setSec(this.value)"><option value="ALL">ALL SECTION</option><option value="A2B">A2B</option><option value="WHELL">WHELL</option><option value="DT">DT</option><option value="SUPPORT">SUPPORT</option></select></div><div></div><div></div><div></div><div></div>
 </div>
-
 <div class="searchbar">
 <input id="fSearch" placeholder="🔍 CARI C/N / CN SAP / MODEL / COMPONENT / PART NUMBER..." oninput="onSearch()">
 <select id="fModel" onchange="CUR_PAGE=1;renderAll()"><option value="ALL">SEMUA MODEL</option></select>
@@ -131,1185 +86,376 @@ td.clickable:hover{background:#e6f2ff}
 <button class="btn btn-yellow" onclick="exportExcel()">📥 EXPORT EXCEL</button>
 </div>
 <div id="status">Memuat Planning + Master...</div>
-
-<div class="wrap" id="wrapPlan">
-<table>
-<thead>
-<tr><th rowspan="2">NO</th><th colspan="5">EQUIPMENT</th><th rowspan="2">COMPONENT - KLIK UNTUK LIHAT PART + PAP</th><th rowspan="2">ACTION</th><th rowspan="2">CATEGORY</th><th rowspan="2">ORIGINAL</th><th rowspan="2">AFTER OVH</th><th colspan="2">NEXT OVH</th><th rowspan="2" class="yellow">LIFETIME %</th><th rowspan="2">MONTH</th><th rowspan="2">SITE</th><th rowspan="2">SECTION</th><th rowspan="2">PLANNED BY</th><th rowspan="2">REMARKS</th></tr>
-<tr><th>PIT</th><th>MODEL</th><th>C/N</th><th>CN SAP</th><th>CATEGORY</th><th>SMU</th><th>DATE</th></tr>
-</thead>
-<tbody id="tbody"><tr><td colspan="19" style="text-align:center">Memuat planning...</td></tr></tbody>
-</table>
-</div>
-
-<div class="wrap" id="wrapPartPcr" style="display:none">
-<table class="part-sheet-table">
-<thead><tr><th>NO</th><th>UNIT</th><th>CN SAP</th><th>COMPONENT</th><th>PART NUMBER</th><th>SUMBER</th><th>PCS</th><th>KODE MATERIAL (ZMMR01-H)</th><th>NAMA PART (ZMMR01-J)</th><th>MO (ZMMR01-Q)</th><th>PR (ZMMR01-S)</th><th>PO (ZMMR01-V)</th><th>GR (ZMMR01-AE)</th><th>GI (MB51-H)</th></tr></thead>
-<tbody id="partPcrBody"><tr><td colspan="14" style="text-align:center">Memuat tabel PART PCR...</td></tr></tbody>
-</table>
-</div>
-
-<div class="wrap" id="wrapHist" style="display:none">
-<table class="hist-table">
-<thead>
-<tr>
-<th rowspan="2">PIT</th><th rowspan="2">SECTION</th><th rowspan="2">NO</th>
-<th colspan="2">EQUIPMENT</th><th rowspan="2">CATEGORY</th>
-<th colspan="2">HM UPDATE</th><th rowspan="2">COMPONENT - KLIK UNTUK LIHAT PART + PAP</th>
-<th rowspan="2">ORIGINAL</th><th rowspan="2">AFTER OVH</th>
-<th rowspan="2">CATEGORI</th><th rowspan="2">PROGRESS</th>
-<th colspan="2" class="blue">LAST REPLACE</th>
-<th rowspan="2" class="blue">LIFETIME<br>ON GOING</th>
-<th rowspan="2" class="blue">%LIFETIME</th>
-<th rowspan="2" class="blue">OVERDUE</th>
-<th rowspan="2" class="blue">RESULT PAP</th>
-</tr>
-<tr><th>MODEL</th><th>C/N</th><th>SMU</th><th class="date">DATE</th><th class="blue">SMU</th><th class="blue">DATE</th></tr>
-</thead>
-<tbody id="histBody"><tr><td colspan="19" style="text-align:center">Klik HISTORICAL UNIT untuk memuat data...</td></tr></tbody>
-</table>
-</div>
-
-<div class="wrap" id="wrapService" style="display:none">
-<table>
-<thead>
-<tr>
-<th>NO</th><th>UNIT / C/N</th><th>MODEL</th><th>EWH</th>
-<th>DATE</th><th>INTV. PS</th><th>HM NOW</th><th>SMU</th>
-<th>NEXT DATE</th><th>NEXT SMU</th><th>TYPE PS</th><th class="yellow">DEV</th>
-</tr>
-</thead>
-<tbody id="serviceBody"><tr><td colspan="12" style="text-align:center">Klik PLAN SERVICE untuk memuat data...</td></tr></tbody>
-</table>
-</div>
-
-<div class="wrap" id="wrapMapping" style="display:none">
-<table class="mapping-table">
-<thead>
-<tr>
-<th colspan="14">PCR MAJOR YEALY PLANNING REPLACEMENT</th>
-<th class="gap-col" rowspan="2"></th>
-<th colspan="9">MAPPING LIFE TIME</th>
-</tr>
-<tr>
-<th style="width:70px">UNIT</th><th>COMPONENT</th>
-<th style="width:40px">JAN</th><th style="width:40px">FEB</th><th style="width:45px">MARET</th><th style="width:45px">APRIL</th>
-<th style="width:40px">MEI</th><th style="width:40px">JUN</th><th style="width:40px">JUL</th><th style="width:45px">AGUST</th>
-<th style="width:40px">SEP</th><th style="width:40px">OKT</th><th style="width:40px">NOV</th><th style="width:40px">DES</th>
-<th style="width:65px">UNDER 10%</th><th style="width:55px">10%-25%</th><th style="width:55px">26%-50%</th>
-<th style="width:55px">51%-60%</th><th style="width:55px">61%-70%</th><th style="width:55px">71%-80%</th>
-<th style="width:55px">81%-90%</th><th style="width:60px">91%-100%</th><th style="width:65px">100% UP</th>
-</tr>
-</thead>
-<tbody id="mappingBody"><tr><td colspan="24" style="text-align:center">Klik MAPPING PCR MAJOR untuk memuat data...</td></tr></tbody>
-</table>
-</div>
-
-<div class="modal" id="partModal" onclick="if(event.target===this)closePart()">
-<div class="modal-box">
-<button class="btn-close" onclick="closePart()">X TUTUP</button>
-<h2 id="partTitle">DETAIL PART</h2><p id="partSub">-</p>
-<div style="overflow-x:auto"><table>
-<thead><tr><th>NO</th><th>UNIT</th><th>CN SAP</th><th>COMPONENT</th><th>PART NUMBER</th><th>SUMBER</th><th>PCS</th><th>KODE MATERIAL (ZMMR01-H)</th><th>NAMA PART (ZMMR01-J)</th><th>MO (ZMMR01-Q)</th><th>PR (ZMMR01-S)</th><th>PO (ZMMR01-V)</th><th>GR (ZMMR01-AE)</th><th>GI (MB51-H)</th></tr></thead>
-<tbody id="partBody"></tbody>
-</table></div>
-<p id="partTotal" style="font-weight:bold;margin-top:8px"></p>
-<div style="margin-top:10px;border:2px solid #0a2a5e;border-radius:8px;overflow:hidden">
-<div style="background:#0a2a5e;color:#fff;font-weight:bold;padding:8px 10px">PAP ABC - SUMMARY & FOLLOW UP PAP RESULT</div>
-<div id="papContent" style="padding:8px;background:#fff8e1;overflow-x:auto">Memuat PAP ABC...</div>
-</div>
-</div>
-</div>
+<div class="wrap" id="wrapPlan"><table><thead><tr><th rowspan="2">NO</th><th colspan="5">EQUIPMENT</th><th rowspan="2">COMPONENT - KLIK UNTUK LIHAT PART + PAP</th><th rowspan="2">ACTION</th><th rowspan="2">CATEGORY</th><th rowspan="2">ORIGINAL</th><th rowspan="2">AFTER OVH</th><th colspan="2">NEXT OVH</th><th rowspan="2" class="yellow">LIFETIME %</th><th rowspan="2">MONTH</th><th rowspan="2">SITE</th><th rowspan="2">SECTION</th><th rowspan="2">PLANNED BY</th><th rowspan="2">REMARKS</th></tr><tr><th>PIT</th><th>MODEL</th><th>C/N</th><th>CN SAP</th><th>CATEGORY</th><th>SMU</th><th>DATE</th></tr></thead><tbody id="tbody"><tr><td colspan="19">Memuat planning...</td></tr></tbody></table></div>
+<div class="wrap" id="wrapPartPcr" style="display:none"><table class="part-sheet-table"><thead><tr><th>NO</th><th>UNIT</th><th>CN SAP</th><th>COMPONENT</th><th>PART NUMBER</th><th>SUMBER</th><th>PCS</th><th>KODE MATERIAL (ZMMR01-H)</th><th>NAMA PART (ZMMR01-J)</th><th>MO (ZMMR01-Q)</th><th>PR (ZMMR01-S)</th><th>PO (ZMMR01-V)</th><th>GR (ZMMR01-AE)</th><th>GI (MB51-H)</th></tr></thead><tbody id="partPcrBody"><tr><td colspan="14">Memuat tabel PART PCR...</td></tr></tbody></table></div>
+<div class="wrap" id="wrapHist" style="display:none"><table class="hist-table"><thead><tr><th rowspan="2">PIT</th><th rowspan="2">SECTION</th><th rowspan="2">NO</th><th colspan="2">EQUIPMENT</th><th rowspan="2">CATEGORY</th><th colspan="2">HM UPDATE</th><th rowspan="2">COMPONENT - KLIK UNTUK LIHAT PART + PAP</th><th rowspan="2">ORIGINAL</th><th rowspan="2">AFTER OVH</th><th rowspan="2">CATEGORI</th><th rowspan="2">PROGRESS</th><th colspan="2" class="blue">LAST REPLACE</th><th rowspan="2" class="blue">LIFETIME<br>ON GOING</th><th rowspan="2" class="blue">%LIFETIME</th><th rowspan="2" class="blue">OVERDUE</th><th rowspan="2" class="blue">RESULT PAP</th></tr><tr><th>MODEL</th><th>C/N</th><th>SMU</th><th class="date">DATE</th><th class="blue">SMU</th><th class="blue">DATE</th></tr></thead><tbody id="histBody"><tr><td colspan="19">Klik HISTORICAL UNIT untuk memuat data...</td></tr></tbody></table></div>
+<div class="wrap" id="wrapService" style="display:none"><table><thead><tr><th>NO</th><th>UNIT / C/N</th><th>MODEL</th><th>EWH</th><th>DATE</th><th>INTV. PS</th><th>HM NOW</th><th>SMU</th><th>NEXT DATE</th><th>NEXT SMU</th><th>TYPE PS</th><th class="yellow">DEV</th></tr></thead><tbody id="serviceBody"><tr><td colspan="12">Klik PLAN SERVICE untuk memuat data...</td></tr></tbody></table></div>
+<div class="wrap" id="wrapMapping" style="display:none"><table class="mapping-table"><thead><tr><th colspan="14">PCR MAJOR YEALY PLANNING REPLACEMENT</th><th class="gap-col" rowspan="2"></th><th colspan="9">MAPPING LIFE TIME</th></tr><tr><th style="width:70px">UNIT</th><th>COMPONENT</th><th style="width:40px">JAN</th><th style="width:40px">FEB</th><th style="width:45px">MARET</th><th style="width:45px">APRIL</th><th style="width:40px">MEI</th><th style="width:40px">JUN</th><th style="width:40px">JUL</th><th style="width:45px">AGUST</th><th style="width:40px">SEP</th><th style="width:40px">OKT</th><th style="width:40px">NOV</th><th style="width:40px">DES</th><th style="width:65px">UNDER 10%</th><th style="width:55px">10%-25%</th><th style="width:55px">26%-50%</th><th style="width:55px">51%-60%</th><th style="width:55px">61%-70%</th><th style="width:55px">71%-80%</th><th style="width:55px">81%-90%</th><th style="width:60px">91%-100%</th><th style="width:65px">100% UP</th></tr></thead><tbody id="mappingBody"><tr><td colspan="24">Klik MAPPING PCR MAJOR untuk memuat data...</td></tr></tbody></table></div>
+<div class="modal" id="partModal" onclick="if(event.target===this)closePart()"><div class="modal-box"><button class="btn-close" onclick="closePart()">X TUTUP</button><h2 id="partTitle">DETAIL PART</h2><p id="partSub">-</p><div style="overflow-x:auto"><table><thead><tr><th>NO</th><th>UNIT</th><th>CN SAP</th><th>COMPONENT</th><th>PART NUMBER</th><th>SUMBER</th><th>PCS</th><th>KODE MATERIAL (ZMMR01-H)</th><th>NAMA PART (ZMMR01-J)</th><th>MO (ZMMR01-Q)</th><th>PR (ZMMR01-S)</th><th>PO (ZMMR01-V)</th><th>GR (ZMMR01-AE)</th><th>GI (MB51-H)</th></tr></thead><tbody id="partBody"></tbody></table></div><p id="partTotal" style="font-weight:bold;margin-top:8px"></p><div style="margin-top:10px;border:2px solid #0a2a5e;border-radius:8px;overflow:hidden"><div style="background:#0a2a5e;color:#fff;font-weight:bold;padding:8px 10px">PAP ABC - SUMMARY & FOLLOW UP PAP RESULT</div><div id="papContent" style="padding:8px;background:#fff8e1;overflow-x:auto">Memuat PAP ABC...</div></div></div></div>
 
 <script>
-const PUB_ID="2PACX-1vSzPobcXwlsYr_GvPOd4MlOC_Lqk7hxRvV8I3oNKd0WG4d33RaqtbfM_f2rz8brIveW9m7LJv3cFoBn";
-const csvUrl=gid=>"https://docs.google.com/spreadsheets/d/e/"+PUB_ID+"/pub?gid="+gid+"&single=true&output=csv";
-const SHEET_CSV=csvUrl("112216743"), MASTER_CSV=csvUrl("1539168799");
-const ZMMR01_CSV=csvUrl("368450059"), MASTER_PART_CSV=csvUrl("1067771967");
-const HIST_A2B_CSV=csvUrl("697609223");
-const SERVICE_CSV=csvUrl("1345026956");
-const APL_SERVICE_CSV=csvUrl("482937646"); // tab "apl service"
-const WEEKLY_CSV=csvUrl("1253614098"); // tab "PLAN WEKKLY" (R-V, X, Z-AA)
-const PAP_CSV="https://docs.google.com/spreadsheets/d/e/2PACX-1vSdwWY6YuNKdZMlka-WiEFYyjkXD5xmywsYkKAaBl0Wy5k56fdhQea41fIzE1BjdBVe0bu6CHAXqyXk/pub?gid=214474151&single=true&output=csv";
-const MB51_CSV="https://docs.google.com/spreadsheets/d/e/2PACX-1vQHIL2VoRRVx3nZZ-OQ_6IoMEtIQykLK38I1lRZ88OaFm-nLInHvUcsdqUXjdw0Tc4emgKZ4Lllw4Fo/pub?gid=2105587091&single=true&output=csv";
-const GR_COL=30, GI_COL=24;
+const PUB_ID="2PACX-1vSzPobcXwlsYr_GvPOd4MlOC_Lqk7hxRvV8I3oNKd0WG4d33RaqtbfM_f2rz8brIveW9m7LJv3cFoBn",
+csvUrl=g=>`https://docs.google.com/spreadsheets/d/e/${PUB_ID}/pub?gid=${g}&single=true&output=csv`,
+SHEET_CSV=csvUrl("112216743"),MASTER_CSV=csvUrl("1539168799"),ZMMR01_CSV=csvUrl("368450059"),
+MASTER_PART_CSV=csvUrl("1067771967"),HIST_A2B_CSV=csvUrl("697609223"),SERVICE_CSV=csvUrl("1345026956"),
+APL_SERVICE_CSV=csvUrl("482937646"),WEEKLY_CSV=csvUrl("1253614098"),
+PAP_CSV="https://docs.google.com/spreadsheets/d/e/2PACX-1vSdwWY6YuNKdZMlka-WiEFYyjkXD5xmywsYkKAaBl0Wy5k56fdhQea41fIzE1BjdBVe0bu6CHAXqyXk/pub?gid=214474151&single=true&output=csv",
+MB51_CSV="https://docs.google.com/spreadsheets/d/e/2PACX-1vQHIL2VoRRVx3nZZ-OQ_6IoMEtIQykLK38I1lRZ88OaFm-nLInHvUcsdqUXjdw0Tc4emgKZ4Lllw4Fo/pub?gid=2105587091&single=true&output=csv",
+GR_COL=30,GI_COL=24,
+DEFAULT_MODAL_THEAD=`<tr><th>NO</th><th>UNIT</th><th>CN SAP</th><th>COMPONENT</th><th>PART NUMBER</th><th>SUMBER</th><th>PCS</th><th>KODE MATERIAL (ZMMR01-H)</th><th>NAMA PART (ZMMR01-J)</th><th>MO (ZMMR01-Q)</th><th>PR (ZMMR01-S)</th><th>PO (ZMMR01-V)</th><th>GR (ZMMR01-AE)</th><th>GI (MB51-H)</th></tr>`,
+MAP_MONTHS=["JAN","FEB","MARET","APRIL","MEI","JUN","JUL","AGUST","SEP","OKT","NOV","DES"],
+MAP_BINS=["UNDER 10%","10%-25%","26%-50%","51%-60%","61%-70%","71%-80%","81%-90%","91%-100%","100% UP"],
+MAJOR_STRUCTURE=[{component:"ENGINE",units:["CP","WT","LT","FT","WST","GS","WP","TL"]},{component:"TRANSMISI",units:["CP","WT","LT","FT","WST"]},{component:"DIFFERENTIAL",units:["CP","WT","LT","FT","WST"]}],
+$=id=>document.getElementById(id),
+U=v=>String(v||"").toUpperCase().trim(),
+normPartKey=p=>U(p).replace(/[^A-Z0-9]/g,"");
 
-const DEFAULT_MODAL_THEAD=`<tr><th>NO</th><th>UNIT</th><th>CN SAP</th><th>COMPONENT</th><th>PART NUMBER</th><th>SUMBER</th><th>PCS</th><th>KODE MATERIAL (ZMMR01-H)</th><th>NAMA PART (ZMMR01-J)</th><th>MO (ZMMR01-Q)</th><th>PR (ZMMR01-S)</th><th>PO (ZMMR01-V)</th><th>GR (ZMMR01-AE)</th><th>GI (MB51-H)</th></tr>`;
+let ALL_DATA=[],MASTER_MAP={},ZMMR01_MAP=new Map(),ZMMR01_COUNT=0,MASTER_PART_MAP={},MAINTP_MAP={},
+MB51_GI_MAP=new Map(),MB51_COUNT=0,PAP_ROWS=[],PAP_HEAD=[],papLoaded=false,papDebug="",
+SERVICE_ROWS=[],serviceLoaded=false,serviceDebug="",APL_ROWS=[],aplLoaded=false,WEEKLY_ROWS=[],weeklyLoaded=false,
+curPIT="ALL",curMonth="ALL",curSec="ALL",filterPartPcrOnly=false,filterLife80Only=false,mode="PLAN",
+HIST_ROWS=[],HIST_HEAD=[],HIST_HEAD_FULL=[],histLoaded=false,histDebug="belum dicoba",histRenderToken=0,
+PAGE_SIZE=200,CUR_PAGE=1,ROW_INDEX_MAP=new Map(),PART_ROWS_CACHE=new WeakMap(),PCR_COMPLETE_CACHE=new WeakMap(),
+zmmrWorkerInstance=null;
 
-let ALL_DATA=[],MASTER_MAP={},ZMMR01_MAP=new Map(),ZMMR01_COUNT=0,MASTER_PART_MAP={},MAINTP_MAP={};
-let MB51_GI_MAP=new Map(),MB51_COUNT=0;
-let PAP_ROWS=[],PAP_HEAD=[],papLoaded=false,papDebug="";
-let SERVICE_ROWS=[],serviceLoaded=false,serviceDebug="";
-let APL_ROWS=[],aplLoaded=false;
-let WEEKLY_ROWS=[],weeklyLoaded=false;
-let curPIT="ALL",curMonth="ALL",curSec="ALL",filterPartPcrOnly=false,filterLife80Only=false,mode="PLAN";
-let HIST_ROWS=[],HIST_HEAD=[],HIST_HEAD_FULL=[],histLoaded=false,histDebug="belum dicoba",histRenderToken=0;
-let PAGE_SIZE=200,CUR_PAGE=1,ROW_INDEX_MAP=new Map();
-let PART_ROWS_CACHE=new WeakMap(),PCR_COMPLETE_CACHE=new WeakMap();
+const ZMMR_WORKER_CODE=`function parseCSVWorker(t){if(!t||t.includes("Maaf")||t.includes("<html"))throw Error("BELUM PUBLISH");const rows=[];let r=[],c="",q=0;for(let i=0;i<t.length;i++){const h=t[i],n=t[i+1];if(q){if(h==='"'&&n==='"'){c+='"';i++}else if(h==='"')q=0;else c+=h}else{if(h==='"')q=1;else if(h===','){r.push(c.trim());c=""}else if(h==='\\n'){r.push(c.trim());rows.push(r);r=[];c=""}else if(h!=='\\r')c+=h}}if(c!==""||r.length){r.push(c.trim());rows.push(r)}return rows}self.onmessage=e=>{const{text,grCol,giCol}=e.data;try{const rows=parseCSVWorker(text),m=[],s=new Set();let cnt=0;for(let i=2;i<rows.length;i++){const r=rows[i];if(!r||!r.join("").trim())continue;const pn=(r[8]||"").toUpperCase().trim(),kd=(r[7]||"").trim(),nm=(r[9]||"").trim();if(!pn&&!kd&&!nm)continue;cnt++;const o={KODE:kd,PART_NO:pn,NAMA:nm,EQUIP:(r[13]||"").toUpperCase().trim(),MO:(r[16]||"").trim(),PR:(r[18]||"").trim(),PO:(r[21]||"").trim(),GR:(r[grCol]??"").trim(),GI:(r[giCol]??"").trim()};for(const k of[pn,pn.replace(/[^A-Z0-9]/g,"")])if(k&&!s.has(k)){s.add(k);m.push([k,o])}}self.postMessage({ok:true,mapEntries:m,count:cnt})}catch(err){self.postMessage({ok:false,error:err.message||String(err)})}};`;
 
-const ZMMR_WORKER_CODE=`
-function parseCSVWorker(text){
- if(!text||text.includes("Maaf")||text.includes("<html"))throw new Error("BELUM PUBLISH");
- const rows=[];let row=[],cur="",inQ=false;
- for(let i=0;i<text.length;i++){const ch=text[i],nx=text[i+1];
-  if(inQ){if(ch==='"'&&nx==='"'){cur+='"';i++}else if(ch==='"')inQ=false;else cur+=ch}
-  else{if(ch==='"')inQ=true;else if(ch===','){row.push(cur.trim());cur=""}
-  else if(ch==='\\n'){row.push(cur.trim());rows.push(row);row=[];cur=""}
-  else if(ch!=='\\r')cur+=ch}}
- if(cur!==""||row.length){row.push(cur.trim());rows.push(row)}
- return rows;
-}
-self.onmessage=function(e){
- const{text,grCol,giCol}=e.data;
- try{
-  const rows=parseCSVWorker(text),mapEntries=[],seen=new Set();let count=0;
-  for(let i=2;i<rows.length;i++){
-   const r=rows[i];if(!r||!r.join("").trim())continue;
-   const partNo=(r[8]||"").toUpperCase().trim(),kode=(r[7]||"").trim(),nama=(r[9]||"").trim();
-   if(!partNo&&!kode&&!nama)continue;count++;
-   const obj={KODE:kode,PART_NO:partNo,NAMA:nama,EQUIP:(r[13]||"").toUpperCase().trim(),
-    MO:(r[16]||"").trim(),PR:(r[18]||"").trim(),PO:(r[21]||"").trim(),
-    GR:(r[grCol]??"").trim(),GI:(r[giCol]??"").trim()};
-   for(const k of [partNo,partNo.replace(/[^A-Z0-9]/g,"")]){
-    if(k&&!seen.has(k)){seen.add(k);mapEntries.push([k,obj])}
-   }
-  }
-  self.postMessage({ok:true,mapEntries,count});
- }catch(err){self.postMessage({ok:false,error:err.message||String(err)})}
-};`;
-let zmmrWorkerInstance=null;
-function getZmmrWorker(){
- if(zmmrWorkerInstance)return zmmrWorkerInstance;
- const blob=new Blob([ZMMR_WORKER_CODE],{type:"application/javascript"});
- const url=URL.createObjectURL(blob);
- zmmrWorkerInstance=new Worker(url);
- URL.revokeObjectURL(url);
- return zmmrWorkerInstance;
-}
+function getZmmrWorker(){if(!zmmrWorkerInstance){const u=URL.createObjectURL(new Blob([ZMMR_WORKER_CODE],{type:"application/javascript"}));zmmrWorkerInstance=new Worker(u);URL.revokeObjectURL(u)}return zmmrWorkerInstance}
 function parseZMMR01InWorker(text){
- return new Promise((resolve,reject)=>{
+ return new Promise((res,rej)=>{
   if(typeof Worker==="undefined"){
-   const rows=parseCSV(text),map=new Map(),seen=new Set();let count=0;
-   for(let i=2;i<rows.length;i++){const r=rows[i];if(!r||!r.join("").trim())continue;
-    const partNo=(r[8]||"").toUpperCase().trim(),kode=(r[7]||"").trim(),nama=(r[9]||"").trim();
-    if(!partNo&&!kode&&!nama)continue;count++;
-    const obj={KODE:kode,PART_NO:partNo,NAMA:nama,EQUIP:(r[13]||"").toUpperCase().trim(),
-     MO:(r[16]||"").trim(),PR:(r[18]||"").trim(),PO:(r[21]||"").trim(),
-     GR:(r[GR_COL]??"").trim(),GI:(r[GI_COL]??"").trim()};
-    for(const k of [partNo,partNo.replace(/[^A-Z0-9]/g,"")]){
-     if(k&&!seen.has(k)){seen.add(k);map.set(k,obj)}
-    }
-   }
-   return resolve({map,count});
+   const rows=parseCSV(text),map=new Map(),s=new Set();let count=0;
+   for(let i=2;i<rows.length;i++){const r=rows[i];if(!r||!r.join("").trim())continue;const pn=U(r[8]),kd=(r[7]||"").trim(),nm=(r[9]||"").trim();if(!pn&&!kd&&!nm)continue;count++;const o={KODE:kd,PART_NO:pn,NAMA:nm,EQUIP:U(r[13]),MO:(r[16]||"").trim(),PR:(r[18]||"").trim(),PO:(r[21]||"").trim(),GR:(r[GR_COL]??"").trim(),GI:(r[GI_COL]??"").trim()};for(const k of[pn,normPartKey(pn)])if(k&&!s.has(k)){s.add(k);map.set(k,o)}}
+   return res({map,count});
   }
-  const worker=getZmmrWorker();
-  const cleanup=()=>{worker.removeEventListener("message",onMsg);worker.removeEventListener("error",onErr)};
-  const onMsg=ev=>{cleanup();ev.data?.ok?resolve({map:new Map(ev.data.mapEntries),count:ev.data.count}):reject(new Error(ev.data?.error||"Worker ZMMR01 gagal"))};
-  const onErr=err=>{cleanup();reject(err)};
-  worker.addEventListener("message",onMsg);worker.addEventListener("error",onErr);
-  worker.postMessage({text,grCol:GR_COL,giCol:GI_COL});
+  const w=getZmmrWorker(),off=()=>{w.removeEventListener("message",onM);w.removeEventListener("error",onE)},
+  onM=e=>{off();e.data?.ok?res({map:new Map(e.data.mapEntries),count:e.data.count}):rej(Error(e.data?.error||"Worker ZMMR01 gagal"))},
+  onE=e=>{off();rej(e)};
+  w.addEventListener("message",onM);w.addEventListener("error",onE);w.postMessage({text,grCol:GR_COL,giCol:GI_COL});
  });
 }
-
-function normPartKey(pn){return String(pn||"").toUpperCase().replace(/[^A-Z0-9]/g,"").trim()}
-function parseCSV(text){
- if(!text||text.includes("Maaf")||text.includes("<html"))throw new Error("BELUM PUBLISH");
- let rows=[],row=[],cur="",inQ=false;
- for(let i=0;i<text.length;i++){let ch=text[i],nx=text[i+1];
-  if(inQ){if(ch==='"'&&nx==='"'){cur+='"';i++}else if(ch==='"')inQ=false;else cur+=ch}
-  else{if(ch==='"')inQ=true;else if(ch===','){row.push(cur.trim());cur=""}
-  else if(ch==='\n'){row.push(cur.trim());rows.push(row);row=[];cur=""}
-  else if(ch!=='\r')cur+=ch}}
- if(cur!==""||row.length){row.push(cur.trim());rows.push(row)} return rows;
+function parseCSV(t){
+ if(!t||t.includes("Maaf")||t.includes("<html"))throw Error("BELUM PUBLISH");
+ const rows=[];let r=[],c="",q=0;
+ for(let i=0;i<t.length;i++){const h=t[i],n=t[i+1];if(q){if(h==='"'&&n==='"'){c+='"';i++}else if(h==='"')q=0;else c+=h}else{if(h==='"')q=1;else if(h===','){r.push(c.trim());c=""}else if(h==='\n'){r.push(c.trim());rows.push(r);r=[];c=""}else if(h!=='\r')c+=h}}
+ if(c!==""||r.length){r.push(c.trim());rows.push(r)}return rows;
 }
-
-function parseMB51(text){
- const rows=parseCSV(text),map=new Map();let count=0;
- for(let i=2;i<rows.length;i++){
-  const r=rows[i];if(!r||!r.join("").trim())continue;
-  const mat=(r[2]||"").trim();
-  const gi=(r[7]||"").trim();
-  const partNo=(r[14]||"").toUpperCase().trim();
-  if(!gi)continue;
-  count++;
-  if(partNo){
-   if(!map.has(partNo))map.set(partNo,gi);
-   const pnClean=normPartKey(partNo);
-   if(pnClean&&!map.has(pnClean))map.set(pnClean,gi);
-  }
-  if(mat&&!map.has(mat))map.set(mat,gi);
- }
- return {map,count};
+function parseMB51(t){
+ const rows=parseCSV(t),map=new Map();let count=0;
+ for(let i=2;i<rows.length;i++){const r=rows[i];if(!r||!r.join("").trim())continue;const mat=(r[2]||"").trim(),gi=(r[7]||"").trim(),pn=U(r[14]);if(!gi)continue;count++;if(pn){if(!map.has(pn))map.set(pn,gi);const pk=normPartKey(pn);if(pk&&!map.has(pk))map.set(pk,gi)}if(mat&&!map.has(mat))map.set(mat,gi)}
+ return{map,count};
 }
-function findGIByMB51(partNo,kodeMaterial){
- const pnRaw=String(partNo||"").toUpperCase().trim();
- const pnClean=normPartKey(pnRaw);
- const mat=String(kodeMaterial||"").trim();
- if(pnRaw&&pnRaw!=="-"&&MB51_GI_MAP.has(pnRaw))return MB51_GI_MAP.get(pnRaw);
- if(pnClean&&MB51_GI_MAP.has(pnClean))return MB51_GI_MAP.get(pnClean);
- if(mat&&mat!=="-"&&MB51_GI_MAP.has(mat))return MB51_GI_MAP.get(mat);
- return "-";
-}
-
-function parseMaster(text){let rows=parseCSV(text),map={};
- for(let i=5;i<rows.length;i++){let r=rows[i];if(!r||!r.join("").trim())continue;
-  let sec=(r[29]||"").toUpperCase().trim(),pitM=(r[30]||"").toUpperCase().trim();
-  if(pitM.includes("BLP"))pitM="BLP";else if(pitM.includes("STK"))pitM="STK";else if(pitM.includes("HRM"))pitM="HRM";
-  if(!sec)continue;if(sec==="SUPPORT-BMG")sec="SUPPORT";if(sec==="WHEEL")sec="WHELL";
-  [r[20],r[23]].forEach(k=>{if(k&&k.length>=2){let key=k.toUpperCase().trim();if(!map[key])map[key]={SECTION:sec,PIT_MASTER:pitM}}})}
- return map}
-function parseMaintp(text){let rows=parseCSV(text),map={};
- for(let i=0;i<rows.length;i++){let r=rows[i];if(!r)continue;
-  let cn=(r[20]||"").toUpperCase().trim(),cnSap=(r[23]||"").trim();
-  if(!cn||!cnSap||cn==="C/N"||cnSap==="CN SAP")continue;
-  if(!map[cn])map[cn]=cnSap;let k2=cn.replace(/[^A-Z0-9]/g,"");if(k2&&!map[k2])map[k2]=cnSap}
- return map}
-function getCnSap(cn){if(!cn)return"-";let k=String(cn).toUpperCase().trim();
- return MAINTP_MAP[k]||MAINTP_MAP[k.replace(/[^A-Z0-9]/g,"")]||"-"}
-function parseMasterPart(text){
- const rows=parseCSV(text),map={};
- for(let i=1;i<rows.length;i++){
-  const r=rows[i];if(!r||!r.join("").trim())continue;
-  const kata=(r[0]||"").toUpperCase().trim();
-  const obj={KATA:kata,NAMA:r[1]||"",PN_PCR:(r[2]||"").trim(),PN_RNI:(r[3]||"").trim()};
-  if(!kata&&!obj.PN_PCR&&!obj.PN_RNI)continue;
-  const compact=kata.replace(/[^A-Z0-9]/g,"");
-  const noK=kata.replace(/\bK\b/g," ").replace(/\s+/g," ").trim();
-  for(const k of [kata,compact,noK,noK.replace(/[^A-Z0-9]/g,"")]){
-   if(k&&!map[k])map[k]=obj;
-  }
- }
+function findGIByMB51(pn,mat){const a=U(pn),b=normPartKey(a),c=String(mat||"").trim();return(a&&a!=="-"&&MB51_GI_MAP.get(a))||(b&&MB51_GI_MAP.get(b))||(c&&c!=="-"&&MB51_GI_MAP.get(c))||"-"}
+function parseMaster(t){
+ const rows=parseCSV(t),map={};
+ for(let i=5;i<rows.length;i++){const r=rows[i];if(!r||!r.join("").trim())continue;let s=U(r[29]),p=U(r[30]);p=p.includes("BLP")?"BLP":p.includes("STK")?"STK":p.includes("HRM")?"HRM":p;if(!s)continue;if(s==="SUPPORT-BMG")s="SUPPORT";if(s==="WHEEL")s="WHELL";[r[20],r[23]].forEach(k=>{if(k&&k.length>=2){const key=U(k);if(!map[key])map[key]={SECTION:s,PIT_MASTER:p}}})}
  return map;
 }
-function getMasterPart(model,component){
- const m=String(model||"").toUpperCase().trim(),c=String(component||"").toUpperCase().trim();
- const cClean=c.replace(/\s*\(.*?\)\s*/g," ").trim();
- const tries=[`${m} ${c}`,`${m}${c}`,`${m} ${cClean}`,`${m}${cClean}`,`${m} K ${c}`,`${m}K${c}`,`${m} ${c.replace(/^K\s*/,"")}`,normPartKey(`${m}${c}`),normPartKey(`${m}${cClean}`),normPartKey(`${m}K${c}`)];
- for(const t of tries)if(t&&MASTER_PART_MAP[t])return MASTER_PART_MAP[t];
+function parseMaintp(t){
+ const rows=parseCSV(t),map={};
+ for(let i=0;i<rows.length;i++){const r=rows[i];if(!r)continue;const cn=U(r[20]),sap=(r[23]||"").trim();if(!cn||!sap||cn==="C/N"||sap==="CN SAP")continue;if(!map[cn])map[cn]=sap;const k2=normPartKey(cn);if(k2&&!map[k2])map[k2]=sap}
+ return map;
+}
+const getCnSap=cn=>{if(!cn)return"-";const k=U(cn);return MAINTP_MAP[k]||MAINTP_MAP[normPartKey(k)]||"-"};
+function parseMasterPart(t){
+ const rows=parseCSV(t),map={};
+ for(let i=1;i<rows.length;i++){const r=rows[i];if(!r||!r.join("").trim())continue;const kata=U(r[0]),o={KATA:kata,NAMA:r[1]||"",PN_PCR:(r[2]||"").trim(),PN_RNI:(r[3]||"").trim()};if(!kata&&!o.PN_PCR&&!o.PN_RNI)continue;const noK=kata.replace(/\bK\b/g," ").replace(/\s+/g," ").trim();for(const k of[kata,normPartKey(kata),noK,normPartKey(noK)])if(k&&!map[k])map[k]=o}
+ return map;
+}
+function getMasterPart(m,c){
+ m=U(m);c=U(c);const cc=c.replace(/\s*\(.*?\)\s*/g," ").trim();
+ for(const t of[`${m} ${c}`,`${m}${c}`,`${m} ${cc}`,`${m}${cc}`,`${m} K ${c}`,`${m}K${c}`,`${m} ${c.replace(/^K\s*/,"")}`,normPartKey(`${m}${c}`),normPartKey(`${m}${cc}`),normPartKey(`${m}K${c}`)])if(t&&MASTER_PART_MAP[t])return MASTER_PART_MAP[t];
  return null;
 }
-function findZMMR01ByPartNumber(pn){
- if(!pn)return{};const raw=String(pn).toUpperCase().trim();if(!raw||raw==="-"||raw==="0")return{};
- const compact=normPartKey(raw);
- if(ZMMR01_MAP instanceof Map)return ZMMR01_MAP.get(raw)||ZMMR01_MAP.get(compact)||{};
- return ZMMR01_MAP[raw]||ZMMR01_MAP[compact]||{};
+function findZMMR01ByPartNumber(pn){const r=U(pn);if(!r||r==="-"||r==="0")return{};return ZMMR01_MAP.get(r)||ZMMR01_MAP.get(normPartKey(r))||{}}
+function pecahPartKeBaris(raw,sumber){
+ const t=String(raw||"").trim();if(!t||t==="-"||t==="0"||/^\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4}/.test(t))return[];
+ const tok=t.replace(/PCS|PC|QTY/gi," ").replace(/[\r\n,;|]+/g," ").replace(/\s+/g," ").trim().split(" ").filter(Boolean),out=[];
+ for(let i=0;i<tok.length;){const pn=tok[i].replace(/[^0-9A-Za-z-]/g,"").toUpperCase();let pcs=1;if(tok[i+1]&&/^\d{1,3}$/.test(tok[i+1])&&pn.length>=6){pcs=parseInt(tok[i+1],10)||1;i+=2}else i++;if(pn.length>=6)out.push({PART_NO:pn,SUMBER:sumber,PCS:pcs})}
+ const s=new Set();return out.filter(x=>{const k=sumber+":"+x.PART_NO;return s.has(k)?0:(s.add(k),1)});
 }
-function pecahPartKeBaris(rawText,sumber){
- if(!rawText)return[];
- const teks=String(rawText).trim();
- if(!teks||teks==="-"||teks==="0")return[];
- if(/^\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4}/.test(teks))return[];
- const tokens=teks.replace(/PCS|PC|QTY/gi," ").replace(/[\r\n,;|]+/g," ").replace(/\s+/g," ").trim().split(" ").filter(Boolean);
- const hasil=[];let i=0;
- while(i<tokens.length){
-  const partNo=tokens[i].replace(/[^0-9A-Za-z-]/g,"").toUpperCase();let pcs=1;
-  if(tokens[i+1]&&/^\d{1,3}$/.test(tokens[i+1])&&partNo.length>=6){pcs=parseInt(tokens[i+1],10)||1;i+=2}else i+=1;
-  if(partNo.length>=6)hasil.push({PART_NO:partNo,SUMBER:sumber,PCS:pcs});
+const splitPartCell=pecahPartKeBaris;
+function parsePlanning(t){
+ const rows=parseCSV(t),data=[];
+ for(let i=9;i<rows.length;i++){const r=rows[i];if(!r||!r.join("").trim()||r.join(" ").toUpperCase().includes("HYSTORICAL")||!r[5]||r[5].length<3||U(r[5])==="COMPONENT")continue;
+  let pit=U(r[1]);pit=pit.includes("BLP")?"BLP":pit.includes("STK")?"STK":pit.includes("HRM")?"HRM":pit;
+  const o={NO:r[0]||"",PIT:pit,MODEL:r[2]||"",CN:r[3]||"",CAT1:r[4]||"",COMPONENT:r[5]||"",ACTION:r[6]||"",CAT2:r[7]||"",ORIGINAL:r[8]||"",AFTEROVH:r[9]||"",NEXTSMU:r[10]||"",NEXTDATE:r[11]||"",LIFETIME:r[12]||"",MONTH:r[13]||"",SITE:r[14]||"",PLANNEDBY:r[15]||"",REMARKS:r[16]||"",SECTION:"",PIT_MASTER:"",CN_SAP:"-",PART_LIST:[...splitPartCell(r[11]||"","PN PCR"),...splitPartCell(r[12]||"","PN RNI")]};
+  const m=MASTER_MAP[U(o.CN)]||{};o.SECTION=m.SECTION||"";o.PIT_MASTER=m.PIT_MASTER||"";
+  if(!o.SECTION){const cat=U(o.CAT1);o.SECTION=cat.includes("HAULING")?"DT":/RIPPING|DOZING|OTHERS|WHEEL/.test(cat)?"WHELL":/DEWATERING|SUPPORT|SERVICE/.test(cat)?"SUPPORT":"A2B"}
+  if(!o.PIT&&o.PIT_MASTER)o.PIT=o.PIT_MASTER;data.push(o);
  }
- const seen=new Set();
- return hasil.filter(item=>{const key=sumber+":"+item.PART_NO;if(seen.has(key))return false;seen.add(key);return true});
+ return data;
 }
-function splitPartCell(cell,sumber){return pecahPartKeBaris(cell,sumber)}
-function parsePlanning(text){let rows=parseCSV(text),data=[];
- for(let i=9;i<rows.length;i++){let r=rows[i];if(!r||!r.join("").trim())continue;
-  if(r.join(" ").toUpperCase().includes("HYSTORICAL"))continue;
-  if(!r[5]||r[5].length<3||r[5].toUpperCase()==="COMPONENT")continue;
-  let obj={NO:r[0]||"",PIT:(r[1]||"").toUpperCase().trim(),MODEL:r[2]||"",CN:r[3]||"",CAT1:r[4]||"",
-   COMPONENT:r[5]||"",ACTION:r[6]||"",CAT2:r[7]||"",ORIGINAL:r[8]||"",AFTEROVH:r[9]||"",
-   NEXTSMU:r[10]||"",NEXTDATE:r[11]||"",LIFETIME:r[12]||"",MONTH:r[13]||"",SITE:r[14]||"",
-   PLANNEDBY:r[15]||"",REMARKS:r[16]||"",SECTION:"",PIT_MASTER:"",CN_SAP:"-"};
-  obj.PART_LIST=[...splitPartCell(r[11]||"","PN PCR"),...splitPartCell(r[12]||"","PN RNI")];
-  if(obj.PIT.includes("BLP"))obj.PIT="BLP";else if(obj.PIT.includes("STK"))obj.PIT="STK";else if(obj.PIT.includes("HRM"))obj.PIT="HRM";
-  let m=MASTER_MAP[(obj.CN||"").toUpperCase().trim()]||{};
-  obj.SECTION=m.SECTION||"";obj.PIT_MASTER=m.PIT_MASTER||"";
-  if(!obj.SECTION){let cat=(obj.CAT1||"").toUpperCase();
-   if(cat.includes("HAULING"))obj.SECTION="DT";
-   else if(/RIPPING|DOZING|OTHERS|WHEEL/.test(cat))obj.SECTION="WHELL";
-   else if(/DEWATERING|SUPPORT|SERVICE/.test(cat))obj.SECTION="SUPPORT";else obj.SECTION="A2B"}
-  if(!obj.PIT&&obj.PIT_MASTER)obj.PIT=obj.PIT_MASTER;
-  data.push(obj)}return data}
-function rebuildRowIndexMap(){ROW_INDEX_MAP=new Map();ALL_DATA.forEach((r,i)=>ROW_INDEX_MAP.set(r,i))}
-function getLifetimeNumeric(r){
- let lt=parseFloat(String(r.LIFETIME||"").replace(/,/g,".").replace(/[^0-9.-]/g,""));
- if(!isNaN(lt)&&lt!==0)return lt;
- let o=parseFloat(String(r.ORIGINAL||"").replace(/,/g,".").replace(/[^0-9.-]/g,""))||0;
- let a=parseFloat(String(r.AFTEROVH||"").replace(/,/g,".").replace(/[^0-9.-]/g,""))||0;
- return o===0?null:(a/o)*100;
-}
-function hitungLifetime(r){
- let n=getLifetimeNumeric(r);
- return n===null?"-":n.toFixed(1)+"%";
-}
-function getPartRowsForItem(meta){
- if(PART_ROWS_CACHE.has(meta))return PART_ROWS_CACHE.get(meta);
- const mp=getMasterPart(meta.MODEL,meta.COMPONENT);let rows=[];
- if(mp)rows=rows.concat(pecahPartKeBaris(mp.PN_PCR,"PN PCR"),pecahPartKeBaris(mp.PN_RNI,"PN RNI"));
- if(!rows.length&&Array.isArray(meta.PART_LIST)&&meta.PART_LIST.length){
-  meta.PART_LIST.forEach(p=>{
-   const sumber=p.SUMBER||"-",pecah=pecahPartKeBaris(p.PART_NO,sumber);
-   if(pecah.length)pecah.forEach(ex=>rows.push({PART_NO:ex.PART_NO,SUMBER:ex.SUMBER,PCS:parseInt(String(p.PCS||ex.PCS||1).replace(/[^0-9]/g,""),10)||1}));
-   else rows.push({PART_NO:p.PART_NO||"-",SUMBER:sumber,PCS:parseInt(String(p.PCS||1).replace(/[^0-9]/g,""),10)||1});
-  });
- }
- PART_ROWS_CACHE.set(meta,rows);return rows;
+const rebuildRowIndexMap=()=>{ROW_INDEX_MAP=new Map();ALL_DATA.forEach((r,i)=>ROW_INDEX_MAP.set(r,i))};
+const getLifetimeNumeric=r=>{const lt=parseFloat(String(r.LIFETIME||"").replace(/,/g,".").replace(/[^0-9.-]/g,""));if(!isNaN(lt)&&lt!==0)return lt;const o=parseFloat(String(r.ORIGINAL||"").replace(/,/g,".").replace(/[^0-9.-]/g,""))||0,a=parseFloat(String(r.AFTEROVH||"").replace(/,/g,".").replace(/[^0-9.-]/g,""))||0;return o===0?null:(a/o)*100};
+const hitungLifetime=r=>{const n=getLifetimeNumeric(r);return n===null?"-":n.toFixed(1)+"%"};
+function getPartRowsForItem(m){
+ if(PART_ROWS_CACHE.has(m))return PART_ROWS_CACHE.get(m);
+ const mp=getMasterPart(m.MODEL,m.COMPONENT);let rows=mp?[...pecahPartKeBaris(mp.PN_PCR,"PN PCR"),...pecahPartKeBaris(mp.PN_RNI,"PN RNI")]:[];
+ if(!rows.length&&Array.isArray(m.PART_LIST))m.PART_LIST.forEach(p=>{const s=p.SUMBER||"-",ex=pecahPartKeBaris(p.PART_NO,s);if(ex.length)ex.forEach(x=>rows.push({PART_NO:x.PART_NO,SUMBER:x.SUMBER,PCS:parseInt(String(p.PCS||x.PCS||1).replace(/[^0-9]/g,""),10)||1}));else rows.push({PART_NO:p.PART_NO||"-",SUMBER:s,PCS:parseInt(String(p.PCS||1).replace(/[^0-9]/g,""),10)||1})});
+ PART_ROWS_CACHE.set(m,rows);return rows;
 }
 function isPartPcrLengkap(r){
  if(PCR_COMPLETE_CACHE.has(r))return PCR_COMPLETE_CACHE.get(r);
- const rows=getPartRowsForItem(r);
- const pcrParts=rows.filter(p=>p.SUMBER==="PN PCR"&&p.PART_NO&&p.PART_NO!=="-");
- const candidates=pcrParts.length?pcrParts:rows.filter(p=>p.PART_NO&&p.PART_NO!=="-");
- if(!candidates.length){PCR_COMPLETE_CACHE.set(r,false);return false}
- const ok=candidates.some(p=>{
-  const z=findZMMR01ByPartNumber(p.PART_NO);
-  return Boolean((z.MO&&z.MO!=="-")||(z.PR&&z.PR!=="-")||(z.PO&&z.PO!=="-")||(z.KODE&&z.KODE!=="-"));
- });
+ const rows=getPartRowsForItem(r),pcr=rows.filter(p=>p.SUMBER==="PN PCR"&&p.PART_NO&&p.PART_NO!=="-"),c=pcr.length?pcr:rows.filter(p=>p.PART_NO&&p.PART_NO!=="-");
+ const ok=c.length?c.some(p=>{const z=findZMMR01ByPartNumber(p.PART_NO);return Boolean((z.MO&&z.MO!=="-")||(z.PR&&z.PR!=="-")||(z.PO&&z.PO!=="-")||(z.KODE&&z.KODE!=="-"))}):false;
  PCR_COMPLETE_CACHE.set(r,ok);return ok;
 }
-function parsePctValue(val){let n=parseFloat(String(val||"").replace(/[^0-9.-]/g,""));return isNaN(n)?null:n}
-function isHist80Up(r){
- if(!histLoaded||!HIST_HEAD.length)return false;
- let idxPct=kolomHist("%LIFETIME","% LIFETIME");if(idxPct<0)return false;
- let n=parsePctValue(r[idxPct]);return n!==null&&n>=80;
-}
+const parsePctValue=v=>{const n=parseFloat(String(v||"").replace(/[^0-9.-]/g,""));return isNaN(n)?null:n};
+const isHist80Up=r=>{if(!histLoaded||!HIST_HEAD.length)return false;const i=kolomHist("%LIFETIME","% LIFETIME");if(i<0)return false;const n=parsePctValue(r[i]);return n!==null&&n>=80};
+
 function updateTopCounts(){
- document.getElementById("cPlan").innerText=ALL_DATA.length;
- if(!histLoaded){const uniq=new Set();for(let i=0;i<ALL_DATA.length;i++)if(ALL_DATA[i].CN)uniq.add(ALL_DATA[i].CN);document.getElementById("cHist").innerText=uniq.size}
- let backlog=0,partPcr=0,life80=0;
- for(let i=0;i<ALL_DATA.length;i++){const r=ALL_DATA[i];
-  if((r.CAT2||"").toUpperCase().includes("PCR")||(r.ACTION||"").toUpperCase().includes("REPLACE"))backlog++;
-  if(isPartPcrLengkap(r))partPcr++;
-  if(!histLoaded||!HIST_ROWS.length){
-   const lt=parseFloat(String(r.LIFETIME||"").replace(/[^0-9.-]/g,""));
-   if(!isNaN(lt)){if(lt>=80)life80++}
-   else{const o=parseFloat(String(r.ORIGINAL||"").replace(/[^0-9.-]/g,""))||0,a=parseFloat(String(r.AFTEROVH||"").replace(/[^0-9.-]/g,""))||0;if(o>0&&(a/o*100)>=80)life80++}
-  }
- }
- document.getElementById("cBacklog").innerText=backlog;
- document.getElementById("cPartPcr").innerText=partPcr;
- document.getElementById("cLife").innerText=(histLoaded&&HIST_ROWS.length)?HIST_ROWS.filter(isHist80Up).length:life80;
- if(serviceLoaded)document.getElementById("cService").innerText=SERVICE_ROWS.length;
-
- const mapRows = getMappingMatrixData().rows;
- const cMapEl=document.getElementById("cMapping");
- if(cMapEl)cMapEl.innerText=mapRows.length||"-";
+ $("cPlan").innerText=ALL_DATA.length;
+ if(!histLoaded)$("cHist").innerText=new Set(ALL_DATA.map(r=>r.CN).filter(Boolean)).size;
+ let bl=0,pp=0,l80=0;
+ ALL_DATA.forEach(r=>{
+  if(U(r.CAT2).includes("PCR")||U(r.ACTION).includes("REPLACE"))bl++;
+  if(isPartPcrLengkap(r))pp++;
+  if(!histLoaded||!HIST_ROWS.length){const n=getLifetimeNumeric(r);if(n!==null&&n>=80)l80++}
+ });
+ $("cBacklog").innerText=bl;$("cPartPcr").innerText=pp;
+ $("cLife").innerText=(histLoaded&&HIST_ROWS.length)?HIST_ROWS.filter(isHist80Up).length:l80;
+ if(serviceLoaded)$("cService").innerText=SERVICE_ROWS.length;
+ $("cMapping").innerText=getMappingMatrixData().rows.length||"-";
 }
-function setActive(id){["boxPlan","boxHist","boxPartPcr","boxLife80","boxService","boxMapping"].forEach(x=>{let el=document.getElementById(x);if(el)el.classList.toggle("active",x===id)})}
-function showWraps(target){
- document.getElementById("wrapPlan").style.display=target==="PLAN"?"block":"none";
- document.getElementById("wrapPartPcr").style.display=target==="PART_PCR"?"block":"none";
- document.getElementById("wrapHist").style.display=target==="HIST"?"block":"none";
- document.getElementById("wrapService").style.display=target==="SERVICE"?"block":"none";
- document.getElementById("wrapMapping").style.display=target==="MAPPING"?"block":"none";
-}
-function showPlan(){mode="PLAN";CUR_PAGE=1;filterPartPcrOnly=false;filterLife80Only=false;setActive("boxPlan");showWraps("PLAN");render()}
+const setActive=id=>["boxPlan","boxHist","boxPartPcr","boxLife80","boxService","boxMapping"].forEach(x=>$(x)?.classList.toggle("active",x===id));
+const showWraps=t=>[["wrapPlan","PLAN"],["wrapPartPcr","PART_PCR"],["wrapHist","HIST"],["wrapService","SERVICE"],["wrapMapping","MAPPING"]].forEach(([i,m])=>$(i).style.display=t===m?"block":"none");
+function showPlan(){mode="PLAN";CUR_PAGE=1;filterPartPcrOnly=filterLife80Only=false;setActive("boxPlan");showWraps("PLAN");render()}
 function showPartPcrSheet(){mode="PART_PCR";filterPartPcrOnly=true;filterLife80Only=false;setActive("boxPartPcr");showWraps("PART_PCR");renderPartPcrSheet()}
-function showMapping(){mode="MAPPING";filterPartPcrOnly=false;filterLife80Only=false;setActive("boxMapping");showWraps("MAPPING");renderMapping()}
-async function showLife80(){
- mode="HIST";filterPartPcrOnly=false;filterLife80Only=!filterLife80Only;setActive(filterLife80Only?"boxLife80":"boxHist");showWraps("HIST");
- if(await loadHistorical())renderHistorical();
- else document.getElementById("histBody").innerHTML='<tr><td colspan="19" style="text-align:center">Tab Historical belum ketemu. ('+histDebug+')</td></tr>';
-}
-function renderAll(){
- if(mode==="HIST"&&histLoaded)renderHistorical();
- else if(mode==="PART_PCR")renderPartPcrSheet();
- else if(mode==="SERVICE"&&serviceLoaded)renderService();
- else if(mode==="MAPPING")renderMapping();
- else render();
-}
-function setPIT(v){curPIT=v;CUR_PAGE=1;renderAll()}
-function setMonth(v){curMonth=v;CUR_PAGE=1;if(mode==="PART_PCR")renderPartPcrSheet();else if(mode==="MAPPING")renderMapping();else render()}
-function setSec(v){curSec=v;CUR_PAGE=1;renderAll()}
-function onSearch(){CUR_PAGE=1;renderAll()}
-function resetFilter(){
- curPIT=curMonth=curSec="ALL";CUR_PAGE=1;filterLife80Only=false;
- document.getElementById("pitSelect").value="ALL";
- document.getElementById("monthSelect").value="ALL";
- document.getElementById("secSelect").value="ALL";
- document.getElementById("fSearch").value="";
- document.getElementById("fModel").value="ALL";
- document.getElementById("fComponent").value="ALL";
- showPlan();
-}
+function showMapping(){mode="MAPPING";filterPartPcrOnly=filterLife80Only=false;setActive("boxMapping");showWraps("MAPPING");renderMapping()}
+async function showLife80(){mode="HIST";filterPartPcrOnly=false;filterLife80Only=!filterLife80Only;setActive(filterLife80Only?"boxLife80":"boxHist");showWraps("HIST");if(await loadHistorical())renderHistorical();else $("histBody").innerHTML=`<tr><td colspan="19">Tab Historical belum ketemu. (${histDebug})</td></tr>`}
+const renderAll=()=>{if(mode==="HIST"&&histLoaded)renderHistorical();else if(mode==="PART_PCR")renderPartPcrSheet();else if(mode==="SERVICE"&&serviceLoaded)renderService();else if(mode==="MAPPING")renderMapping();else render()};
+const setPIT=v=>{curPIT=v;CUR_PAGE=1;renderAll()},setSec=v=>{curSec=v;CUR_PAGE=1;renderAll()},onSearch=()=>{CUR_PAGE=1;renderAll()};
+const setMonth=v=>{curMonth=v;CUR_PAGE=1;if(mode==="PART_PCR")renderPartPcrSheet();else if(mode==="MAPPING")renderMapping();else render()};
+function resetFilter(){curPIT=curMonth=curSec="ALL";CUR_PAGE=1;filterLife80Only=false;["pitSelect","monthSelect","secSelect","fModel","fComponent"].forEach(i=>$(i).value="ALL");$("fSearch").value="";showPlan()}
 function fillModelFilter(){
- let selM=document.getElementById("fModel"),curM=selM.value;
- let models=[...new Set(ALL_DATA.map(r=>r.MODEL).filter(Boolean))].sort();
- selM.innerHTML='<option value="ALL">SEMUA MODEL</option>'+models.map(m=>`<option value="${m}">${m}</option>`).join("");
- selM.value=models.includes(curM)?curM:"ALL";
-
- let selC=document.getElementById("fComponent"),curC=selC.value;
- let comps=[...new Set(ALL_DATA.map(r=>String(r.COMPONENT||"").trim()).filter(Boolean))].sort();
- selC.innerHTML='<option value="ALL">SEMUA COMPONENT</option>'+comps.map(c=>`<option value="${c}">${c}</option>`).join("");
- selC.value=comps.includes(curC)?curC:"ALL";
+ [["fModel",ALL_DATA.map(r=>r.MODEL)],["fComponent",ALL_DATA.map(r=>String(r.COMPONENT||"").trim())]].forEach(([id,arr])=>{
+  const el=$(id),cur=el.value,u=[...new Set(arr.filter(Boolean))].sort();
+  el.innerHTML=`<option value="ALL">${id==="fModel"?"SEMUA MODEL":"SEMUA COMPONENT"}</option>`+u.map(x=>`<option value="${x}">${x}</option>`).join("");
+  el.value=u.includes(cur)?cur:"ALL";
+ });
 }
 function getFilteredPlanning(){
- let q=document.getElementById("fSearch").value.toUpperCase().trim();
- let fm=document.getElementById("fModel").value;
- let fc=document.getElementById("fComponent").value.toUpperCase().trim();
+ const q=U($("fSearch").value),fm=$("fModel").value,fc=U($("fComponent").value);
  return ALL_DATA.filter(r=>{
-  let pitOk=curPIT==="ALL"||r.PIT===curPIT||r.PIT_MASTER===curPIT;
-  let monOk=curMonth==="ALL"||r.MONTH.toUpperCase()===curMonth;
-  let secOk=curSec==="ALL"||r.SECTION===curSec;
-  let modelOk=fm==="ALL"||r.MODEL===fm;
-  let compOk=fc==="ALL"||String(r.COMPONENT||"").toUpperCase().trim()===fc;
-  let pcrOk=!filterPartPcrOnly||isPartPcrLengkap(r);
-  let mp=getMasterPart(r.MODEL,r.COMPONENT);
-  let partKeys=[...(r.PART_LIST||[]).map(p=>p.PART_NO),mp?mp.PN_PCR:"",mp?mp.PN_RNI:""].join(" ");
-  let txt=(r.PIT+" "+r.MODEL+" "+r.CN+" "+r.CN_SAP+" "+r.CAT1+" "+r.COMPONENT+" "+r.ACTION+" "+r.CAT2+" "+r.MONTH+" "+r.SITE+" "+r.SECTION+" "+partKeys).toUpperCase();
-  return pitOk&&monOk&&secOk&&modelOk&&compOk&&pcrOk&&(!q||txt.includes(q))});
+  if(!((curPIT==="ALL"||r.PIT===curPIT||r.PIT_MASTER===curPIT)&&(curMonth==="ALL"||U(r.MONTH)===curMonth)&&(curSec==="ALL"||r.SECTION===curSec)&&(fm==="ALL"||r.MODEL===fm)&&(fc==="ALL"||U(r.COMPONENT)===fc)&&(!filterPartPcrOnly||isPartPcrLengkap(r))))return false;
+  if(!q)return true;
+  const mp=getMasterPart(r.MODEL,r.COMPONENT),pk=[...(r.PART_LIST||[]).map(p=>p.PART_NO),mp?mp.PN_PCR:"",mp?mp.PN_RNI:""].join(" ");
+  return U(`${r.PIT} ${r.MODEL} ${r.CN} ${r.CN_SAP} ${r.CAT1} ${r.COMPONENT} ${r.ACTION} ${r.CAT2} ${r.MONTH} ${r.SITE} ${r.SECTION} ${pk}`).includes(q);
+ });
 }
 
-// === MAPPING PCR MAJOR (PERSIS GAMBAR 2 & STRUKTUR UNIT + COMPONENT MAJORS) ===
-const MAP_MONTHS=["JAN","FEB","MARET","APRIL","MEI","JUN","JUL","AGUST","SEP","OKT","NOV","DES"];
-const MAP_BINS=["UNDER 10%","10%-25%","26%-50%","51%-60%","61%-70%","71%-80%","81%-90%","91%-100%","100% UP"];
-
-const MAJOR_STRUCTURE = [
-  {
-    component: "ENGINE",
-    units: ["CP", "WT", "LT", "FT", "WST", "GS", "WP", "TL"]
-  },
-  {
-    component: "TRANSMISI",
-    units: ["CP", "WT", "LT", "FT", "WST"]
-  },
-  {
-    component: "DIFFERENTIAL",
-    units: ["CP", "WT", "LT", "FT", "WST"]
-  }
-];
-
-function getUnitPrefixMapping(cn){
- const raw=String(cn||"").toUpperCase().trim();
- if(!raw)return"-";
- const m=raw.match(/^[A-Z]+/);
- return m?m[0]:raw.split(/[\s\-]/)[0];
-}
-
-function getMonthIdxMapping(monthTxt){
- const m=String(monthTxt||"").toUpperCase().trim();
- if(!m)return -1;
- if(m.startsWith("JAN"))return 0;
- if(m.startsWith("FEB"))return 1;
- if(m.startsWith("MAR"))return 2;
- if(m.startsWith("APR"))return 3;
- if(m.startsWith("MEI")||m.startsWith("MAY"))return 4;
- if(m.startsWith("JUN"))return 5;
- if(m.startsWith("JUL"))return 6;
- if(m.startsWith("AGU")||m.startsWith("AUG"))return 7;
- if(m.startsWith("SEP"))return 8;
- if(m.startsWith("OKT")||m.startsWith("OCT"))return 9;
- if(m.startsWith("NOV"))return 10;
- if(m.startsWith("DES")||m.startsWith("DEC"))return 11;
- return -1;
-}
-
-function getLifetimeBinIdxImage2(pct){
- if(pct===null||isNaN(pct))return -1;
- if(pct<10)return 0;       // UNDER 10%
- if(pct<=25)return 1;      // 10%-25%
- if(pct<=50)return 2;      // 26%-50%
- if(pct<=60)return 3;      // 51%-60%
- if(pct<=70)return 4;      // 61%-70%
- if(pct<=80)return 5;      // 71%-80%
- if(pct<=90)return 6;      // 81%-90%
- if(pct<=100)return 7;     // 91%-100%
- return 8;                 // 100% UP
-}
-
+const getUnitPrefixMapping=cn=>{const r=U(cn);return r?(r.match(/^[A-Z]+/)?.[0]||r.split(/[\s\-]/)[0]):"-"};
+const getMonthIdxMapping=t=>{const m=U(t).slice(0,3);return["JAN","FEB","MAR","APR","MEI","JUN","JUL","AGU","SEP","OKT","NOV","DES"].indexOf(m==="MAY"?"MEI":m==="AUG"?"AGU":m==="OCT"?"OKT":m==="DEC"?"DES":m)};
+const getLifetimeBinIdxImage2=p=>(p===null||isNaN(p))?-1:p<10?0:p<=25?1:p<=50?2:p<=60?3:p<=70?4:p<=80?5:p<=90?6:p<=100?7:8;
 function getMappingMatrixData(){
- const filtered = getFilteredPlanning();
-
- const rows = [];
- MAJOR_STRUCTURE.forEach(group => {
-  group.units.forEach(u => {
-   rows.push({
-    unit: u,
-    comp: group.component,
-    months: Array(12).fill(0),
-    bins: Array(9).fill(0)
-   });
-  });
+ const filtered=getFilteredPlanning(),rows=[];
+ MAJOR_STRUCTURE.forEach(g=>g.units.forEach(u=>rows.push({unit:u,comp:g.component,months:Array(12).fill(0),bins:Array(9).fill(0)})));
+ filtered.forEach(r=>{
+  const u=getUnitPrefixMapping(r.CN),c=U(r.COMPONENT),mr=rows.find(x=>x.unit===u&&c.includes(x.comp));
+  if(mr){const mi=getMonthIdxMapping(r.MONTH),bi=getLifetimeBinIdxImage2(getLifetimeNumeric(r));if(mi>=0)mr.months[mi]++;if(bi>=0)mr.bins[bi]++}
  });
-
- filtered.forEach(r => {
-  const cnUnit = getUnitPrefixMapping(r.CN);
-  const rComp = String(r.COMPONENT||"").toUpperCase().trim();
-
-  const matchedRow = rows.find(row => {
-   return row.unit === cnUnit && rComp.includes(row.comp);
-  });
-
-  if(matchedRow){
-   const mIdx = getMonthIdxMapping(r.MONTH);
-   if(mIdx >= 0) matchedRow.months[mIdx]++;
-
-   const bIdx = getLifetimeBinIdxImage2(getLifetimeNumeric(r));
-   if(bIdx >= 0) matchedRow.bins[bIdx]++;
-  }
- });
-
- return { rows, totalSource: filtered.length };
+ return{rows,totalSource:filtered.length};
 }
-
 function renderMapping(){
- const {rows} = getMappingMatrixData();
- document.getElementById("topCount").innerText=`MAPPING PCR MAJOR (${rows.length} BARIS SESUAI GAMBAR 2)`;
- const tbody = document.getElementById("mappingBody");
- if(!rows.length){
-  tbody.innerHTML='<tr><td colspan="24" style="text-align:center">Tidak ada data untuk Mapping PCR Major.</td></tr>';
-  return;
- }
- const sumMonths = Array(12).fill(0);
- const sumBins = Array(9).fill(0);
-
- const bodyHtml = rows.map(g => {
-  const mCells = g.months.map((v, i) => {
-   sumMonths[i] += v;
-   return `<td class="${v > 0 ? "val-hit" : ""}">${v || ""}</td>`;
-  }).join("");
-
-  const bCells = g.bins.map((v, i) => {
-   sumBins[i] += v;
-   let cls = "";
-   if (v > 0) {
-    if (i >= 7) cls = "val-danger";     // 91-100%, 100% UP
-    else if (i >= 5) cls = "val-warn";  // 71-80%, 81-90%
-    else cls = "val-hit";
-   }
-   return `<td class="${cls}">${v || ""}</td>`;
-  }).join("");
-
-  return `<tr>
-   <td class="left"><b>${g.unit}</b></td>
-   <td class="left"><b>${g.comp}</b></td>
-   ${mCells}
-   <td class="gap-col"></td>
-   ${bCells}
-  </tr>`;
- }).join("");
-
- const totalRow = `<tr class="total-row">
-  <td colspan="2" style="text-align:center">TOTAL</td>
-  ${sumMonths.map(v => `<td>${v || 0}</td>`).join("")}
-  <td class="gap-col"></td>
-  ${sumBins.map(v => `<td>${v || 0}</td>`).join("")}
- </tr>`;
-
- tbody.innerHTML = bodyHtml + totalRow;
+ const{rows}=getMappingMatrixData(),tb=$("mappingBody");
+ $("topCount").innerText=`MAPPING PCR MAJOR (${rows.length} BARIS SESUAI GAMBAR 2)`;
+ if(!rows.length){tb.innerHTML='<tr><td colspan="24">Tidak ada data untuk Mapping PCR Major.</td></tr>';return}
+ const sm=Array(12).fill(0),sb=Array(9).fill(0);
+ tb.innerHTML=rows.map(g=>`<tr><td class="left"><b>${g.unit}</b></td><td class="left"><b>${g.comp}</b></td>${g.months.map((v,i)=>(sm[i]+=v,`<td class="${v>0?"val-hit":""}">${v||""}</td>`)).join("")}<td class="gap-col"></td>${g.bins.map((v,i)=>(sb[i]+=v,`<td class="${v>0?(i>=7?"val-danger":i>=5?"val-warn":"val-hit"):""}">${v||""}</td>`)).join("")}</tr>`).join("")+
+ `<tr class="total-row"><td colspan="2">TOTAL</td>${sm.map(v=>`<td>${v||0}</td>`).join("")}<td class="gap-col"></td>${sb.map(v=>`<td>${v||0}</td>`).join("")}</tr>`;
 }
 
 function renderPartPcrSheet(){
- let filtered=getFilteredPlanning(),rowsOut=[];
- filtered.forEach(r=>{let cnSap=r.CN_SAP||getCnSap(r.CN);getPartRowsForItem(r).forEach(p=>rowsOut.push({r,cnSap,p,z:findZMMR01ByPartNumber(p.PART_NO)}))});
- document.getElementById("topCount").innerText=rowsOut.length+" BARIS PART PCR (DIPECAH KE BAWAH)";
- updateTopCounts();
- let tbody=document.getElementById("partPcrBody");
- if(!rowsOut.length){tbody.innerHTML='<tr><td colspan="14" style="text-align:center">Tidak ada data PART PCR. Klik RESET.</td></tr>';return}
- tbody.innerHTML=rowsOut.slice(0,2000).map(({r,cnSap,p,z})=>{
-  let badge=p.SUMBER==="PN PCR"?'<span class="badge-pcr">PN PCR</span>':p.SUMBER==="PN RNI"?'<span class="badge-rni">PN RNI</span>':"-";
-  let pcsNum=parseInt(String(p.PCS||1).replace(/[^0-9]/g,""),10)||1;
-  let giVal=findGIByMB51(p.PART_NO,z.KODE);
-  return `<tr><td>${r.NO}</td><td class="unit-cell"><b>${r.CN}</b><br>${r.MODEL}</td><td><span class="badge-sap">${cnSap}</span></td><td class="left"><b>${r.COMPONENT}</b></td>
-   <td class="pn-cell">${p.PART_NO}</td><td>${badge}</td><td class="pcs-cell">${pcsNum} PCS</td><td><b>${z.KODE||"-"}</b></td><td class="left">${z.NAMA||"-"}</td>
-   <td>${z.MO||"-"}</td><td>${z.PR||"-"}</td><td>${z.PO||"-"}</td><td>${z.GR||"-"}</td><td>${giVal}</td></tr>`;
- }).join("")+(rowsOut.length>2000?`<tr><td colspan="14" style="background:#fff3cd;font-weight:bold">Menampilkan 2.000 dari ${rowsOut.length} baris. Gunakan Filter/Search.</td></tr>`:"");
+ const out=[];getFilteredPlanning().forEach(r=>{const s=r.CN_SAP||getCnSap(r.CN);getPartRowsForItem(r).forEach(p=>out.push({r,cnSap:s,p,z:findZMMR01ByPartNumber(p.PART_NO)}))});
+ $("topCount").innerText=`${out.length} BARIS PART PCR (DIPECAH KE BAWAH)`;updateTopCounts();
+ const tb=$("partPcrBody");if(!out.length){tb.innerHTML='<tr><td colspan="14">Tidak ada data PART PCR. Klik RESET.</td></tr>';return}
+ tb.innerHTML=out.slice(0,2000).map(({r,cnSap,p,z})=>{
+  const bg=p.SUMBER==="PN PCR"?'<span class="badge-pcr">PN PCR</span>':p.SUMBER==="PN RNI"?'<span class="badge-rni">PN RNI</span>':"-";
+  return `<tr><td>${r.NO}</td><td class="unit-cell"><b>${r.CN}</b><br>${r.MODEL}</td><td><span class="badge-sap">${cnSap}</span></td><td class="left"><b>${r.COMPONENT}</b></td><td class="pn-cell">${p.PART_NO}</td><td>${bg}</td><td class="pcs-cell">${parseInt(String(p.PCS||1).replace(/[^0-9]/g,""),10)||1} PCS</td><td><b>${z.KODE||"-"}</b></td><td class="left">${z.NAMA||"-"}</td><td>${z.MO||"-"}</td><td>${z.PR||"-"}</td><td>${z.PO||"-"}</td><td>${z.GR||"-"}</td><td>${findGIByMB51(p.PART_NO,z.KODE)}</td></tr>`;
+ }).join("")+(out.length>2000?`<tr><td colspan="14" style="background:#fff3cd;font-weight:bold">Menampilkan 2.000 dari ${out.length} baris. Gunakan Filter/Search.</td></tr>`:"");
 }
 
-// === LOAD & TAMPIL KHUSUS PLAN SERVICE (LAZY LOAD - DEV >= -50, TANPA GANTI RACOR) ===
 async function loadService(){
- if(serviceLoaded)return true;
- document.getElementById("serviceBody").innerHTML='<tr><td colspan="12" style="text-align:center">Memuat Plan Service...</td></tr>';
+ if(serviceLoaded)return true;$("serviceBody").innerHTML='<tr><td colspan="12">Memuat Plan Service...</td></tr>';
  try{
-  const res=await fetch(SERVICE_CSV);
-  if(!res.ok){serviceDebug="HTTP "+res.status;return false}
-  const txt=await res.text();
-  const rows=parseCSV(txt);
-  SERVICE_ROWS=[];
-  for(let i=2;i<rows.length;i++){
-   const r=rows[i];
-   if(!r||(!r[0]&&!r[1]))continue;
-   const typePs=String(r[9]||"").toUpperCase().trim();
-   if(typePs.includes("GANTI RACOR"))continue;
-   const devRaw=String(r[10]??"").replace(/,/g,".").replace(/[^0-9.-]/g,"");
-   const devNum=parseFloat(devRaw);
-   if(isNaN(devNum))continue;
-   if(devNum>=-50){
-    SERVICE_ROWS.push({
-     CN:r[0]||"",MODEL:r[1]||"",EWH:r[2]||"",DATE:r[3]||"",
-     INTV:r[4]||"",HM:r[5]||"",SMU:r[6]||"",NEXT_DATE:r[7]||"",
-     NEXT_SMU:r[8]||"",TYPE_PS:r[9]||"",DEV:devNum,DEV_TXT:r[10]||""
-    });
-   }
-  }
-  SERVICE_ROWS.sort((a,b)=>b.DEV-a.DEV);
-  serviceLoaded=true;
-  document.getElementById("cService").innerText=SERVICE_ROWS.length;
-  return true;
- }catch(e){
-  serviceDebug=e.message;
-  return false;
- }
+  const res=await fetch(SERVICE_CSV);if(!res.ok){serviceDebug="HTTP "+res.status;return false}
+  const rows=parseCSV(await res.text());SERVICE_ROWS=[];
+  for(let i=2;i<rows.length;i++){const r=rows[i];if(!r||(!r[0]&&!r[1])||U(r[9]).includes("GANTI RACOR"))continue;const d=parseFloat(String(r[10]??"").replace(/,/g,".").replace(/[^0-9.-]/g,""));if(!isNaN(d)&&d>=-50)SERVICE_ROWS.push({CN:r[0]||"",MODEL:r[1]||"",EWH:r[2]||"",DATE:r[3]||"",INTV:r[4]||"",HM:r[5]||"",SMU:r[6]||"",NEXT_DATE:r[7]||"",NEXT_SMU:r[8]||"",TYPE_PS:r[9]||"",DEV:d,DEV_TXT:r[10]||""})}
+  SERVICE_ROWS.sort((a,b)=>b.DEV-a.DEV);serviceLoaded=true;$("cService").innerText=SERVICE_ROWS.length;return true;
+ }catch(e){serviceDebug=e.message;return false}
 }
 function renderService(){
- const q=document.getElementById("fSearch").value.toUpperCase().trim();
- const fm=document.getElementById("fModel").value.toUpperCase().trim();
- const data=SERVICE_ROWS.filter(r=>{
-  const mOk=fm==="ALL"||r.MODEL.toUpperCase().trim()===fm;
-  const qOk=!q||(r.CN+" "+r.MODEL+" "+r.TYPE_PS+" "+r.DEV_TXT).toUpperCase().includes(q);
-  return mOk&&qOk;
- });
- document.getElementById("topCount").innerText=data.length+" UNIT PLAN SERVICE (DEV >= -50, TANPA GANTI RACOR)";
- const tbody=document.getElementById("serviceBody");
- if(!data.length){
-  tbody.innerHTML='<tr><td colspan="12" style="text-align:center">Tidak ada data Plan Service dengan DEV >= -50.</td></tr>';
-  return;
- }
- tbody.innerHTML=data.map((r,i)=>{
-  const rawIdx=SERVICE_ROWS.indexOf(r);
-  const bg=r.DEV>=100?"background:#ff0000;color:#fff;font-weight:bold"
-          :r.DEV>=0?"background:#ffe600;color:#000;font-weight:bold"
-          :"background:#c6efce;color:#000;font-weight:bold";
-  return `<tr>
-   <td>${i+1}</td>
-   <td class="clickable" onclick="openServiceDetail(${rawIdx})"><b>${r.CN}</b> 🔍</td>
-   <td>${r.MODEL}</td><td>${r.EWH}</td>
-   <td>${r.DATE}</td><td>${r.INTV}</td><td>${r.HM}</td><td>${r.SMU}</td>
-   <td>${r.NEXT_DATE}</td><td>${r.NEXT_SMU}</td><td><b>${r.TYPE_PS}</b></td>
-   <td style="${bg}">${r.DEV_TXT}</td>
-  </tr>`;
- }).join("");
+ const q=U($("fSearch").value),fm=U($("fModel").value);
+ const data=SERVICE_ROWS.filter(r=>(fm==="ALL"||U(r.MODEL)===fm)&&(!q||U(`${r.CN} ${r.MODEL} ${r.TYPE_PS} ${r.DEV_TXT}`).includes(q)));
+ $("topCount").innerText=`${data.length} UNIT PLAN SERVICE (DEV >= -50, TANPA GANTI RACOR)`;
+ $("serviceBody").innerHTML=data.length?data.map((r,i)=>{const bg=r.DEV>=100?"background:#ff0000;color:#fff;font-weight:bold":r.DEV>=0?"background:#ffe600;color:#000;font-weight:bold":"background:#c6efce;color:#000;font-weight:bold";return `<tr><td>${i+1}</td><td class="clickable" onclick="openServiceDetail(${SERVICE_ROWS.indexOf(r)})"><b>${r.CN}</b> 🔍</td><td>${r.MODEL}</td><td>${r.EWH}</td><td>${r.DATE}</td><td>${r.INTV}</td><td>${r.HM}</td><td>${r.SMU}</td><td>${r.NEXT_DATE}</td><td>${r.NEXT_SMU}</td><td><b>${r.TYPE_PS}</b></td><td style="${bg}">${r.DEV_TXT}</td></tr>`}).join(""):'<tr><td colspan="12">Tidak ada data Plan Service dengan DEV >= -50.</td></tr>';
 }
-async function showService(){
- mode="SERVICE";filterPartPcrOnly=false;filterLife80Only=false;
- setActive("boxService");showWraps("SERVICE");
- if(await loadService())renderService();
- else document.getElementById("serviceBody").innerHTML='<tr><td colspan="12" style="text-align:center">Tab SERVICE belum kebaca ('+serviceDebug+').</td></tr>';
-}
+async function showService(){mode="SERVICE";filterPartPcrOnly=filterLife80Only=false;setActive("boxService");showWraps("SERVICE");if(await loadService())renderService();else $("serviceBody").innerHTML=`<tr><td colspan="12">Tab SERVICE belum kebaca (${serviceDebug}).</td></tr>`}
+async function loadAplService(){if(aplLoaded)return true;try{const res=await fetch(APL_SERVICE_CSV);if(!res.ok)return false;APL_ROWS=parseCSV(await res.text()).slice(1).filter(r=>r&&r.join("").trim());return aplLoaded=true}catch(e){return false}}
+async function loadWeekly(){if(weeklyLoaded)return true;try{const res=await fetch(WEEKLY_CSV);if(!res.ok)return false;WEEKLY_ROWS=parseCSV(await res.text()).slice(1).filter(r=>r&&r.join("").trim());return weeklyLoaded=true}catch(e){return false}}
+const detectPsKeyAndCol=t=>{const x=U(t).replace(/\s+/g," ");return/PS4\s*\(G\)/.test(x)?{key:"PS4 (G)",col:17}:/PS\s*4/.test(x)?{key:"PS4",col:16}:/PS\s*3/.test(x)?{key:"PS3",col:15}:/PS\s*2/.test(x)?{key:"PS2",col:14}:{key:"PS1",col:13}};
+const parseQtyNum=v=>parseFloat(String(v??"").replace(/,/g,".").replace(/[^0-9.-]/g,""))||0;
+const isModelMatch=(a,b)=>a&&b&&(U(a)===U(b)||normPartKey(a)===normPartKey(b));
 
-async function loadAplService(){
- if(aplLoaded)return true;
- try{
-  const res=await fetch(APL_SERVICE_CSV);
-  if(!res.ok)return false;
-  const rows=parseCSV(await res.text());
-  APL_ROWS=rows.slice(1).filter(r=>r&&r.join("").trim());
-  aplLoaded=true;return true;
- }catch(e){return false}
-}
-async function loadWeekly(){
- if(weeklyLoaded)return true;
- try{
-  const res=await fetch(WEEKLY_CSV);
-  if(!res.ok)return false;
-  const rows=parseCSV(await res.text());
-  WEEKLY_ROWS=rows.slice(1).filter(r=>r&&r.join("").trim());
-  weeklyLoaded=true;return true;
- }catch(e){return false}
-}
-function detectPsKeyAndCol(typePs){
- const t=String(typePs||"").toUpperCase().replace(/\s+/g," ").trim();
- if(t.includes("PS4 (G)")||t.includes("PS4(G)")||t.includes("PS 4 (G)"))return{key:"PS4 (G)",col:17};
- if(t.includes("PS4")||t.includes("PS 4"))return{key:"PS4",col:16};
- if(t.includes("PS3")||t.includes("PS 3"))return{key:"PS3",col:15};
- if(t.includes("PS2")||t.includes("PS 2"))return{key:"PS2",col:14};
- return{key:"PS1",col:13};
-}
-function parseQtyNum(v){
- const n=parseFloat(String(v??"").replace(/,/g,".").replace(/[^0-9.-]/g,""));
- return isNaN(n)?0:n;
-}
-function isModelMatch(colVal,targetModel){
- const a=String(colVal||"").toUpperCase().trim();
- const b=String(targetModel||"").toUpperCase().trim();
- if(!a||!b)return false;
- if(a===b)return true;
- const aClean=a.replace(/[^A-Z0-9]/g,""),bClean=b.replace(/[^A-Z0-9]/g,"");
- return aClean===bClean;
-}
 async function openServiceDetail(idx){
- const s=SERVICE_ROWS[idx];
- if(!s)return;
-
- const psInfo=detectPsKeyAndCol(s.TYPE_PS);
- const mInfo=MASTER_MAP[String(s.CN||"").toUpperCase().trim()]||{};
- const pitTxt=mInfo.PIT_MASTER||"-";
-
- document.getElementById("partTitle").innerText=
-  `PERMINTAAN BARANG, UNIT ${s.CN}, MODEL ${s.MODEL} (APL: ${s.MODEL}), ${psInfo.key}, DEV ${s.DEV_TXT}`;
- document.getElementById("partSub").innerText=
-  `DATE ${s.DATE} | EWH ${s.EWH} | INTV ${s.INTV} | HM NOW ${s.HM} | SMU ${s.SMU} | NEXT DATE ${s.NEXT_DATE} | NEXT SMU ${s.NEXT_SMU} | PIT ${pitTxt}`;
-
- const modalTable=document.querySelector("#partModal table");
- if(modalTable){
-  modalTable.querySelector("thead").innerHTML=`<tr>
-   <th>NO UNIT</th><th>KODE MATERIAL</th><th>NAMA PART</th><th>PART NO.</th><th>QTY (${psInfo.key})</th><th>UOM</th><th>STATUS STOCK</th>
-  </tr>`;
- }
-
- const body=document.getElementById("partBody");
- body.innerHTML='<tr><td colspan="7" style="text-align:center">Memuat APL Service, Backlog, Inspeksi & PAP...</td></tr>';
- document.getElementById("partTotal").innerText="";
- document.getElementById("partModal").style.display="block";
-
+ const s=SERVICE_ROWS[idx];if(!s)return;
+ const ps=detectPsKeyAndCol(s.TYPE_PS),pit=(MASTER_MAP[U(s.CN)]||{}).PIT_MASTER||"-";
+ $("partTitle").innerText=`PERMINTAAN BARANG, UNIT ${s.CN}, MODEL ${s.MODEL} (APL: ${s.MODEL}), ${ps.key}, DEV ${s.DEV_TXT}`;
+ $("partSub").innerText=`DATE ${s.DATE} | EWH ${s.EWH} | INTV ${s.INTV} | HM NOW ${s.HM} | SMU ${s.SMU} | NEXT DATE ${s.NEXT_DATE} | NEXT SMU ${s.NEXT_SMU} | PIT ${pit}`;
+ document.querySelector("#partModal table thead").innerHTML=`<tr><th>NO UNIT</th><th>KODE MATERIAL</th><th>NAMA PART</th><th>PART NO.</th><th>QTY (${ps.key})</th><th>UOM</th><th>STATUS STOCK</th></tr>`;
+ $("partBody").innerHTML='<tr><td colspan="7">Memuat APL Service, Backlog, Inspeksi & PAP...</td></tr>';$("partTotal").innerText="";$("partModal").style.display="block";
  await Promise.all([loadAplService(),loadWeekly(),loadPAP()]);
-
- const cnKey=String(s.CN||"").toUpperCase().trim();
-
- const aplMatch=APL_ROWS.filter(r=>{
-  if(!isModelMatch(r[2],s.MODEL))return false;
-  return parseQtyNum(r[psInfo.col])>0;
+ const cnKey=U(s.CN),apl=APL_ROWS.filter(r=>isModelMatch(r[2],s.MODEL)&&parseQtyNum(r[ps.col])>0);
+ let ready=0,noSt=0,totQ=0;
+ const aplHtml=apl.map(r=>{const qty=parseQtyNum(r[ps.col]),ok=!U(r[12]).includes("NO STOCK");ok?ready++:noSt++;totQ+=qty;return `<tr><td><b>${s.CN}</b></td><td><b>${(r[9]||"-").trim()}</b></td><td class="left">${(r[4]||"-").trim()}</td><td class="pn-cell">${(r[6]||"-").trim()}</td><td><b>${qty}</b></td><td>${(r[18]||"PCS").trim()}</td><td><span class="${ok?"badge-ready":"badge-nostock"}">${ok?"✓ READY":"✕ NO STOCK"}</span></td></tr>`}).join("");
+ const bSeen=new Set(),bList=[],iSet=new Set(),pSeen=new Set(),pList=[];
+ WEEKLY_ROWS.filter(r=>r.join(" ").toUpperCase().includes(cnKey)).forEach(r=>{
+  const[noMo,nama,det,kode,uom]=[17,18,19,20,21].map(i=>(r[i]||"").trim());
+  if(noMo||nama||det||kode||uom){const k=`${noMo}|${nama}|${det}|${kode}|${uom}`;if(!bSeen.has(k)){bSeen.add(k);bList.push({noMo,nama,det,kode,uom})}}
+  String(r[23]||"").replace(/\s{2,}/g,"\n").split(/\r?\n|\s*\|\s*|\s*;\s*|\s*•\s*/).map(x=>x.replace(/^\s*[-•*]+\s*/,"").trim()).filter(Boolean).forEach(x=>iSet.add(x));
+  const fu=(r[25]||"").trim(),rat=(r[26]||"").trim();if(fu||rat){const k=`${fu||"-"}||${rat||"-"}`;if(!pSeen.has(k)){pSeen.add(k);pList.push({fu:fu||"-",rat:rat||"-"})}}
  });
-
- let readyCnt=0,noStockCnt=0,totalQty=0;
- const aplRowsHtml=aplMatch.map(r=>{
-  const kode=(r[9]||"-").trim();
-  const nama=(r[4]||"-").trim();
-  const pn=(r[6]||"-").trim();
-  const qty=parseQtyNum(r[psInfo.col]);
-  const uom=(r[18]||"PCS").trim();
-  const stRaw=String(r[12]||"").toUpperCase().trim();
-  const isReady=!stRaw.includes("NO STOCK");
-  if(isReady)readyCnt++;else noStockCnt++;
-  totalQty+=qty;
-  const badge=isReady
-   ?`<span class="badge-ready">✓ READY</span>`
-   :`<span class="badge-nostock">✕ NO STOCK</span>`;
-  return `<tr>
-   <td><b>${s.CN}</b></td>
-   <td><b>${kode}</b></td>
-   <td class="left">${nama}</td>
-   <td class="pn-cell">${pn}</td>
-   <td><b>${qty}</b></td>
-   <td>${uom}</td>
-   <td>${badge}</td>
-  </tr>`;
- }).join("");
-
- const totalRow=`<tr style="background:#e6f7ea;font-weight:bold">
-  <td colspan="4" style="text-align:center">TOTAL PERMINTAAN ${psInfo.key}</td>
-  <td>${totalQty}</td>
-  <td></td>
-  <td></td>
- </tr>`;
-
- const wkMatch=WEEKLY_ROWS.filter(r=>r.join(" ").toUpperCase().includes(cnKey));
- const backlogSeen=new Set();
- const backlogList=[];
- const inspeksiSet=new Set();
- const papSeen=new Set();
- const papList=[];
-
- const splitBullets=txt=>String(txt||"")
-  .replace(/\s{2,}/g,"\n")
-  .split(/\r?\n|\s*\|\s*|\s*;\s*|\s*•\s*/)
-  .map(x=>x.replace(/^\s*[-•*]+\s*/,"").trim())
-  .filter(Boolean);
-
- wkMatch.forEach(r=>{
-  const noMo=(r[17]||"").trim();
-  const nama=(r[18]||"").trim();
-  const det=(r[19]||"").trim();
-  const kode=(r[20]||"").trim();
-  const uom=(r[21]||"").trim();
-  if(noMo||nama||det||kode||uom){
-   const bKey=`${noMo}|${nama}|${det}|${kode}|${uom}`;
-   if(!backlogSeen.has(bKey)){
-    backlogSeen.add(bKey);
-    backlogList.push({noMo,nama,det,kode,uom});
-   }
-  }
-  splitBullets(r[23]).forEach(item=>inspeksiSet.add(item));
-  const fu=(r[25]||"").trim();
-  const rat=(r[26]||"").trim();
-  if(fu||rat){
-   const pKey=`${fu||"-"}||${rat||"-"}`;
-   if(!papSeen.has(pKey)){
-    papSeen.add(pKey);
-    papList.push({fu:fu||"-",rat:rat||"-"});
-   }
-  }
- });
-
- const backlogRowsHtml=backlogList.map(b=>`<tr>
-  <td>${b.noMo||"-"}</td>
-  <td class="left">${b.nama||"-"}</td>
-  <td class="left" colspan="2">${b.det||"-"}</td>
-  <td>${b.kode||"-"}</td>
-  <td colspan="2">${b.uom||"-"}</td>
- </tr>`).join("");
-
- const inspeksiItems=[...inspeksiSet];
- const inspeksiRowsHtml=inspeksiItems.length
-  ?inspeksiItems.map(it=>`<tr><td colspan="7" class="left" style="padding:7px 10px">• ${it}</td></tr>`).join("")
-  :`<tr><td colspan="7" style="text-align:center">Tidak ada temuan inspeksi untuk unit ${s.CN}.</td></tr>`;
-
- const backlogBlock=`<tr>
-  <td colspan="7" style="background:#fffde7;border:2px solid #ffcc00;text-align:left;padding:8px;line-height:1.45">
-   <b>catatan - HYSTORICAL / Plan Weekly GID 1253614098 | NO UNIT ${s.CN}</b><br>
-   <b>backlog - R-V | R=NO MO, S=NAMA BARANG, T=DETAIL, U=KODE MATERIAL, V=UOM</b>
-  </td>
- </tr>
- <tr style="background:#0a4a7a;color:#fff;font-weight:bold">
-  <th>NO MO (R)</th><th>NAMA BARANG (S)</th><th colspan="2">DETAIL (T)</th><th>KODE MATERIAL (U)</th><th colspan="2">UOM (V)</th>
- </tr>`+
- (backlogRowsHtml||`<tr><td colspan="7" style="text-align:center">Tidak ada data Backlog untuk unit ${s.CN}.</td></tr>`)+
- `<tr><td colspan="7" class="left" style="font-weight:bold;background:#fff;padding:7px 8px">inspeksi - X / LAST INSPEKSI</td></tr>
-  <tr style="background:#0a4a7a;color:#fff;font-weight:bold"><th colspan="7">X - LAST INSPEKSI</th></tr>`+
- inspeksiRowsHtml+
+ const iArr=[...iSet];
+ $("partBody").innerHTML=(aplHtml?aplHtml+`<tr style="background:#e6f7ea;font-weight:bold"><td colspan="4">TOTAL PERMINTAAN ${ps.key}</td><td>${totQ}</td><td></td><td></td></tr>`:`<tr><td colspan="7">Tidak ada part <b>${ps.key}</b> untuk model <b>${s.MODEL}</b>.</td></tr>`)+
+ `<tr><td colspan="7" style="background:#fffde7;border:2px solid #ffcc00;text-align:left;padding:8px;line-height:1.45"><b>catatan - HYSTORICAL / Plan Weekly GID 1253614098 | NO UNIT ${s.CN}</b><br><b>backlog - R-V | R=NO MO, S=NAMA BARANG, T=DETAIL, U=KODE MATERIAL, V=UOM</b></td></tr><tr style="background:#0a4a7a;color:#fff;font-weight:bold"><th>NO MO (R)</th><th>NAMA BARANG (S)</th><th colspan="2">DETAIL (T)</th><th>KODE MATERIAL (U)</th><th colspan="2">UOM (V)</th></tr>`+
+ (bList.length?bList.map(b=>`<tr><td>${b.noMo||"-"}</td><td class="left">${b.nama||"-"}</td><td class="left" colspan="2">${b.det||"-"}</td><td>${b.kode||"-"}</td><td colspan="2">${b.uom||"-"}</td></tr>`).join(""):`<tr><td colspan="7">Tidak ada data Backlog untuk unit ${s.CN}.</td></tr>`)+
+ `<tr><td colspan="7" class="left" style="font-weight:bold;background:#fff;padding:7px 8px">inspeksi - X / LAST INSPEKSI</td></tr><tr style="background:#0a4a7a;color:#fff;font-weight:bold"><th colspan="7">X - LAST INSPEKSI</th></tr>`+
+ (iArr.length?iArr.map(x=>`<tr><td colspan="7" class="left" style="padding:7px 10px">• ${x}</td></tr>`).join(""):`<tr><td colspan="7">Tidak ada temuan inspeksi untuk unit ${s.CN}.</td></tr>`)+
  `<tr><td colspan="7" class="left" style="font-weight:bold;background:#fff;padding:7px 8px">temuan pap - Follow Up + Component</td></tr>`;
-
- body.innerHTML=
-  (aplRowsHtml?aplRowsHtml+totalRow:`<tr><td colspan="7" style="text-align:center">Tidak ada part <b>${psInfo.key}</b> untuk model <b>${s.MODEL}</b>.</td></tr>`)+
-  backlogBlock;
-
- document.getElementById("partSub").innerText+=
-  ` | ${aplMatch.length} ITEM | TOTAL ${totalQty} | ✓ READY: ${readyCnt} | ✕ NO STOCK: ${noStockCnt}`;
- document.getElementById("partTotal").innerText=
-  `TOTAL ${psInfo.key}: ${aplMatch.length} ITEM (${totalQty} QTY) | BACKLOG: ${backlogList.length} BARIS | INSPEKSI: ${inspeksiItems.length} | PAP: ${papList.length}`;
-
- const papEl=document.getElementById("papContent");
- if(papEl){
-  if(papList.length){
-   papEl.innerHTML=`<table class="pap-table"><thead><tr><th>FOLLOW UP</th><th>COMPONENT</th></tr></thead><tbody>`+
-    papList.map(p=>`<tr>
-      <td class="left" style="white-space:pre-line">${p.fu}</td>
-      <td class="left" style="white-space:pre-line">${p.rat}</td>
-    </tr>`).join("")+
-    `</tbody></table>`;
-  }else{
-   tampilPAP({CN:s.CN,MODEL:s.MODEL,COMPONENT:""});
-  }
- }
+ $("partSub").innerText+=` | ${apl.length} ITEM | TOTAL ${totQ} | ✓ READY: ${ready} | ✕ NO STOCK: ${noSt}`;
+ $("partTotal").innerText=`TOTAL ${ps.key}: ${apl.length} ITEM (${totQ} QTY) | BACKLOG: ${bList.length} BARIS | INSPEKSI: ${iArr.length} | PAP: ${pList.length}`;
+ if(pList.length)$("papContent").innerHTML=`<table class="pap-table"><thead><tr><th>FOLLOW UP</th><th>COMPONENT</th></tr></thead><tbody>`+pList.map(p=>`<tr><td class="left" style="white-space:pre-line">${p.fu}</td><td class="left" style="white-space:pre-line">${p.rat}</td></tr>`).join("")+`</tbody></table>`;
+ else tampilPAP({CN:s.CN,MODEL:s.MODEL,COMPONENT:""});
 }
 
 async function loadPAP(){
  if(papLoaded)return true;
  try{
-  const res=await fetch(PAP_CSV);
-  if(!res.ok){papDebug="HTTP "+res.status;return false}
-  const txt=await res.text();
-  const rows=parseCSV(txt);
-  let h=-1;
-  for(let i=0;i<Math.min(rows.length,20);i++){
-   let g=rows[i].join(" ").toUpperCase().replace(/\s+/g," ");
-   if(g.includes("COMPONENT")&&(g.includes("CN UNIT")||g.includes("DIAGNOGSIS")||g.includes("DIAGNOSIS"))){h=i;break}
-  }
-  if(h<0)h=2;
-  PAP_HEAD=rows[h].map(x=>String(x||"").trim());
-  PAP_ROWS=rows.slice(h+1).filter(r=>r&&(r[5]||r[7]||r[13]));
-  papLoaded=true;papDebug="";return true;
+  const res=await fetch(PAP_CSV);if(!res.ok){papDebug="HTTP "+res.status;return false}
+  const rows=parseCSV(await res.text());let h=-1;
+  for(let i=0;i<Math.min(rows.length,20);i++){const g=rows[i].join(" ").toUpperCase().replace(/\s+/g," ");if(g.includes("COMPONENT")&&(g.includes("CN UNIT")||g.includes("DIAGNOGSIS")||g.includes("DIAGNOSIS"))){h=i;break}}
+  if(h<0)h=2;PAP_HEAD=rows[h].map(x=>String(x||"").trim());PAP_ROWS=rows.slice(h+1).filter(r=>r&&(r[5]||r[7]||r[13]));papLoaded=true;papDebug="";return true;
  }catch(e){papDebug=e.message;return false}
 }
 function cariLifetimeHist(cn,comp){
  if(!histLoaded||!HIST_ROWS.length)return{ongoing:"-",pct:"-"};
- let idxCn=kolomHist("C/N"),idxComp=kolomHist("COMPONENT");
- let idxOn=kolomHist("LIFETIME ON GOING","LIFETIME");
- let idxPct=kolomHist("%LIFETIME","% LIFETIME");
- let cnKey=String(cn||"").toUpperCase().trim(),compKey=String(comp||"").toUpperCase().trim();
- let row=HIST_ROWS.find(r=>String(idxCn>=0?r[idxCn]:"").toUpperCase().trim()===cnKey&&String(idxComp>=0?r[idxComp]:"").toUpperCase().trim()===compKey);
- if(!row)return{ongoing:"-",pct:"-"};
- return{
-  ongoing:(idxOn>=0&&row[idxOn])?row[idxOn]:(row[21]||"-"),
-  pct:(idxPct>=0&&row[idxPct])?row[idxPct]:(row[22]||"-")
- };
+ const iC=kolomHist("C/N"),iM=kolomHist("COMPONENT"),iO=kolomHist("LIFETIME ON GOING","LIFETIME"),iP=kolomHist("%LIFETIME","% LIFETIME"),ck=U(cn),mk=U(comp);
+ const r=HIST_ROWS.find(x=>U(iC>=0?x[iC]:"")===ck&&U(iM>=0?x[iM]:"")===mk);
+ return r?{ongoing:(iO>=0&&r[iO])||r[21]||"-",pct:(iP>=0&&r[iP])||r[22]||"-"}:{ongoing:"-",pct:"-"};
 }
 function tampilPAP(meta){
- let el=document.getElementById("papContent");if(!el)return;
- if(!papLoaded){el.innerHTML="Sheet PAP ABC belum kebaca ("+(papDebug||"cek publish")+").";return}
- const iNo=4, iSap=5, iModel=6, iCn=7, iSec=8, iPit=9, iDateS=10, iDateR=11, iAging=12, iComp=13, iS3=14, iS2=15, iLast=16, iOil=17, iDiag=18;
- let cn=String(meta.CN||"").toUpperCase().trim(),cnSap=String(getCnSap(meta.CN)||"").toUpperCase().trim(),comp=String(meta.COMPONENT||"").toUpperCase().trim();
- let ltOnGoing=meta.LIFETIME_ONGOING, pctLifetime=meta.PCT_LIFETIME;
- if(!ltOnGoing||!pctLifetime||ltOnGoing==="-"||pctLifetime==="-"){
-  let found=cariLifetimeHist(meta.CN,meta.COMPONENT);
-  if(!ltOnGoing||ltOnGoing==="-")ltOnGoing=found.ongoing;
-  if(!pctLifetime||pctLifetime==="-")pctLifetime=found.pct;
- }
- let cocok=PAP_ROWS.filter(r=>{
-  let vCn=String(r[iCn]||"").toUpperCase().trim(),vSap=String(r[iSap]||"").toUpperCase().trim();
-  let unitOk=(vCn&&vCn!=="#N/A"&&vCn===cn)||(vSap&&cnSap!=="-"&&vSap===cnSap);
-  let cPap=String(r[iComp]||"").toUpperCase().trim();
-  return unitOk&&(!comp||(cPap&&(cPap.includes(comp)||comp.includes(cPap))));
- });
- if(!cocok.length){el.innerHTML="<b>"+meta.CN+(comp?" | "+meta.COMPONENT:"")+"</b><br>PAP tidak ditemukan untuk unit ini.";return}
- const g=(r,i)=>(r[i]!==undefined&&r[i]!=="")?r[i]:"-";
- const warna=v=>{v=String(v||"").trim().toUpperCase();if(v==="A")return "background:#00b050;color:#fff;font-weight:bold";if(v==="B")return "background:#ffe600;color:#000;font-weight:bold";if(v==="C")return "background:#ff0000;color:#fff;font-weight:bold";return ""};
- el.innerHTML="<div style='font-weight:bold;margin-bottom:6px'>"+meta.CN+(comp?" | "+meta.COMPONENT:"")+" | "+cocok.length+" baris PAP</div>"+
-  "<table class='pap-table'><thead><tr><th>No</th><th>CN Unit by SAP</th><th>Model</th><th>CN Unit</th><th>SECTION</th><th>PIT</th><th>Date Sample</th><th>Date Reported</th><th>Aging</th><th>Component</th><th>LIFETIME ON GOING</th><th>%LIFETIME</th><th>Sample nomor 3 terakhir</th><th>Sample nomor 2 terakhir</th><th>Last Sample PAP Sample terupdate</th><th>Cange Oil</th><th>Diagnogsis</th></tr></thead><tbody>"+
-  cocok.map(r=>"<tr><td>"+g(r,iNo)+"</td><td>"+g(r,iSap)+"</td><td>"+g(r,iModel)+"</td><td><b>"+g(r,iCn)+"</b></td><td>"+g(r,iSec)+"</td><td>"+g(r,iPit)+"</td><td>"+g(r,iDateS)+"</td><td>"+g(r,iDateR)+"</td><td>"+g(r,iAging)+"</td><td class='left'><b>"+g(r,iComp)+"</b></td><td style='text-align:center'><b>"+(ltOnGoing||"-")+"</b></td><td style='text-align:center'><b>"+(pctLifetime||"-")+"</b></td><td style='"+warna(g(r,iS3))+"'>"+g(r,iS3)+"</td><td style='"+warna(g(r,iS2))+"'>"+g(r,iS2)+"</td><td style='"+warna(g(r,iLast))+"'>"+g(r,iLast)+"</td><td>"+g(r,iOil)+"</td><td class='diag'>"+g(r,iDiag)+"</td></tr>").join("")+"</tbody></table>";
+ const el=$("papContent");if(!el)return;if(!papLoaded){el.innerHTML=`Sheet PAP ABC belum kebaca (${papDebug||"cek publish"}).`;return}
+ const cn=U(meta.CN),sap=U(getCnSap(meta.CN)),comp=U(meta.COMPONENT);
+ let ltO=meta.LIFETIME_ONGOING,ltP=meta.PCT_LIFETIME;if(!ltO||!ltP||ltO==="-"||ltP==="-"){const f=cariLifetimeHist(meta.CN,meta.COMPONENT);if(!ltO||ltO==="-")ltO=f.ongoing;if(!ltP||ltP==="-")ltP=f.pct}
+ const cocok=PAP_ROWS.filter(r=>{const vc=U(r[7]),vs=U(r[5]),cp=U(r[13]);return((vc&&vc!=="#N/A"&&vc===cn)||(vs&&sap!=="-"&&vs===sap))&&(!comp||(cp&&(cp.includes(comp)||comp.includes(cp))))});
+ if(!cocok.length){el.innerHTML=`<b>${meta.CN}${comp?" | "+meta.COMPONENT:""}</b><br>PAP tidak ditemukan untuk unit ini.`;return}
+ const g=(r,i)=>(r[i]!==undefined&&r[i]!=="")?r[i]:"-",w=v=>{v=U(v);return v==="A"?"background:#00b050;color:#fff;font-weight:bold":v==="B"?"background:#ffe600;color:#000;font-weight:bold":v==="C"?"background:#ff0000;color:#fff;font-weight:bold":""};
+ el.innerHTML=`<div style='font-weight:bold;margin-bottom:6px'>${meta.CN}${comp?" | "+meta.COMPONENT:""} | ${cocok.length} baris PAP</div><table class='pap-table'><thead><tr><th>No</th><th>CN Unit by SAP</th><th>Model</th><th>CN Unit</th><th>SECTION</th><th>PIT</th><th>Date Sample</th><th>Date Reported</th><th>Aging</th><th>Component</th><th>LIFETIME ON GOING</th><th>%LIFETIME</th><th>Sample nomor 3 terakhir</th><th>Sample nomor 2 terakhir</th><th>Last Sample PAP Sample terupdate</th><th>Cange Oil</th><th>Diagnogsis</th></tr></thead><tbody>`+
+ cocok.map(r=>`<tr><td>${g(r,4)}</td><td>${g(r,5)}</td><td>${g(r,6)}</td><td><b>${g(r,7)}</b></td><td>${g(r,8)}</td><td>${g(r,9)}</td><td>${g(r,10)}</td><td>${g(r,11)}</td><td>${g(r,12)}</td><td class='left'><b>${g(r,13)}</b></td><td><b>${ltO||"-"}</b></td><td><b>${ltP||"-"}</b></td><td style='${w(g(r,14))}'>${g(r,14)}</td><td style='${w(g(r,15))}'>${g(r,15)}</td><td style='${w(g(r,16))}'>${g(r,16)}</td><td>${g(r,17)}</td><td class='diag'>${g(r,18)}</td></tr>`).join("")+"</tbody></table>";
 }
-
 function renderPartModalContent(meta){
- const modalTable=document.querySelector("#partModal table");
- if(modalTable)modalTable.querySelector("thead").innerHTML=DEFAULT_MODAL_THEAD;
- const cnSap=getCnSap(meta.CN);
- document.getElementById("partTitle").innerText="DETAIL PART - "+meta.COMPONENT+" | UNIT "+meta.CN+" (CN SAP: "+cnSap+") ("+meta.MODEL+")";
- document.getElementById("partSub").innerText="COMPONENT: "+meta.COMPONENT+" | UNIT: "+meta.CN+" | CN SAP: "+cnSap+" | MODEL: "+meta.MODEL+" | PIT: "+meta.PIT+" | SECTION: "+meta.SECTION+" | MONTH: "+meta.MONTH;
- let rows=getPartRowsForItem(meta);if(!rows.length)rows=[{PART_NO:"-",SUMBER:"-",PCS:1}];let totalPcs=0;
- document.getElementById("partBody").innerHTML=rows.map(p=>{
-  const z=findZMMR01ByPartNumber(p.PART_NO),pcsNum=parseInt(String(p.PCS||1).replace(/[^0-9]/g,""),10)||1;totalPcs+=pcsNum;
-  const giVal=findGIByMB51(p.PART_NO,z.KODE);
-  const badge=p.SUMBER==="PN PCR"?'<span class="badge-pcr">PN PCR</span>':p.SUMBER==="PN RNI"?'<span class="badge-rni">PN RNI</span>':"-";
-  return `<tr><td>${meta.NO}</td><td><b>${meta.CN}</b><br>${meta.MODEL}</td><td><span class="badge-sap">${cnSap}</span></td><td class="left"><b>${meta.COMPONENT}</b></td>
-   <td class="pn-cell">${p.PART_NO}</td><td>${badge}</td><td style="font-weight:bold;background:#ffe600">${pcsNum} PCS</td><td><b>${z.KODE||"-"}</b></td><td class="left">${z.NAMA||"-"}</td>
-   <td>${z.MO||"-"}</td><td>${z.PR||"-"}</td><td>${z.PO||"-"}</td><td>${z.GR||"-"}</td><td>${giVal}</td></tr>`;
- }).join("");
- document.getElementById("partTotal").innerText="TOTAL: "+rows.length+" PART NUMBER | "+totalPcs+" PCS | CN SAP: "+cnSap+" | PART NUMBER: "+rows.map(x=>x.PART_NO).join(" / ");
- tampilPAP(meta);document.getElementById("partModal").style.display="block";
+ document.querySelector("#partModal table thead").innerHTML=DEFAULT_MODAL_THEAD;
+ const sap=getCnSap(meta.CN);
+ $("partTitle").innerText=`DETAIL PART - ${meta.COMPONENT} | UNIT ${meta.CN} (CN SAP: ${sap}) (${meta.MODEL})`;
+ $("partSub").innerText=`COMPONENT: ${meta.COMPONENT} | UNIT: ${meta.CN} | CN SAP: ${sap} | MODEL: ${meta.MODEL} | PIT: ${meta.PIT} | SECTION: ${meta.SECTION} | MONTH: ${meta.MONTH}`;
+ let rows=getPartRowsForItem(meta);if(!rows.length)rows=[{PART_NO:"-",SUMBER:"-",PCS:1}];let tot=0;
+ $("partBody").innerHTML=rows.map(p=>{const z=findZMMR01ByPartNumber(p.PART_NO),pcs=parseInt(String(p.PCS||1).replace(/[^0-9]/g,""),10)||1;tot+=pcs;const bg=p.SUMBER==="PN PCR"?'<span class="badge-pcr">PN PCR</span>':p.SUMBER==="PN RNI"?'<span class="badge-rni">PN RNI</span>':"-";return `<tr><td>${meta.NO}</td><td><b>${meta.CN}</b><br>${meta.MODEL}</td><td><span class="badge-sap">${sap}</span></td><td class="left"><b>${meta.COMPONENT}</b></td><td class="pn-cell">${p.PART_NO}</td><td>${bg}</td><td style="font-weight:bold;background:#ffe600">${pcs} PCS</td><td><b>${z.KODE||"-"}</b></td><td class="left">${z.NAMA||"-"}</td><td>${z.MO||"-"}</td><td>${z.PR||"-"}</td><td>${z.PO||"-"}</td><td>${z.GR||"-"}</td><td>${findGIByMB51(p.PART_NO,z.KODE)}</td></tr>`}).join("");
+ $("partTotal").innerText=`TOTAL: ${rows.length} PART NUMBER | ${tot} PCS | CN SAP: ${sap} | PART NUMBER: ${rows.map(x=>x.PART_NO).join(" / ")}`;
+ tampilPAP(meta);$("partModal").style.display="block";
 }
-async function openPart(idx){let r=ALL_DATA[idx];if(!r)return;await loadPAP();renderPartModalContent(r)}
-async function openHistPart(rowIdx){
- await loadPAP();let r=HIST_ROWS[rowIdx];if(!r)return;
- let idxPit=kolomHist("PIT"),idxSec=kolomHist("SECTION"),idxNo=kolomHist("NO"),idxModel=kolomHist("MODEL"),idxCn=kolomHist("C/N"),idxComp=kolomHist("COMPONENT");
- let idxOnGoing=kolomHist("LIFETIME ON GOING","LIFETIME"),idxPct=kolomHist("%LIFETIME","% LIFETIME");
- if(idxModel<0&&idxCn>0)idxModel=idxCn-1;
- let cnVal=idxCn>=0?(r[idxCn]||""):"",mInfo=MASTER_MAP[String(cnVal).toUpperCase().trim()]||{};
- let planMatch=ALL_DATA.find(item=>String(item.CN||"").toUpperCase().trim()===String(cnVal).toUpperCase().trim()&&String(item.COMPONENT||"").toUpperCase().trim()===String(idxComp>=0?(r[idxComp]||""):"").toUpperCase().trim());
- renderPartModalContent({
-  NO:idxNo>=0?(r[idxNo]||""):"",
-  PIT:(idxPit>=0?(r[idxPit]||""):mInfo.PIT_MASTER||""),
-  MODEL:idxModel>=0?(r[idxModel]||""):"",
-  CN:cnVal,
-  SECTION:(idxSec>=0?(r[idxSec]||""):mInfo.SECTION||""),
-  COMPONENT:idxComp>=0?(r[idxComp]||""):"",
-  MONTH:planMatch?planMatch.MONTH:"-",
-  PART_LIST:planMatch?planMatch.PART_LIST:[],
-  LIFETIME_ONGOING:(idxOnGoing>=0&&r[idxOnGoing])?r[idxOnGoing]:(r[21]||"-"),
-  PCT_LIFETIME:(idxPct>=0&&r[idxPct])?r[idxPct]:(r[22]||"-")
- });
+async function openPart(idx){const r=ALL_DATA[idx];if(r){await loadPAP();renderPartModalContent(r)}}
+async function openHistPart(idx){
+ await loadPAP();const r=HIST_ROWS[idx];if(!r)return;
+ let iP=kolomHist("PIT"),iS=kolomHist("SECTION"),iN=kolomHist("NO"),iM=kolomHist("MODEL"),iC=kolomHist("C/N"),iK=kolomHist("COMPONENT"),iO=kolomHist("LIFETIME ON GOING","LIFETIME"),iL=kolomHist("%LIFETIME","% LIFETIME");
+ if(iM<0&&iC>0)iM=iC-1;const cn=iC>=0?r[iC]||"":"",mi=MASTER_MAP[U(cn)]||{},pm=ALL_DATA.find(x=>U(x.CN)===U(cn)&&U(x.COMPONENT)===U(iK>=0?r[iK]:""));
+ renderPartModalContent({NO:iN>=0?r[iN]||"":"",PIT:iP>=0?r[iP]||"":mi.PIT_MASTER||"",MODEL:iM>=0?r[iM]||"":"",CN:cn,SECTION:iS>=0?r[iS]||"":mi.SECTION||"",COMPONENT:iK>=0?r[iK]||"":"",MONTH:pm?pm.MONTH:"-",PART_LIST:pm?pm.PART_LIST:[],LIFETIME_ONGOING:(iO>=0&&r[iO])||r[21]||"-",PCT_LIFETIME:(iL>=0&&r[iL])||r[22]||"-"});
 }
-function closePart(){document.getElementById("partModal").style.display="none"}
-function goPage(p){CUR_PAGE=Math.max(1,p);render()}
+const closePart=()=>{$("partModal").style.display="none"},goPage=p=>{CUR_PAGE=Math.max(1,p);render()};
 
-function applyPlanFreeze(){
- const table=document.querySelector("#wrapPlan table");
- if(!table)return;
- const r1=table.querySelectorAll("thead tr")[0],r2=table.querySelectorAll("thead tr")[1];
- if(!r1||!r2)return;
+function applyFreeze(sel,cnTd,catTd,cnTh,catTh){
+ const tb=document.querySelector(sel);if(!tb)return;const[r1,r2]=tb.querySelectorAll("thead tr");if(!r1||!r2)return;
  const h1=Math.round(r1.getBoundingClientRect().height)||28;
  r1.querySelectorAll("th").forEach(th=>{th.classList.add("sticky-top-1");th.style.top="0px"});
  r2.querySelectorAll("th").forEach(th=>{th.classList.add("sticky-top-2");th.style.top=h1+"px"});
- const firstRow=table.querySelector("tbody tr");
- if(!firstRow||firstRow.children.length<7)return;
- const tdCn=firstRow.children[3],tdCat=firstRow.children[5];
- if(!tdCn||!tdCat)return;
- const wCn=Math.round(tdCn.getBoundingClientRect().width)||85,wCat=Math.round(tdCat.getBoundingClientRect().width)||170;
- const thCn=r2.children[2],thCat=r2.children[4];
- if(thCn){thCn.classList.add("sticky-left-cn","sticky-corner");thCn.style.left="0px";thCn.style.minWidth=wCn+"px"}
- if(thCat){thCat.classList.add("sticky-left-cat","sticky-corner");thCat.style.left=wCn+"px";thCat.style.minWidth=wCat+"px"}
- table.querySelectorAll("tbody tr").forEach(tr=>{
-  if(tr.children.length<7)return;
-  const cCn=tr.children[3],cCat=tr.children[5];
-  if(cCn){cCn.classList.add("sticky-left-cn");cCn.style.left="0px";cCn.style.minWidth=wCn+"px"}
-  if(cCat){cCat.classList.add("sticky-left-cat");cCat.style.left=wCn+"px";cCat.style.minWidth=wCat+"px"}
- });
+ const fr=tb.querySelector("tbody tr");if(!fr||fr.children.length<=Math.max(cnTd,catTd))return;
+ const w1=Math.round(fr.children[cnTd].getBoundingClientRect().width)||85,w2=Math.round(fr.children[catTd].getBoundingClientRect().width)||170;
+ [[cnTh,0,w1,"sticky-left-cn"],[catTh,w1,w2,"sticky-left-cat"]].forEach(([el,l,w,cl])=>{if(el){el.classList.add(cl,"sticky-corner");el.style.left=l+"px";el.style.minWidth=w+"px"}});
+ tb.querySelectorAll("tbody tr").forEach(tr=>{if(tr.children.length<=Math.max(cnTd,catTd))return;tr.children[cnTd].classList.add("sticky-left-cn");tr.children[cnTd].style.left="0px";tr.children[cnTd].style.minWidth=w1+"px";tr.children[catTd].classList.add("sticky-left-cat");tr.children[catTd].style.left=w1+"px";tr.children[catTd].style.minWidth=w2+"px"});
 }
+const applyPlanFreeze=()=>{const t=document.querySelector("#wrapPlan table");if(t){const[r1,r2]=t.querySelectorAll("thead tr");if(r2)applyFreeze("#wrapPlan table",3,5,r2.children[2],r2.children[4])}};
+const applyHistFreeze=()=>{const t=document.querySelector(".hist-table");if(t){const[r1,r2]=t.querySelectorAll("thead tr");if(r1&&r2)applyFreeze(".hist-table",4,5,r2.children[1],r1.children[4])}};
 
 function render(){
- if(mode==="HIST"||mode==="SERVICE"||mode==="MAPPING")return;
- if(mode==="PART_PCR"){renderPartPcrSheet();return}
- const filtered=getFilteredPlanning();
- const totalPages=Math.max(1,Math.ceil(filtered.length/PAGE_SIZE));
- if(CUR_PAGE>totalPages)CUR_PAGE=totalPages;
- const start=(CUR_PAGE-1)*PAGE_SIZE,slice=filtered.slice(start,start+PAGE_SIZE);
- document.getElementById("topCount").innerText=`${filtered.length} COMPONENT (Hal ${CUR_PAGE}/${totalPages})`;
- updateTopCounts();
- const tbody=document.getElementById("tbody");
- if(!slice.length){tbody.innerHTML='<tr><td colspan="19" style="text-align:center">Tidak ada data. Klik RESET.</td></tr>';return}
- const rowsHtml=slice.map(r=>{
-  const idx=ROW_INDEX_MAP.get(r)??-1;
-  return `<tr><td>${r.NO}</td><td>${r.PIT}</td><td>${r.MODEL}</td><td>${r.CN}</td><td><span class="badge-sap">${r.CN_SAP}</span></td><td class="left">${r.CAT1}</td>
-  <td class="left clickable" onclick="openPart(${idx})">${r.COMPONENT} 🔍</td><td>${r.ACTION}</td><td>${r.CAT2}</td><td>${r.ORIGINAL}</td><td>${r.AFTEROVH}</td>
-  <td>${r.NEXTSMU}</td><td>${r.NEXTDATE}</td><td style="background:#ffe600;font-weight:bold">${hitungLifetime(r)}</td>
-  <td style="color:red;font-weight:bold">${r.MONTH}</td><td>${r.SITE}</td><td><b>${r.SECTION}</b></td><td>${r.PLANNEDBY}</td><td class="left">${r.REMARKS}</td></tr>`;
- }).join("");
- const pagerHtml=`<tr><td colspan="19" style="background:#eef6ff;font-weight:bold;padding:8px">
-  <button class="btn btn-dark" onclick="goPage(${CUR_PAGE-1})" ${CUR_PAGE<=1?"disabled":""}>Prev</button>
-  Halaman ${CUR_PAGE} dari ${totalPages} (menampilkan ${start+1}-${start+slice.length} dari ${filtered.length})
-  <button class="btn btn-dark" onclick="goPage(${CUR_PAGE+1})" ${CUR_PAGE>=totalPages?"disabled":""}>Next</button>
- </td></tr>`;
- tbody.innerHTML=rowsHtml+pagerHtml;
+ if(["HIST","SERVICE","MAPPING"].includes(mode))return;if(mode==="PART_PCR"){renderPartPcrSheet();return}
+ const fl=getFilteredPlanning(),tp=Math.max(1,Math.ceil(fl.length/PAGE_SIZE));if(CUR_PAGE>tp)CUR_PAGE=tp;
+ const st=(CUR_PAGE-1)*PAGE_SIZE,sl=fl.slice(st,st+PAGE_SIZE);
+ $("topCount").innerText=`${fl.length} COMPONENT (Hal ${CUR_PAGE}/${tp})`;updateTopCounts();
+ const tb=$("tbody");if(!sl.length){tb.innerHTML='<tr><td colspan="19">Tidak ada data. Klik RESET.</td></tr>';return}
+ tb.innerHTML=sl.map(r=>`<tr><td>${r.NO}</td><td>${r.PIT}</td><td>${r.MODEL}</td><td>${r.CN}</td><td><span class="badge-sap">${r.CN_SAP}</span></td><td class="left">${r.CAT1}</td><td class="left clickable" onclick="openPart(${ROW_INDEX_MAP.get(r)??-1})">${r.COMPONENT} 🔍</td><td>${r.ACTION}</td><td>${r.CAT2}</td><td>${r.ORIGINAL}</td><td>${r.AFTEROVH}</td><td>${r.NEXTSMU}</td><td>${r.NEXTDATE}</td><td style="background:#ffe600;font-weight:bold">${hitungLifetime(r)}</td><td style="color:red;font-weight:bold">${r.MONTH}</td><td>${r.SITE}</td><td><b>${r.SECTION}</b></td><td>${r.PLANNEDBY}</td><td class="left">${r.REMARKS}</td></tr>`).join("")+
+ `<tr><td colspan="19" style="background:#eef6ff;font-weight:bold;padding:8px"><button class="btn btn-dark" onclick="goPage(${CUR_PAGE-1})" ${CUR_PAGE<=1?"disabled":""}>Prev</button> Halaman ${CUR_PAGE} dari ${tp} (menampilkan ${st+1}-${st+sl.length} dari ${fl.length}) <button class="btn btn-dark" onclick="goPage(${CUR_PAGE+1})" ${CUR_PAGE>=tp?"disabled":""}>Next</button></td></tr>`;
  requestAnimationFrame(applyPlanFreeze);
 }
 
-async function cariGidHistorical(){return ["697609223","0","112216743","1539168799","368450059","1067771967"]}
-function normHead(s){return String(s||"").toUpperCase().replace(/\s+/g," ").trim()}
-function deteksiHistorical(rows){
- for(let i=0;i<Math.min(rows.length,40);i++){
-  let g=((rows[i]||[]).join(" ")+" "+(rows[i+1]||[]).join(" ")+" "+(rows[i+2]||[]).join(" ")).toUpperCase().replace(/\s+/g," ");
-  if(g.includes("COMPONENT")&&(g.includes("HM UPDATE")||g.includes("LAST REPLACE")||g.includes("OVERDUE")||g.includes("LIFETIME")))return i}
- return -1}
+const normHead=s=>U(s).replace(/\s+/g," ");
+function deteksiHistorical(rows){for(let i=0;i<Math.min(rows.length,40);i++){const g=((rows[i]||[]).join(" ")+" "+(rows[i+1]||[]).join(" ")+" "+(rows[i+2]||[]).join(" ")).toUpperCase().replace(/\s+/g," ");if(g.includes("COMPONENT")&&(g.includes("HM UPDATE")||g.includes("LAST REPLACE")||g.includes("OVERDUE")||g.includes("LIFETIME")))return i}return -1}
 async function loadHistorical(){
- if(histLoaded)return true;
- document.getElementById("histBody").innerHTML='<tr><td colspan="19" style="text-align:center">Memuat Historical Unit...</td></tr>';
- let catatan=[];
- for(let gid of await cariGidHistorical()){try{
-  let res=await fetch(csvUrl(gid));if(!res.ok){catatan.push(gid+":HTTP "+res.status);continue}
-  let txt=await res.text();if(!txt||txt.includes("<html")||txt.includes("Maaf")){catatan.push(gid+":belum publish/html");continue}
-  let rows=parseCSV(txt),h=deteksiHistorical(rows);if(h<0){catatan.push(gid+":header tidak cocok");continue}
-  let head1=rows[h]||[],head2=rows[h+1]||[],head3=rows[h+2]||[],lebar=Math.max(head1.length,head2.length,head3.length);
-  HIST_HEAD=[];HIST_HEAD_FULL=[];let groupName="";
-  for(let i=0;i<lebar;i++){let g1=normHead(head1[i]);if(g1)groupName=g1;let h2=normHead(head2[i]),h3=normHead(head3[i]);HIST_HEAD[i]=h3||h2||g1;HIST_HEAD_FULL[i]=normHead((groupName+" "+h2+" "+h3).trim())}
-  let offset=1,h2txt=head2.join(" ").toUpperCase(),h3txt=head3.join(" ").toUpperCase();
-  if(h2txt.includes("MODEL")||h2txt.includes("C/N")||h2txt.includes("SMU"))offset=2;
-  if(h3txt.includes("PN MODULE")||h3txt.includes("PN RNI"))offset=3;
-  HIST_ROWS=rows.slice(h+offset).filter(r=>r.join("").trim()&&!(r.join(" ").toUpperCase().includes("COMPONENT")&&r.join(" ").toUpperCase().includes("ORIGINAL")));
-  histLoaded=true;histDebug="GID "+gid+" ("+HIST_ROWS.length+" baris)";
-  let idx=HIST_HEAD.findIndex(x=>x==="C/N"||x.includes("C/N"));
-  if(idx>=0)document.getElementById("cHist").innerText=new Set(HIST_ROWS.map(r=>r[idx]).filter(Boolean)).size;
-  updateTopCounts();return true;
- }catch(e){catatan.push(gid+":"+e.message)}}
- histDebug=catatan.slice(0,4).join(" | ")||"gagal fetch";return false}
-function kolomHist(...nama){
- for(let n of nama){let i=HIST_HEAD.findIndex(x=>x===n);if(i>=0)return i}
- for(let n of nama){let i=HIST_HEAD_FULL.findIndex(x=>x===n);if(i>=0)return i}
- for(let n of nama){let i=HIST_HEAD.findIndex(x=>x.includes(n));if(i>=0)return i}
- for(let n of nama){let i=HIST_HEAD_FULL.findIndex(x=>x.includes(n));if(i>=0)return i}
- return -1}
-
-function applyHistFreeze(){
- const table=document.querySelector(".hist-table");
- if(!table)return;
- const r1=table.querySelectorAll("thead tr")[0],r2=table.querySelectorAll("thead tr")[1];
- if(!r1||!r2)return;
- const h1=Math.round(r1.getBoundingClientRect().height)||28;
- r1.querySelectorAll("th").forEach(th=>{th.classList.add("sticky-top-1");th.style.top="0px"});
- r2.querySelectorAll("th").forEach(th=>{th.classList.add("sticky-top-2");th.style.top=h1+"px"});
- const firstRow=table.querySelector("tbody tr");
- if(!firstRow)return;
- const tdCn=firstRow.children[4],tdCat=firstRow.children[5];
- if(!tdCn||!tdCat)return;
- const wCn=Math.round(tdCn.getBoundingClientRect().width)||80,wCat=Math.round(tdCat.getBoundingClientRect().width)||180;
- const thCn=r2.children[1],thCat=r1.children[4];
- if(thCn){thCn.classList.add("sticky-left-cn","sticky-corner");thCn.style.left="0px";thCn.style.minWidth=wCn+"px"}
- if(thCat){thCat.classList.add("sticky-left-cat","sticky-corner");thCat.style.left=wCn+"px";thCat.style.minWidth=wCat+"px"}
- table.querySelectorAll("tbody tr").forEach(tr=>{
-  const cCn=tr.children[4],cCat=tr.children[5];
-  if(cCn){cCn.classList.add("sticky-left-cn");cCn.style.left="0px";cCn.style.minWidth=wCn+"px"}
-  if(cCat){cCat.classList.add("sticky-left-cat");cCat.style.left=wCn+"px";cCat.style.minWidth=wCat+"px"}
- });
+ if(histLoaded)return true;$("histBody").innerHTML='<tr><td colspan="19">Memuat Historical Unit...</td></tr>';const cat=[];
+ for(const gid of["697609223","0","112216743","1539168799","368450059","1067771967"]){try{
+  const res=await fetch(csvUrl(gid));if(!res.ok){cat.push(`${gid}:HTTP ${res.status}`);continue}
+  const txt=await res.text();if(!txt||txt.includes("<html")||txt.includes("Maaf")){cat.push(`${gid}:belum publish`);continue}
+  const rows=parseCSV(txt),h=deteksiHistorical(rows);if(h<0){cat.push(`${gid}:header tidak cocok`);continue}
+  const h1=rows[h]||[],h2=rows[h+1]||[],h3=rows[h+2]||[],w=Math.max(h1.length,h2.length,h3.length);HIST_HEAD=[];HIST_HEAD_FULL=[];let gn="";
+  for(let i=0;i<w;i++){const g1=normHead(h1[i]);if(g1)gn=g1;const v2=normHead(h2[i]),v3=normHead(h3[i]);HIST_HEAD[i]=v3||v2||g1;HIST_HEAD_FULL[i]=normHead(`${gn} ${v2} ${v3}`)}
+  let off=1;if(/MODEL|C\/N|SMU/.test(h2.join(" ").toUpperCase()))off=2;if(/PN MODULE|PN RNI/.test(h3.join(" ").toUpperCase()))off=3;
+  HIST_ROWS=rows.slice(h+off).filter(r=>r.join("").trim()&&!(r.join(" ").toUpperCase().includes("COMPONENT")&&r.join(" ").toUpperCase().includes("ORIGINAL")));
+  histLoaded=true;histDebug=`GID ${gid} (${HIST_ROWS.length} baris)`;const ic=HIST_HEAD.findIndex(x=>x==="C/N"||x.includes("C/N"));if(ic>=0)$("cHist").innerText=new Set(HIST_ROWS.map(r=>r[ic]).filter(Boolean)).size;updateTopCounts();return true;
+ }catch(e){cat.push(`${gid}:${e.message}`)}}
+ histDebug=cat.slice(0,4).join(" | ")||"gagal fetch";return false;
 }
-
+function kolomHist(...n){for(const x of[HIST_HEAD,HIST_HEAD_FULL])for(const k of n){const i=x.findIndex(v=>v===k);if(i>=0)return i}for(const x of[HIST_HEAD,HIST_HEAD_FULL])for(const k of n){const i=x.findIndex(v=>v.includes(k));if(i>=0)return i}return -1}
 function renderHistorical(){
- let token=++histRenderToken;
- let q=document.getElementById("fSearch").value.toUpperCase().trim();
- let fm=document.getElementById("fModel").value.toUpperCase().trim();
- let fc=document.getElementById("fComponent").value.toUpperCase().trim();
- let idxModel=kolomHist("MODEL"),idxCn=kolomHist("C/N");if(idxModel<0&&idxCn>0)idxModel=idxCn-1;
- let idxComp=kolomHist("COMPONENT");
- let idxHmSmu=kolomHist("HM UPDATE SMU");if(idxHmSmu<0){idxHmSmu=idxComp>=3?idxComp-3:kolomHist("SMU")}
- let idxHmDate=kolomHist("HM UPDATE DATE");if(idxHmDate<0&&idxHmSmu>=0)idxHmDate=idxHmSmu+1;
- let kolom=[kolomHist("PIT"),kolomHist("SECTION"),kolomHist("NO"),idxModel,idxCn,kolomHist("CATEGORY"),idxHmSmu,idxHmDate,idxComp,kolomHist("ORIGINAL"),kolomHist("AFTER OVH"),kolomHist("CATEGORI"),kolomHist("PROGRESS"),-1,-1,kolomHist("LIFETIME ON GOING","LIFETIME"),kolomHist("%LIFETIME","% LIFETIME"),kolomHist("OVERDUE"),kolomHist("RESULT PAP","RESULT")];
- if(kolom[15]>=2){kolom[13]=kolom[15]-2;kolom[14]=kolom[15]-1}
- let data=HIST_ROWS.map((r,rawIdx)=>({r,rawIdx})).filter(({r})=>{
-  let mOk=fm==="ALL"||String(idxModel>=0?r[idxModel]:"").toUpperCase().trim()===fm;
-  let cOk=fc==="ALL"||String(idxComp>=0?r[idxComp]:"").toUpperCase().trim()===fc;
-  let qOk=!q||r.join(" ").toUpperCase().includes(q);
-  return (!filterLife80Only||isHist80Up(r))&&mOk&&cOk&&qOk;
- });
- document.getElementById("topCount").innerText=data.length+" HISTORICAL COMPONENT"+(filterLife80Only?" (FILTER: LIFETIME >= 80%)":"");
- let tbody=document.getElementById("histBody");if(!data.length){tbody.innerHTML='<tr><td colspan="19" style="text-align:center">Data Historical tidak ditemukan.</td></tr>';return}
- tbody.innerHTML="";let pos=0,batchSize=300;
- function appendBatch(){
-  if(token!==histRenderToken||mode!=="HIST")return;
-  let html=data.slice(pos,pos+batchSize).map(({r,rawIdx})=>"<tr>"+kolom.map((idx,ke)=>{let v=idx>=0?(r[idx]||""):"";if(ke===8)return `<td class="left clickable" onclick="openHistPart(${rawIdx})">${v} 🔍</td>`;if(ke===17&&String(v).toUpperCase().includes("OVERDUE"))return `<td class="overdue">${v}</td>`;if(ke===16)return `<td class="pct">${v}</td>`;if(ke===5)return `<td class="left">${v}</td>`;return `<td>${v}</td>`}).join("")+"</tr>").join("");
-  tbody.insertAdjacentHTML("beforeend",html);
-  applyHistFreeze();
-  pos+=batchSize;
-  if(pos<data.length)requestAnimationFrame(appendBatch);
-  else requestAnimationFrame(applyHistFreeze);
- }
- appendBatch();
+ const tok=++histRenderToken,q=U($("fSearch").value),fm=U($("fModel").value),fc=U($("fComponent").value);
+ let iM=kolomHist("MODEL"),iC=kolomHist("C/N");if(iM<0&&iC>0)iM=iC-1;
+ const iK=kolomHist("COMPONENT");let iS=kolomHist("HM UPDATE SMU");if(iS<0)iS=iK>=3?iK-3:kolomHist("SMU");
+ let iD=kolomHist("HM UPDATE DATE");if(iD<0&&iS>=0)iD=iS+1;
+ const kol=[kolomHist("PIT"),kolomHist("SECTION"),kolomHist("NO"),iM,iC,kolomHist("CATEGORY"),iS,iD,iK,kolomHist("ORIGINAL"),kolomHist("AFTER OVH"),kolomHist("CATEGORI"),kolomHist("PROGRESS"),-1,-1,kolomHist("LIFETIME ON GOING","LIFETIME"),kolomHist("%LIFETIME","% LIFETIME"),kolomHist("OVERDUE"),kolomHist("RESULT PAP","RESULT")];
+ if(kol[15]>=2){kol[13]=kol[15]-2;kol[14]=kol[15]-1}
+ const data=HIST_ROWS.map((r,rawIdx)=>({r,rawIdx})).filter(({r})=>(!filterLife80Only||isHist80Up(r))&&(fm==="ALL"||U(iM>=0?r[iM]:"")===fm)&&(fc==="ALL"||U(iK>=0?r[iK]:"")===fc)&&(!q||r.join(" ").toUpperCase().includes(q)));
+ $("topCount").innerText=`${data.length} HISTORICAL COMPONENT${filterLife80Only?" (FILTER: LIFETIME >= 80%)":""}`;
+ const tb=$("histBody");if(!data.length){tb.innerHTML='<tr><td colspan="19">Data Historical tidak ditemukan.</td></tr>';return}
+ tb.innerHTML="";let pos=0;
+ (function batch(){if(tok!==histRenderToken||mode!=="HIST")return;tb.insertAdjacentHTML("beforeend",data.slice(pos,pos+300).map(({r,rawIdx})=>"<tr>"+kol.map((idx,ke)=>{const v=idx>=0?r[idx]||"":"";return ke===8?`<td class="left clickable" onclick="openHistPart(${rawIdx})">${v} 🔍</td>`:ke===17&&U(v).includes("OVERDUE")?`<td class="overdue">${v}</td>`:ke===16?`<td class="pct">${v}</td>`:ke===5?`<td class="left">${v}</td>`:`<td>${v}</td>`}).join("")+"</tr>").join(""));applyHistFreeze();pos+=300;if(pos<data.length)requestAnimationFrame(batch);else requestAnimationFrame(applyHistFreeze)})();
 }
-async function showHistorical(){
- mode="HIST";filterPartPcrOnly=false;filterLife80Only=false;setActive("boxHist");showWraps("HIST");
- if(await loadHistorical())renderHistorical();
- else document.getElementById("histBody").innerHTML='<tr><td colspan="19" style="text-align:center">Tab Historical belum ketemu. ('+histDebug+')</td></tr>'}
+async function showHistorical(){mode="HIST";filterPartPcrOnly=filterLife80Only=false;setActive("boxHist");showWraps("HIST");if(await loadHistorical())renderHistorical();else $("histBody").innerHTML=`<tr><td colspan="19">Tab Historical belum ketemu. (${histDebug})</td></tr>`}
 
 async function syncSheet(){
- const statusEl=document.getElementById("status");
- statusEl.innerText="Sedang narik Planning + Master...";
- PART_ROWS_CACHE=new WeakMap();PCR_COMPLETE_CACHE=new WeakMap();
+ const st=$("status");st.innerText="Sedang narik Planning + Master...";PART_ROWS_CACHE=new WeakMap();PCR_COMPLETE_CACHE=new WeakMap();
  try{
-  const [text1,text2]=await Promise.all([fetch(SHEET_CSV).then(r=>r.text()),fetch(MASTER_CSV).then(r=>r.text())]);
-  try{MASTER_MAP=parseMaster(text2)}catch(e){MASTER_MAP={}}
-  try{MAINTP_MAP=parseMaintp(text2)}catch(e){MAINTP_MAP={}}
-  ALL_DATA=parsePlanning(text1);
-  ALL_DATA.forEach(r=>r.CN_SAP=getCnSap(r.CN));
-  rebuildRowIndexMap();CUR_PAGE=1;
+  const[t1,t2]=await Promise.all([fetch(SHEET_CSV).then(r=>r.text()),fetch(MASTER_CSV).then(r=>r.text())]);
+  try{MASTER_MAP=parseMaster(t2)}catch(e){MASTER_MAP={}}try{MAINTP_MAP=parseMaintp(t2)}catch(e){MAINTP_MAP={}}
+  ALL_DATA=parsePlanning(t1);ALL_DATA.forEach(r=>r.CN_SAP=getCnSap(r.CN));rebuildRowIndexMap();CUR_PAGE=1;
   fillModelFilter();setActive("boxPlan");showWraps("PLAN");render();
-  statusEl.innerText=`Berhasil! Planning: ${ALL_DATA.length} baris. Master: ${Object.keys(MASTER_MAP).length} unit. MAINTP: ${Object.keys(MAINTP_MAP).length} unit.`;
-
-  const [mpRes,zmRes]=await Promise.allSettled([
-   fetch(MASTER_PART_CSV).then(r=>r.text()),
-   fetch(ZMMR01_CSV).then(r=>r.text())
-  ]);
-  if(mpRes.status==="fulfilled"){
-   try{MASTER_PART_MAP=parseMasterPart(mpRes.value);statusEl.innerText+=` MASTER PART: ${Object.keys(MASTER_PART_MAP).length} part.`}
-   catch(e){statusEl.innerText+=` [MASTER PART ERR: ${e.message}]`}
-  }
-  if(zmRes.status==="fulfilled"){
-   try{const{map,count}=await parseZMMR01InWorker(zmRes.value);ZMMR01_MAP=map;ZMMR01_COUNT=count;statusEl.innerText+=` ZMMR01: ${count} baris.`}
-   catch(e){statusEl.innerText+=` [ZMMR01 WORKER ERR: ${e.message}]`}
-  }
-
-  PART_ROWS_CACHE=new WeakMap();PCR_COMPLETE_CACHE=new WeakMap();
-  updateTopCounts();
-  if(mode==="PART_PCR")renderPartPcrSheet();
-  if(mode==="MAPPING")renderMapping();
-
-  fetch(MB51_CSV)
-   .then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.text()})
-   .then(txt=>{
-    const{map,count}=parseMB51(txt);
-    MB51_GI_MAP=map;MB51_COUNT=count;
-    statusEl.innerText+=` MB51 GI: ${count} baris.`;
-    if(mode==="PART_PCR")renderPartPcrSheet();
-   })
-   .catch(e=>{
-    statusEl.innerText+=` [MB51 ERR: ${e.message}]`;
-   });
-
-  papLoaded=false;
-  try{await loadPAP();statusEl.innerText+=` PAP ABC: ${PAP_ROWS.length} baris${papDebug?` (${papDebug})`:""}.`}catch(e){}
-  updateTopCounts();
-  if(mode==="PART_PCR")renderPartPcrSheet();
-  if(mode==="MAPPING")renderMapping();
- }catch(e){statusEl.innerText="Gagal narik Planning. Pastikan Publish Entire Document. Error: "+e.message}
+  st.innerText=`Berhasil! Planning: ${ALL_DATA.length} baris. Master: ${Object.keys(MASTER_MAP).length} unit. MAINTP: ${Object.keys(MAINTP_MAP).length} unit.`;
+  const[mp,zm]=await Promise.allSettled([fetch(MASTER_PART_CSV).then(r=>r.text()),fetch(ZMMR01_CSV).then(r=>r.text())]);
+  if(mp.status==="fulfilled")try{MASTER_PART_MAP=parseMasterPart(mp.value);st.innerText+=` MASTER PART: ${Object.keys(MASTER_PART_MAP).length} part.`}catch(e){st.innerText+=` [MASTER PART ERR: ${e.message}]`}
+  if(zm.status==="fulfilled")try{const{map,count}=await parseZMMR01InWorker(zm.value);ZMMR01_MAP=map;ZMMR01_COUNT=count;st.innerText+=` ZMMR01: ${count} baris.`}catch(e){st.innerText+=` [ZMMR01 WORKER ERR: ${e.message}]`}
+  PART_ROWS_CACHE=new WeakMap();PCR_COMPLETE_CACHE=new WeakMap();updateTopCounts();if(mode==="PART_PCR")renderPartPcrSheet();if(mode==="MAPPING")renderMapping();
+  fetch(MB51_CSV).then(r=>{if(!r.ok)throw Error("HTTP "+r.status);return r.text()}).then(txt=>{const{map,count}=parseMB51(txt);MB51_GI_MAP=map;MB51_COUNT=count;st.innerText+=` MB51 GI: ${count} baris.`;if(mode==="PART_PCR")renderPartPcrSheet()}).catch(e=>st.innerText+=` [MB51 ERR: ${e.message}]`);
+  papLoaded=false;try{await loadPAP();st.innerText+=` PAP ABC: ${PAP_ROWS.length} baris${papDebug?` (${papDebug})`:""}.`}catch(e){}
+  updateTopCounts();if(mode==="PART_PCR")renderPartPcrSheet();if(mode==="MAPPING")renderMapping();
+ }catch(e){st.innerText="Gagal narik Planning. Pastikan Publish Entire Document. Error: "+e.message}
 }
 
 function exportExcel(){
- let csv="",filename="maintenance-program.csv";
- if(mode==="HIST"){
-  document.querySelectorAll("#histBody tr").forEach(tr=>{let t=[...tr.querySelectorAll("td")].map(x=>'"'+x.innerText.replace(/"/g,'""')+'"');if(t.length>1)csv+=t.join(",")+"\n"});
-  filename="historical-unit.csv";
- }else if(mode==="SERVICE"){
-  document.querySelectorAll("#serviceBody tr").forEach(tr=>{let t=[...tr.querySelectorAll("td")].map(x=>'"'+x.innerText.replace(/"/g,'""')+'"');if(t.length>1)csv+=t.join(",")+"\n"});
-  filename="plan-service.csv";
- }else if(mode==="MAPPING"){
-  const head=["UNIT","COMPONENT",...MAP_MONTHS,"",...MAP_BINS];
-  csv=head.map(v=>'"'+v+'"').join(",")+"\n";
-  const {rows}=getMappingMatrixData();
-  rows.forEach(g=>{
-   csv+=[g.unit,g.comp,...g.months,"",...g.bins].map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")+"\n";
-  });
-  filename="mapping-pcr-major.csv";
- }else if(mode==="PART_PCR"){
-  const rowsOut=[];
-  getFilteredPlanning().forEach(r=>{let cnSap=r.CN_SAP||getCnSap(r.CN);getPartRowsForItem(r).forEach(p=>{let z=findZMMR01ByPartNumber(p.PART_NO);rowsOut.push([r.NO,r.CN+" "+r.MODEL,cnSap,r.COMPONENT,p.PART_NO,p.SUMBER,(parseInt(String(p.PCS||1).replace(/[^0-9]/g,""),10)||1)+" PCS",z.KODE||"-",z.NAMA||"-",z.MO||"-",z.PR||"-",z.PO||"-",z.GR||"-",findGIByMB51(p.PART_NO,z.KODE)])})});
-  csv=rowsOut.map(row=>row.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\n");
-  filename="part-pcr.csv";
- }else{
-  const filtered=getFilteredPlanning();
-  csv=filtered.map(r=>[r.NO,r.PIT,r.MODEL,r.CN,r.CN_SAP,r.CAT1,r.COMPONENT,r.ACTION,r.CAT2,r.ORIGINAL,r.AFTEROVH,r.NEXTSMU,r.NEXTDATE,hitungLifetime(r),r.MONTH,r.SITE,r.SECTION,r.PLANNEDBY,r.REMARKS].map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\n");
-  filename="maintenance-program.csv";
- }
- const a=document.createElement("a");
- a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8;"}));
- a.download=filename;a.click();
+ const esc=v=>`"${String(v??"").replace(/"/g,'""')}"`;let csv="",fn="maintenance-program.csv";
+ if(mode==="HIST"||mode==="SERVICE"){document.querySelectorAll(mode==="HIST"?"#histBody tr":"#serviceBody tr").forEach(tr=>{const t=[...tr.querySelectorAll("td")].map(x=>esc(x.innerText));if(t.length>1)csv+=t.join(",")+"\n"});fn=mode==="HIST"?"historical-unit.csv":"plan-service.csv"}
+ else if(mode==="MAPPING"){csv=["UNIT","COMPONENT",...MAP_MONTHS,"",...MAP_BINS].map(esc).join(",")+"\n"+getMappingMatrixData().rows.map(g=>[g.unit,g.comp,...g.months,"",...g.bins].map(esc).join(",")).join("\n");fn="mapping-pcr-major.csv"}
+ else if(mode==="PART_PCR"){const o=[];getFilteredPlanning().forEach(r=>{const s=r.CN_SAP||getCnSap(r.CN);getPartRowsForItem(r).forEach(p=>{const z=findZMMR01ByPartNumber(p.PART_NO);o.push([r.NO,`${r.CN} ${r.MODEL}`,s,r.COMPONENT,p.PART_NO,p.SUMBER,`${parseInt(String(p.PCS||1).replace(/[^0-9]/g,""),10)||1} PCS`,z.KODE||"-",z.NAMA||"-",z.MO||"-",z.PR||"-",z.PO||"-",z.GR||"-",findGIByMB51(p.PART_NO,z.KODE)])})});csv=o.map(r=>r.map(esc).join(",")).join("\n");fn="part-pcr.csv"}
+ else csv=getFilteredPlanning().map(r=>[r.NO,r.PIT,r.MODEL,r.CN,r.CN_SAP,r.CAT1,r.COMPONENT,r.ACTION,r.CAT2,r.ORIGINAL,r.AFTEROVH,r.NEXTSMU,r.NEXTDATE,hitungLifetime(r),r.MONTH,r.SITE,r.SECTION,r.PLANNEDBY,r.REMARKS].map(esc).join(",")).join("\n");
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8;"}));a.download=fn;a.click();
 }
-window.addEventListener("resize",()=>{
- if(mode==="HIST"&&histLoaded)applyHistFreeze();
- if(mode==="PLAN")applyPlanFreeze();
-});
+window.addEventListener("resize",()=>{if(mode==="HIST"&&histLoaded)applyHistFreeze();if(mode==="PLAN")applyPlanFreeze()});
 window.addEventListener("load",syncSheet);
 </script>
 </body>
