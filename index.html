@@ -497,12 +497,31 @@ async function loadPAP(){
   papLoaded=true;papDebug="";return true;
  }catch(e){papDebug=e.message;return false}
 }
+function cariLifetimeHist(cn,comp){
+ if(!histLoaded||!HIST_ROWS.length)return{ongoing:"-",pct:"-"};
+ let idxCn=kolomHist("C/N"),idxComp=kolomHist("COMPONENT");
+ let idxOn=kolomHist("LIFETIME ON GOING","LIFETIME");
+ let idxPct=kolomHist("%LIFETIME","% LIFETIME");
+ let cnKey=String(cn||"").toUpperCase().trim(),compKey=String(comp||"").toUpperCase().trim();
+ let row=HIST_ROWS.find(r=>String(idxCn>=0?r[idxCn]:"").toUpperCase().trim()===cnKey&&String(idxComp>=0?r[idxComp]:"").toUpperCase().trim()===compKey);
+ if(!row)return{ongoing:"-",pct:"-"};
+ return{
+  ongoing:(idxOn>=0&&row[idxOn])?row[idxOn]:(row[21]||"-"),
+  pct:(idxPct>=0&&row[idxPct])?row[idxPct]:(row[22]||"-")
+ };
+}
 function tampilPAP(meta){
  let el=document.getElementById("papContent");if(!el)return;
  if(!papLoaded){el.innerHTML="Sheet PAP ABC belum kebaca ("+(papDebug||"cek publish")+").";return}
  // Mapping langsung kolom E (4) sampai S (18)
  const iNo=4, iSap=5, iModel=6, iCn=7, iSec=8, iPit=9, iDateS=10, iDateR=11, iAging=12, iComp=13, iS3=14, iS2=15, iLast=16, iOil=17, iDiag=18;
  let cn=String(meta.CN||"").toUpperCase().trim(),cnSap=String(getCnSap(meta.CN)||"").toUpperCase().trim(),comp=String(meta.COMPONENT||"").toUpperCase().trim();
+ let ltOnGoing=meta.LIFETIME_ONGOING, pctLifetime=meta.PCT_LIFETIME;
+ if(!ltOnGoing||!pctLifetime||ltOnGoing==="-"||pctLifetime==="-"){
+  let found=cariLifetimeHist(meta.CN,meta.COMPONENT);
+  if(!ltOnGoing||ltOnGoing==="-")ltOnGoing=found.ongoing;
+  if(!pctLifetime||pctLifetime==="-")pctLifetime=found.pct;
+ }
  let cocok=PAP_ROWS.filter(r=>{
   let vCn=String(r[iCn]||"").toUpperCase().trim(),vSap=String(r[iSap]||"").toUpperCase().trim();
   let unitOk=(vCn&&vCn!=="#N/A"&&vCn===cn)||(vSap&&cnSap!=="-"&&vSap===cnSap);
@@ -513,8 +532,8 @@ function tampilPAP(meta){
  const g=(r,i)=>(r[i]!==undefined&&r[i]!=="")?r[i]:"-";
  const warna=v=>{v=String(v||"").trim().toUpperCase();if(v==="A")return "background:#00b050;color:#fff;font-weight:bold";if(v==="B")return "background:#ffe600;color:#000;font-weight:bold";if(v==="C")return "background:#ff0000;color:#fff;font-weight:bold";return ""};
  el.innerHTML="<div style='font-weight:bold;margin-bottom:6px'>"+meta.CN+" | "+meta.COMPONENT+" | "+cocok.length+" baris PAP</div>"+
-  "<table class='pap-table'><thead><tr><th>No</th><th>CN Unit by SAP</th><th>Model</th><th>CN Unit</th><th>SECTION</th><th>PIT</th><th>Date Sample</th><th>Date Reported</th><th>Aging</th><th>Component</th><th>Sample nomor 3 terakhir</th><th>Sample nomor 2 terakhir</th><th>Last Sample PAP Sample terupdate</th><th>Cange Oil</th><th>Diagnogsis</th></tr></thead><tbody>"+
-  cocok.map(r=>"<tr><td>"+g(r,iNo)+"</td><td>"+g(r,iSap)+"</td><td>"+g(r,iModel)+"</td><td><b>"+g(r,iCn)+"</b></td><td>"+g(r,iSec)+"</td><td>"+g(r,iPit)+"</td><td>"+g(r,iDateS)+"</td><td>"+g(r,iDateR)+"</td><td>"+g(r,iAging)+"</td><td class='left'><b>"+g(r,iComp)+"</b></td><td style='"+warna(g(r,iS3))+"'>"+g(r,iS3)+"</td><td style='"+warna(g(r,iS2))+"'>"+g(r,iS2)+"</td><td style='"+warna(g(r,iLast))+"'>"+g(r,iLast)+"</td><td>"+g(r,iOil)+"</td><td class='diag'>"+g(r,iDiag)+"</td></tr>").join("")+"</tbody></table>";
+  "<table class='pap-table'><thead><tr><th>No</th><th>CN Unit by SAP</th><th>Model</th><th>CN Unit</th><th>SECTION</th><th>PIT</th><th>Date Sample</th><th>Date Reported</th><th>Aging</th><th>Component</th><th>LIFETIME ON GOING</th><th>%LIFETIME</th><th>Sample nomor 3 terakhir</th><th>Sample nomor 2 terakhir</th><th>Last Sample PAP Sample terupdate</th><th>Cange Oil</th><th>Diagnogsis</th></tr></thead><tbody>"+
+  cocok.map(r=>"<tr><td>"+g(r,iNo)+"</td><td>"+g(r,iSap)+"</td><td>"+g(r,iModel)+"</td><td><b>"+g(r,iCn)+"</b></td><td>"+g(r,iSec)+"</td><td>"+g(r,iPit)+"</td><td>"+g(r,iDateS)+"</td><td>"+g(r,iDateR)+"</td><td>"+g(r,iAging)+"</td><td class='left'><b>"+g(r,iComp)+"</b></td><td style='text-align:center'><b>"+(ltOnGoing||"-")+"</b></td><td style='text-align:center'><b>"+(pctLifetime||"-")+"</b></td><td style='"+warna(g(r,iS3))+"'>"+g(r,iS3)+"</td><td style='"+warna(g(r,iS2))+"'>"+g(r,iS2)+"</td><td style='"+warna(g(r,iLast))+"'>"+g(r,iLast)+"</td><td>"+g(r,iOil)+"</td><td class='diag'>"+g(r,iDiag)+"</td></tr>").join("")+"</tbody></table>";
 }
 
 function renderPartModalContent(meta){
@@ -537,10 +556,22 @@ async function openPart(idx){let r=ALL_DATA[idx];if(!r)return;await loadPAP();re
 async function openHistPart(rowIdx){
  await loadPAP();let r=HIST_ROWS[rowIdx];if(!r)return;
  let idxPit=kolomHist("PIT"),idxSec=kolomHist("SECTION"),idxNo=kolomHist("NO"),idxModel=kolomHist("MODEL"),idxCn=kolomHist("C/N"),idxComp=kolomHist("COMPONENT");
+ let idxOnGoing=kolomHist("LIFETIME ON GOING","LIFETIME"),idxPct=kolomHist("%LIFETIME","% LIFETIME");
  if(idxModel<0&&idxCn>0)idxModel=idxCn-1;
  let cnVal=idxCn>=0?(r[idxCn]||""):"",mInfo=MASTER_MAP[String(cnVal).toUpperCase().trim()]||{};
  let planMatch=ALL_DATA.find(item=>String(item.CN||"").toUpperCase().trim()===String(cnVal).toUpperCase().trim()&&String(item.COMPONENT||"").toUpperCase().trim()===String(idxComp>=0?(r[idxComp]||""):"").toUpperCase().trim());
- renderPartModalContent({NO:idxNo>=0?(r[idxNo]||""):"",PIT:(idxPit>=0?(r[idxPit]||""):mInfo.PIT_MASTER||""),MODEL:idxModel>=0?(r[idxModel]||""):"",CN:cnVal,SECTION:(idxSec>=0?(r[idxSec]||""):mInfo.SECTION||""),COMPONENT:idxComp>=0?(r[idxComp]||""):"",MONTH:planMatch?planMatch.MONTH:"-",PART_LIST:planMatch?planMatch.PART_LIST:[]});
+ renderPartModalContent({
+  NO:idxNo>=0?(r[idxNo]||""):"",
+  PIT:(idxPit>=0?(r[idxPit]||""):mInfo.PIT_MASTER||""),
+  MODEL:idxModel>=0?(r[idxModel]||""):"",
+  CN:cnVal,
+  SECTION:(idxSec>=0?(r[idxSec]||""):mInfo.SECTION||""),
+  COMPONENT:idxComp>=0?(r[idxComp]||""):"",
+  MONTH:planMatch?planMatch.MONTH:"-",
+  PART_LIST:planMatch?planMatch.PART_LIST:[],
+  LIFETIME_ONGOING:(idxOnGoing>=0&&r[idxOnGoing])?r[idxOnGoing]:(r[21]||"-"),
+  PCT_LIFETIME:(idxPct>=0&&r[idxPct])?r[idxPct]:(r[22]||"-")
+ });
 }
 function closePart(){document.getElementById("partModal").style.display="none"}
 function goPage(p){CUR_PAGE=Math.max(1,p);render()}
