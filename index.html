@@ -187,22 +187,21 @@ td.clickable:hover{background:#e6f2ff}
 <table class="mapping-table">
 <thead>
 <tr>
-<th colspan="14">PCR MAJOR YEARLY PLANNING REPLACEMENT</th>
+<th colspan="14">PCR MAJOR YEALY PLANNING REPLACEMENT</th>
 <th class="gap-col" rowspan="2"></th>
-<th colspan="11">MAPPING LIFE TIME</th>
+<th colspan="9">MAPPING LIFE TIME</th>
 </tr>
 <tr>
 <th style="width:70px">UNIT</th><th>COMPONENT</th>
 <th style="width:40px">JAN</th><th style="width:40px">FEB</th><th style="width:45px">MARET</th><th style="width:45px">APRIL</th>
 <th style="width:40px">MEI</th><th style="width:40px">JUN</th><th style="width:40px">JUL</th><th style="width:45px">AGUST</th>
 <th style="width:40px">SEP</th><th style="width:40px">OKT</th><th style="width:40px">NOV</th><th style="width:40px">DES</th>
-<th style="width:55px">0-10%</th><th style="width:55px">11%-20%</th><th style="width:55px">21%-30%</th>
-<th style="width:55px">31%-40%</th><th style="width:55px">41%-50%</th><th style="width:55px">51%-60%</th>
-<th style="width:55px">61%-70%</th><th style="width:55px">71%-80%</th><th style="width:55px">81%-90%</th>
-<th style="width:60px">91%-100%</th><th style="width:65px">100% UP</th>
+<th style="width:65px">UNDER 10%</th><th style="width:55px">10%-25%</th><th style="width:55px">26%-50%</th>
+<th style="width:55px">51%-60%</th><th style="width:55px">61%-70%</th><th style="width:55px">71%-80%</th>
+<th style="width:55px">81%-90%</th><th style="width:60px">91%-100%</th><th style="width:65px">100% UP</th>
 </tr>
 </thead>
-<tbody id="mappingBody"><tr><td colspan="26" style="text-align:center">Klik MAPPING PCR MAJOR untuk memuat data...</td></tr></tbody>
+<tbody id="mappingBody"><tr><td colspan="24" style="text-align:center">Klik MAPPING PCR MAJOR untuk memuat data...</td></tr></tbody>
 </table>
 </div>
 
@@ -489,14 +488,10 @@ function updateTopCounts(){
  document.getElementById("cPartPcr").innerText=partPcr;
  document.getElementById("cLife").innerText=(histLoaded&&HIST_ROWS.length)?HIST_ROWS.filter(isHist80Up).length:life80;
  if(serviceLoaded)document.getElementById("cService").innerText=SERVICE_ROWS.length;
- const mapKeys=new Set();
- ALL_DATA.forEach(r=>{
-  const c=String(r.COMPONENT||"").toUpperCase().trim();
-  const u=getUnitPrefixMapping(r.CN);
-  if(c&&u)mapKeys.add(u+"||"+c);
- });
+
+ const mapRows = getMappingMatrixData().rows;
  const cMapEl=document.getElementById("cMapping");
- if(cMapEl)cMapEl.innerText=mapKeys.size||"-";
+ if(cMapEl)cMapEl.innerText=mapRows.length||"-";
 }
 function setActive(id){["boxPlan","boxHist","boxPartPcr","boxLife80","boxService","boxMapping"].forEach(x=>{let el=document.getElementById(x);if(el)el.classList.toggle("active",x===id)})}
 function showWraps(target){
@@ -563,9 +558,24 @@ function getFilteredPlanning(){
   return pitOk&&monOk&&secOk&&modelOk&&compOk&&pcrOk&&(!q||txt.includes(q))});
 }
 
-// === MAPPING PCR MAJOR (YEARLY PLAN JAN-DES + MAPPING LIFETIME KELIPATAN 10% PERSIS GAMBAR 2) ===
+// === MAPPING PCR MAJOR (PERSIS GAMBAR 2 & STRUKTUR UNIT + COMPONENT MAJORS) ===
 const MAP_MONTHS=["JAN","FEB","MARET","APRIL","MEI","JUN","JUL","AGUST","SEP","OKT","NOV","DES"];
-const MAP_BINS=["0-10%","11%-20%","21%-30%","31%-40%","41%-50%","51%-60%","61%-70%","71%-80%","81%-90%","91%-100%","100% UP"];
+const MAP_BINS=["UNDER 10%","10%-25%","26%-50%","51%-60%","61%-70%","71%-80%","81%-90%","91%-100%","100% UP"];
+
+const MAJOR_STRUCTURE = [
+  {
+    component: "ENGINE",
+    units: ["CP", "WT", "LT", "FT", "WST", "GS", "WP", "TL"]
+  },
+  {
+    component: "TRANSMISI",
+    units: ["CP", "WT", "LT", "FT", "WST"]
+  },
+  {
+    component: "DIFFERENTIAL",
+    units: ["CP", "WT", "LT", "FT", "WST"]
+  }
+];
 
 function getUnitPrefixMapping(cn){
  const raw=String(cn||"").toUpperCase().trim();
@@ -573,6 +583,7 @@ function getUnitPrefixMapping(cn){
  const m=raw.match(/^[A-Z]+/);
  return m?m[0]:raw.split(/[\s\-]/)[0];
 }
+
 function getMonthIdxMapping(monthTxt){
  const m=String(monthTxt||"").toUpperCase().trim();
  if(!m)return -1;
@@ -590,71 +601,83 @@ function getMonthIdxMapping(monthTxt){
  if(m.startsWith("DES")||m.startsWith("DEC"))return 11;
  return -1;
 }
-function getLifetimeBinIdx(pct){
+
+function getLifetimeBinIdxImage2(pct){
  if(pct===null||isNaN(pct))return -1;
- if(pct<=10)return 0;
- if(pct<=20)return 1;
- if(pct<=30)return 2;
- if(pct<=40)return 3;
- if(pct<=50)return 4;
- if(pct<=60)return 5;
- if(pct<=70)return 6;
- if(pct<=80)return 7;
- if(pct<=90)return 8;
- if(pct<=100)return 9;
- return 10; // >100% UP
+ if(pct<10)return 0;       // UNDER 10%
+ if(pct<=25)return 1;      // 10%-25%
+ if(pct<=50)return 2;      // 26%-50%
+ if(pct<=60)return 3;      // 51%-60%
+ if(pct<=70)return 4;      // 61%-70%
+ if(pct<=80)return 5;      // 71%-80%
+ if(pct<=90)return 6;      // 81%-90%
+ if(pct<=100)return 7;     // 91%-100%
+ return 8;                 // 100% UP
 }
+
 function getMappingMatrixData(){
- const filtered=getFilteredPlanning();
- const groups=new Map();
- filtered.forEach(r=>{
-  const unit=getUnitPrefixMapping(r.CN);
-  const comp=String(r.COMPONENT||"").toUpperCase().trim()||"-";
-  const key=unit+"||"+comp;
-  if(!groups.has(key)){
-   groups.set(key,{
-    unit,comp,
-    months:Array(12).fill(0),
-    bins:Array(11).fill(0)
+ const filtered = getFilteredPlanning();
+
+ const rows = [];
+ MAJOR_STRUCTURE.forEach(group => {
+  group.units.forEach(u => {
+   rows.push({
+    unit: u,
+    comp: group.component,
+    months: Array(12).fill(0),
+    bins: Array(9).fill(0)
    });
+  });
+ });
+
+ filtered.forEach(r => {
+  const cnUnit = getUnitPrefixMapping(r.CN);
+  const rComp = String(r.COMPONENT||"").toUpperCase().trim();
+
+  const matchedRow = rows.find(row => {
+   return row.unit === cnUnit && rComp.includes(row.comp);
+  });
+
+  if(matchedRow){
+   const mIdx = getMonthIdxMapping(r.MONTH);
+   if(mIdx >= 0) matchedRow.months[mIdx]++;
+
+   const bIdx = getLifetimeBinIdxImage2(getLifetimeNumeric(r));
+   if(bIdx >= 0) matchedRow.bins[bIdx]++;
   }
-  const g=groups.get(key);
-  const mIdx=getMonthIdxMapping(r.MONTH);
-  if(mIdx>=0)g.months[mIdx]++;
-  const bIdx=getLifetimeBinIdx(getLifetimeNumeric(r));
-  if(bIdx>=0)g.bins[bIdx]++;
  });
- const rows=[...groups.values()].sort((a,b)=>{
-  if(a.comp!==b.comp)return a.comp.localeCompare(b.comp);
-  return a.unit.localeCompare(b.unit);
- });
- return {rows,totalSource:filtered.length};
+
+ return { rows, totalSource: filtered.length };
 }
+
 function renderMapping(){
- const {rows,totalSource}=getMappingMatrixData();
- document.getElementById("topCount").innerText=`${rows.length} KOMBINASI UNIT & COMPONENT (${totalSource} DATA PLAN)`;
- const tbody=document.getElementById("mappingBody");
+ const {rows} = getMappingMatrixData();
+ document.getElementById("topCount").innerText=`MAPPING PCR MAJOR (${rows.length} BARIS SESUAI GAMBAR 2)`;
+ const tbody = document.getElementById("mappingBody");
  if(!rows.length){
-  tbody.innerHTML='<tr><td colspan="26" style="text-align:center">Tidak ada data untuk Mapping PCR Major.</td></tr>';
+  tbody.innerHTML='<tr><td colspan="24" style="text-align:center">Tidak ada data untuk Mapping PCR Major.</td></tr>';
   return;
  }
- const sumMonths=Array(12).fill(0);
- const sumBins=Array(11).fill(0);
- const bodyHtml=rows.map(g=>{
-  const mCells=g.months.map((v,i)=>{
-   sumMonths[i]+=v;
-   return `<td class="${v>0?"val-hit":""}">${v||""}</td>`;
+ const sumMonths = Array(12).fill(0);
+ const sumBins = Array(9).fill(0);
+
+ const bodyHtml = rows.map(g => {
+  const mCells = g.months.map((v, i) => {
+   sumMonths[i] += v;
+   return `<td class="${v > 0 ? "val-hit" : ""}">${v || ""}</td>`;
   }).join("");
-  const bCells=g.bins.map((v,i)=>{
-   sumBins[i]+=v;
-   let cls="";
-   if(v>0){
-    if(i>=9)cls="val-danger";
-    else if(i>=7)cls="val-warn";
-    else cls="val-hit";
+
+  const bCells = g.bins.map((v, i) => {
+   sumBins[i] += v;
+   let cls = "";
+   if (v > 0) {
+    if (i >= 7) cls = "val-danger";     // 91-100%, 100% UP
+    else if (i >= 5) cls = "val-warn";  // 71-80%, 81-90%
+    else cls = "val-hit";
    }
-   return `<td class="${cls}">${v||""}</td>`;
+   return `<td class="${cls}">${v || ""}</td>`;
   }).join("");
+
   return `<tr>
    <td class="left"><b>${g.unit}</b></td>
    <td class="left"><b>${g.comp}</b></td>
@@ -663,13 +686,15 @@ function renderMapping(){
    ${bCells}
   </tr>`;
  }).join("");
- const totalRow=`<tr class="total-row">
+
+ const totalRow = `<tr class="total-row">
   <td colspan="2" style="text-align:center">TOTAL</td>
-  ${sumMonths.map(v=>`<td>${v||0}</td>`).join("")}
+  ${sumMonths.map(v => `<td>${v || 0}</td>`).join("")}
   <td class="gap-col"></td>
-  ${sumBins.map(v=>`<td>${v||0}</td>`).join("")}
+  ${sumBins.map(v => `<td>${v || 0}</td>`).join("")}
  </tr>`;
- tbody.innerHTML=bodyHtml+totalRow;
+
+ tbody.innerHTML = bodyHtml + totalRow;
 }
 
 function renderPartPcrSheet(){
