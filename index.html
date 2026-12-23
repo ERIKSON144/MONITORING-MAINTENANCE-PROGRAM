@@ -371,6 +371,23 @@ async function loadWeekly(){if(weeklyLoaded)return true;try{const res=await fetc
 const detectPsKeyAndCol=t=>{const x=U(t).replace(/\s+/g," ");return/PS4\s*\(G\)/.test(x)?{key:"PS4 (G)",col:17}:/PS\s*4/.test(x)?{key:"PS4",col:16}:/PS\s*3/.test(x)?{key:"PS3",col:15}:/PS\s*2/.test(x)?{key:"PS2",col:14}:{key:"PS1",col:13}};
 const parseQtyNum=v=>parseFloat(String(v??"").replace(/,/g,".").replace(/[^0-9.-]/g,""))||0;
 const isModelMatch=(a,b)=>a&&b&&(U(a)===U(b)||normPartKey(a)===normPartKey(b));
+const splitBacklogLines=v=>String(v||"").replace(/\r\n?/g,"\n").split(/\n+/).map(x=>x.trim()).filter(Boolean);
+function expandBacklogRows(noMo,nama,det,kode,uom){
+ const a=splitBacklogLines(noMo),b=splitBacklogLines(nama),c=splitBacklogLines(det),d=splitBacklogLines(kode),e=splitBacklogLines(uom);
+ const maxLen=Math.max(a.length,b.length,c.length,d.length,e.length,0);
+ if(!maxLen)return[];
+ const out=[];
+ for(let i=0;i<maxLen;i++){
+  out.push({
+   noMo:a[i]||(a.length===1?a[0]:"-"),
+   nama:b[i]||(b.length===1?b[0]:"-"),
+   det:c[i]||(c.length===1?c[0]:"-"),
+   kode:d[i]||"-",
+   uom:e[i]||"-"
+  });
+ }
+ return out;
+}
 
 async function openServiceDetail(idx){
  const s=SERVICE_ROWS[idx];if(!s)return;
@@ -385,15 +402,18 @@ async function openServiceDetail(idx){
  const aplHtml=apl.map(r=>{const qty=parseQtyNum(r[ps.col]),ok=!U(r[12]).includes("NO STOCK");ok?ready++:noSt++;totQ+=qty;return `<tr><td><b>${s.CN}</b></td><td><b>${(r[9]||"-").trim()}</b></td><td class="left">${(r[4]||"-").trim()}</td><td class="pn-cell">${(r[6]||"-").trim()}</td><td><b>${qty}</b></td><td>${(r[18]||"PCS").trim()}</td><td><span class="${ok?"badge-ready":"badge-nostock"}">${ok?"✓ READY":"✕ NO STOCK"}</span></td></tr>`}).join("");
  const bSeen=new Set(),bList=[],iSet=new Set(),pSeen=new Set(),pList=[];
  WEEKLY_ROWS.filter(r=>r.join(" ").toUpperCase().includes(cnKey)).forEach(r=>{
-  const[noMo,nama,det,kode,uom]=[17,18,19,20,21].map(i=>(r[i]||"").trim());
-  if(noMo||nama||det||kode||uom){const k=`${noMo}|${nama}|${det}|${kode}|${uom}`;if(!bSeen.has(k)){bSeen.add(k);bList.push({noMo,nama,det,kode,uom})}}
+  const[noMo,nama,det,kode,uom]=[17,18,19,20,21].map(i=>r[i]||"");
+  expandBacklogRows(noMo,nama,det,kode,uom).forEach(item=>{
+   const k=`${item.noMo}|${item.nama}|${item.det}|${item.kode}|${item.uom}`;
+   if(!bSeen.has(k)){bSeen.add(k);bList.push(item)}
+  });
   String(r[23]||"").replace(/\s{2,}/g,"\n").split(/\r?\n|\s*\|\s*|\s*;\s*|\s*•\s*/).map(x=>x.replace(/^\s*[-•*]+\s*/,"").trim()).filter(Boolean).forEach(x=>iSet.add(x));
   const fu=(r[25]||"").trim(),rat=(r[26]||"").trim();if(fu||rat){const k=`${fu||"-"}||${rat||"-"}`;if(!pSeen.has(k)){pSeen.add(k);pList.push({fu:fu||"-",rat:rat||"-"})}}
  });
  const iArr=[...iSet];
  $("partBody").innerHTML=(aplHtml?aplHtml+`<tr style="background:#e6f7ea;font-weight:bold"><td colspan="4">TOTAL PERMINTAAN ${ps.key}</td><td>${totQ}</td><td></td><td></td></tr>`:`<tr><td colspan="7">Tidak ada part <b>${ps.key}</b> untuk model <b>${s.MODEL}</b>.</td></tr>`)+
  `<tr><td colspan="7" style="background:#fffde7;border:2px solid #ffcc00;text-align:left;padding:8px;line-height:1.45"><b>catatan - HYSTORICAL / Plan Weekly GID 1253614098 | NO UNIT ${s.CN}</b><br><b>backlog - R-V | R=NO MO, S=NAMA BARANG, T=DETAIL, U=KODE MATERIAL, V=UOM</b></td></tr><tr style="background:#0a4a7a;color:#fff;font-weight:bold"><th>NO MO (R)</th><th>NAMA BARANG (S)</th><th colspan="2">DETAIL (T)</th><th>KODE MATERIAL (U)</th><th colspan="2">UOM (V)</th></tr>`+
- (bList.length?bList.map(b=>`<tr><td>${b.noMo||"-"}</td><td class="left">${b.nama||"-"}</td><td class="left" colspan="2">${b.det||"-"}</td><td>${b.kode||"-"}</td><td colspan="2">${b.uom||"-"}</td></tr>`).join(""):`<tr><td colspan="7">Tidak ada data Backlog untuk unit ${s.CN}.</td></tr>`)+
+ (bList.length?bList.map(b=>`<tr><td>${b.noMo||"-"}</td><td class="left" style="white-space:pre-line">${b.nama||"-"}</td><td class="left" colspan="2" style="white-space:pre-line">${b.det||"-"}</td><td>${b.kode||"-"}</td><td colspan="2">${b.uom||"-"}</td></tr>`).join(""):`<tr><td colspan="7">Tidak ada data Backlog untuk unit ${s.CN}.</td></tr>`)+
  `<tr><td colspan="7" class="left" style="font-weight:bold;background:#fff;padding:7px 8px">inspeksi - X / LAST INSPEKSI</td></tr><tr style="background:#0a4a7a;color:#fff;font-weight:bold"><th colspan="7">X - LAST INSPEKSI</th></tr>`+
  (iArr.length?iArr.map(x=>`<tr><td colspan="7" class="left" style="padding:7px 10px">• ${x}</td></tr>`).join(""):`<tr><td colspan="7">Tidak ada temuan inspeksi untuk unit ${s.CN}.</td></tr>`)+
  `<tr><td colspan="7" class="left" style="font-weight:bold;background:#fff;padding:7px 8px">temuan pap - Follow Up + Component</td></tr>`;
