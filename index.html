@@ -95,12 +95,14 @@ td.left{text-align:left}td.clickable{cursor:pointer;color:#0066cc;font-weight:bo
 
 <script>
 const PUB_ID="2PACX-1vSzPobcXwlsYr_GvPOd4MlOC_Lqk7hxRvV8I3oNKd0WG4d33RaqtbfM_f2rz8brIveW9m7LJv3cFoBn",
-csvUrl=g=>`https://docs.google.com/spreadsheets/d/e/${PUB_ID}/pub?gid=${g}&single=true&output=csv`,
-SHEET_CSV=csvUrl("112216743"),MASTER_CSV=csvUrl("1539168799"),ZMMR01_CSV=csvUrl("368450059"),
+ZMMR01_PUB_ID="2PACX-1vQHIL2VoRRVx3nZZ-OQ_6IoMEtIQykLK38I1lRZ88OaFm-nLInHvUcsdqUXjdw0Tc4emgKZ4Lllw4Fo",
+ZMMR01_GID="368450059", // ganti ke gid tab ZMMR001 di file publish baru jika berbeda
+csvUrl=(g,pub=PUB_ID)=>`https://docs.google.com/spreadsheets/d/e/${pub}/pub?gid=${g}&single=true&output=csv`,
+SHEET_CSV=csvUrl("112216743"),MASTER_CSV=csvUrl("1539168799"),ZMMR01_CSV=csvUrl(ZMMR01_GID,ZMMR01_PUB_ID),
 MASTER_PART_CSV=csvUrl("1067771967"),HIST_A2B_CSV=csvUrl("697609223"),SERVICE_CSV=csvUrl("1345026956"),
 APL_SERVICE_CSV=csvUrl("482937646"),WEEKLY_CSV=csvUrl("1253614098"),
 PAP_CSV="https://docs.google.com/spreadsheets/d/e/2PACX-1vSdwWY6YuNKdZMlka-WiEFYyjkXD5xmywsYkKAaBl0Wy5k56fdhQea41fIzE1BjdBVe0bu6CHAXqyXk/pub?gid=214474151&single=true&output=csv",
-MB51_CSV="https://docs.google.com/spreadsheets/d/e/2PACX-1vQHIL2VoRRVx3nZZ-OQ_6IoMEtIQykLK38I1lRZ88OaFm-nLInHvUcsdqUXjdw0Tc4emgKZ4Lllw4Fo/pub?gid=2105587091&single=true&output=csv",
+MB51_CSV=csvUrl("2105587091",ZMMR01_PUB_ID),
 GR_COL=30,GI_COL=24,
 DEFAULT_MODAL_THEAD=`<tr><th>NO</th><th>UNIT</th><th>CN SAP</th><th>COMPONENT</th><th>PART NUMBER</th><th>SUMBER</th><th>PCS</th><th>KODE MATERIAL (ZMMR01-H)</th><th>NAMA PART (ZMMR01-J)</th><th>MO (ZMMR01-Q)</th><th>PR (ZMMR01-S)</th><th>PO (ZMMR01-V)</th><th>GR (ZMMR01-AE)</th><th>GI (MB51-H)</th></tr>`,
 MAP_MONTHS=["JAN","FEB","MARET","APRIL","MEI","JUN","JUL","AGUST","SEP","OKT","NOV","DES"],
@@ -276,7 +278,7 @@ function getMappingMatrixData(){
   const comp=U(r[12]||r[8]||"");
   const cat=U(r[17]||"");
   if(cat&&!cat.includes("PCR MAJOR"))return;
-  const pct=parsePctValue(r[22]); // Kolom W (%LIFETIME)
+  const pct=parsePctValue(r[22]);
   const bi=getLifetimeBinIdxImage2(pct);
   if(bi<0)return;
   rows.forEach(mr=>{
@@ -466,9 +468,10 @@ async function syncSheet(){
   ALL_DATA=parsePlanning(t1);ALL_DATA.forEach(r=>r.CN_SAP=getCnSap(r.CN));rebuildRowIndexMap();CUR_PAGE=1;
   fillModelFilter();setActive("boxPlan");showWraps("PLAN");render();
   st.innerText=`Berhasil! Planning: ${ALL_DATA.length} baris. Master: ${Object.keys(MASTER_MAP).length} unit. MAINTP: ${Object.keys(MAINTP_MAP).length} unit.`;
-  const[mp,zm]=await Promise.allSettled([fetch(MASTER_PART_CSV).then(r=>r.text()),fetch(ZMMR01_CSV).then(r=>r.text())]);
+  const[mp,zm]=await Promise.allSettled([fetch(MASTER_PART_CSV).then(r=>r.text()),fetch(ZMMR01_CSV).then(r=>{if(!r.ok)throw Error("HTTP "+r.status);return r.text()})]);
   if(mp.status==="fulfilled")try{MASTER_PART_MAP=parseMasterPart(mp.value);st.innerText+=` MASTER PART: ${Object.keys(MASTER_PART_MAP).length} part.`}catch(e){st.innerText+=` [MASTER PART ERR: ${e.message}]`}
   if(zm.status==="fulfilled")try{const{map,count}=await parseZMMR01InWorker(zm.value);ZMMR01_MAP=map;ZMMR01_COUNT=count;st.innerText+=` ZMMR01: ${count} baris.`}catch(e){st.innerText+=` [ZMMR01 WORKER ERR: ${e.message}]`}
+  else st.innerText+=` [ZMMR01 ERR: ${zm.reason?.message||"gagal fetch"}]`;
   PART_ROWS_CACHE=new WeakMap();PCR_COMPLETE_CACHE=new WeakMap();updateTopCounts();if(mode==="PART_PCR")renderPartPcrSheet();if(mode==="MAPPING")renderMapping();
   fetch(MB51_CSV).then(r=>{if(!r.ok)throw Error("HTTP "+r.status);return r.text()}).then(txt=>{const{map,count}=parseMB51(txt);MB51_GI_MAP=map;MB51_COUNT=count;st.innerText+=` MB51 GI: ${count} baris.`;if(mode==="PART_PCR")renderPartPcrSheet()}).catch(e=>st.innerText+=` [MB51 ERR: ${e.message}]`);
   papLoaded=false;try{await loadPAP();st.innerText+=` PAP ABC: ${PAP_ROWS.length} baris${papDebug?` (${papDebug})`:""}.`}catch(e){}
